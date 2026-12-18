@@ -1,6 +1,7 @@
 #include "MagneticTapeMachine.cpp"
 #include <cassert>
 #include <iostream>
+#include <set>
 using P=MagneticTapeMachine;
 static constexpr int N=256;
 struct Render {
@@ -67,4 +68,76 @@ int main(){
     assert(meters.p.get(P::k_v_phase)==phase);
     for(int i=P::k_v_in;i<=P::k_v_roller;i++)assert(!meters.p.param(i).automatable);
     std::cout<<"PASS actual VST DSP peak values, release, echo phase, feedback cap and telemetry automation exclusion\n";
+
+    // Real multi-target assignments on both axes with independent signs.
+    magnetic::Assignments assignment{};
+    assignment[0][0]={1,100};assignment[0][1]={4,-50};assignment[0][2]={6,30};assignment[0][3]={8,-20};
+    assignment[1][0]={2,100};assignment[1][1]={5,-100};assignment[1][2]={7,50};assignment[1][3]={9,80};
+    perf.reset();perf.advanceMulti(true,50,50,100,100,100,0,120,assignment,N,48000);
+    assert(perf.apply(1,8,0,24,12)==20.f);
+    assert(perf.apply(4,50,0,100,50)==25.f);
+    assert(perf.apply(2,400,20,1200,300)==700.f);
+    assert(perf.apply(5,100,-40,300,50)==50.f);
+    assert(std::abs(perf.apply(6,100,0,200,75)-122.5f)<.001f);
+    assert(perf.apply(7,50,0,100,50)==75.f);
+    assert(perf.apply(8,50,0,100,50)==40.f);
+    assert(perf.apply(9,50,0,100,50)==90.f);
+    const auto full=perf.apply(1,8,0,24,12);
+    perf.advanceMulti(true,50,50,0,0,100,0,120,assignment,N,48000);
+    assert(perf.apply(1,8,0,24,12)<full&&perf.apply(1,8,0,24,12)>8);
+    for(int k=0;k<400;k++)perf.advanceMulti(true,50,50,0,0,100,0,120,assignment,N,48000);
+    assert(perf.apply(1,8,0,24,12)==8.f&&perf.apply(9,50,0,100,50)==50.f);
+    // Opposite assignments cancel; repeated targets saturate rather than exceed depth.
+    assignment={};assignment[0][0]={1,100};assignment[0][1]={1,-100};
+    perf.reset();perf.advanceMulti(true,50,50,100,0,100,0,0,assignment,N,48000);
+    assert(perf.apply(1,8,0,24,12)==8.f);
+    assignment[0][1]={1,100};perf.advanceMulti(true,50,50,100,0,100,0,0,assignment,N,48000);
+    assert(perf.apply(1,8,0,24,12)==20.f);
+    std::cout<<"PASS eight independent signed assignments, both momentary axes, cancellation, depth clamp and release to exact neutral\n";
+    // Exercise all added slots through the actual plugin, not only helper functions.
+    const std::array<int,8> targetIds{P::k_m_target_x,P::k_m_target_x2,P::k_m_target_x3,P::k_m_target_x4,P::k_m_target_y,P::k_m_target_y2,P::k_m_target_y3,P::k_m_target_y4};
+    const std::array<int,8> depthIds{P::k_m_depth_x1,P::k_m_depth_x2,P::k_m_depth_x3,P::k_m_depth_x4,P::k_m_depth_y1,P::k_m_depth_y2,P::k_m_depth_y3,P::k_m_depth_y4};
+    for(int slot=0;slot<8;++slot){
+        Render ref,mod;ref.allModules();mod.allModules();
+        for(int i=0;i<8;i++){ref.p.set(targetIds[i],0);mod.p.set(targetIds[i],0);}
+        mod.p.set(targetIds[slot],1);mod.p.set(depthIds[slot],100);mod.p.set(P::k_m_xy_on,1);
+        mod.p.set(P::k_m_smooth,0);mod.p.set(slot<4?P::k_m_pad_x:P::k_m_pad_y,100);
+        double delta=0;
+        for(int k=0;k<150;k++){ref.run();mod.run();for(int i=0;i<N;i++)delta+=std::abs(ref.ol[i]-mod.ol[i]);}
+        assert(delta>.01);
+    }
+    std::cout<<"PASS all 8 XY slots affect actual stereo processing\n";
+    // Each permutation is unique and must contain each module once.
+    std::set<std::array<int,4>> permutations;
+    std::set<std::vector<float>> outputs;
+    for(int order=0;order<24;order++){
+        auto chain=magnetic::routeOrder(order);
+        assert(std::set<int>(chain.begin(),chain.end())==std::set<int>({0,1,2,3}));
+        assert(permutations.insert(chain).second);
+        Render render;render.allModules();render.p.set(P::k_m_route,order);render.p.reset();
+        std::vector<float> result;
+        for(int k=0;k<190;k++){render.run();if(k>=180)result.insert(result.end(),render.ol.begin(),render.ol.end());}
+        assert(outputs.insert(std::move(result)).second);
+    }
+    std::cout<<"PASS all 24 permutations are unique and generate distinct audio with four enabled modules\n";
+    magnetic::RouteTransition rt;rt.reset(0,48000);rt.request(23);
+    int left=rt.span(2048);assert(left==576&&rt.active()==0);
+    float previous=1.f;
+    for(int i=0;i<left;i++){float wet=rt.tick();assert(wet<=previous);previous=wet;}
+    assert(previous==0.f&&rt.active()==0);
+    assert(rt.span(2048)==2048&&rt.active()==23);
+    for(int i=0;i<576;i++){float wet=rt.tick();assert(wet>=previous);previous=wet;}
+    assert(previous==1.f);
+    Render switching;switching.allModules();
+    for(int k=0;k<400;k++){
+        if(k%3==0)switching.p.set(P::k_m_route,(k/3)%24);
+        switching.run();
+    }
+    Render bypassA,bypassB;
+    bypassA.p.set(P::k_e_enabled,0);bypassB.p.set(P::k_e_enabled,0);
+    for(int k=0;k<500;k++){
+        if(k%3==0)bypassB.p.set(P::k_m_route,(k/3)%24);
+        bypassA.run();bypassB.run();assert(bypassA.ol==bypassB.ol&&bypassA.orr==bypassB.orr);
+    }
+    std::cout<<"PASS route transition reaches dry before switching, recovers wet, rapid changes finite, bypass remains bit-exact for all orders\n";
 }

@@ -13,21 +13,32 @@
       "name": "MAIN",
       "controls": [
         {
-          "param": "Tape Drive",
-          "widget": "knob"
-        },
-        {
-          "param": "Delay Time",
-          "widget": "knob"
-        },
-        {
-          "param": "Lag Time",
+          "param": "Master In",
           "widget": "knob",
           "polarity": "bipolar"
         },
         {
-          "param": "Bandwidth",
+          "param": "Global Mix",
           "widget": "knob"
+        },
+        {
+          "param": "Master Out",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Live Meters",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "ROUTING",
+      "controls": [
+        {
+          "param": "Chain Order",
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
           "param": "Tape On",
@@ -44,48 +55,15 @@
         {
           "param": "Lo-Fi On",
           "widget": "switch"
-        },
-        {
-          "param": "Tape Mix",
-          "widget": "fader"
-        },
-        {
-          "param": "Mix",
-          "widget": "fader"
-        },
-        {
-          "param": "Double Blend",
-          "widget": "fader"
-        },
-        {
-          "param": "Lo-Fi Mix",
-          "widget": "fader"
-        },
-        {
-          "param": "Master In",
-          "widget": "fader"
-        },
-        {
-          "param": "Global Mix",
-          "widget": "fader"
-        },
-        {
-          "param": "Master Out",
-          "widget": "fader"
-        },
-        "empty"
+        }
       ]
     },
     {
       "name": "PERFORM",
       "controls": [
         {
-          "param": "Macro X",
-          "widget": "knob"
-        },
-        {
-          "param": "Macro Y",
-          "widget": "knob"
+          "param": "XY On",
+          "widget": "switch"
         },
         {
           "param": "XY Amount",
@@ -96,20 +74,120 @@
           "widget": "knob"
         },
         {
+          "param": "XY Return",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "XY X MAP",
+      "controls": [
+        {
           "param": "X Target",
           "widget": "knob",
           "overlay": "menu"
         },
+        {
+          "param": "X1 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "X2 Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "X2 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "X3 Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "X3 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "X4 Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "X4 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        }
+      ]
+    },
+    {
+      "name": "XY Y MAP",
+      "controls": [
         {
           "param": "Y Target",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "XY On",
-          "widget": "switch"
+          "param": "Y1 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
         },
-        "empty"
+        {
+          "param": "Y2 Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Y2 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Y3 Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Y3 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Y4 Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Y4 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        }
+      ]
+    },
+    {
+      "name": "XY MAN",
+      "controls": [
+        {
+          "param": "Macro X",
+          "widget": "knob"
+        },
+        {
+          "param": "Macro Y",
+          "widget": "knob"
+        },
+        {
+          "param": "Pad X",
+          "widget": "knob"
+        },
+        {
+          "param": "Pad Y",
+          "widget": "knob"
+        }
       ]
     },
     {
@@ -150,22 +228,37 @@
         {
           "param": "Head Bump",
           "widget": "knob"
-        },
+        }
+      ]
+    },
+    {
+      "name": "T LEVEL",
+      "controls": [
         {
           "param": "Tape Input",
-          "widget": "fader"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Tape Output",
-          "widget": "fader"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Tape Mix",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
-          "param": "Tape On",
-          "widget": "switch"
+          "param": "Tape HF Loss",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Hiss",
+          "widget": "knob"
+        },
+        {
+          "param": "Crosstalk",
+          "widget": "knob"
         }
       ]
     },
@@ -187,20 +280,7 @@
         {
           "param": "Tape Dropout",
           "widget": "knob"
-        },
-        {
-          "param": "Tape HF Loss",
-          "widget": "knob"
-        },
-        {
-          "param": "Tape Hiss",
-          "widget": "knob"
-        },
-        {
-          "param": "Crosstalk",
-          "widget": "knob"
-        },
-        "empty"
+        }
       ]
     },
     {
@@ -220,23 +300,7 @@
         },
         {
           "param": "Mix",
-          "widget": "fader"
-        },
-        {
-          "param": "Motor Speed",
           "widget": "knob"
-        },
-        {
-          "param": "Inertia",
-          "widget": "knob"
-        },
-        {
-          "param": "Mechanics",
-          "widget": "knob"
-        },
-        {
-          "param": "Echo enabled",
-          "widget": "switch"
         },
         {
           "param": "Clock",
@@ -250,14 +314,26 @@
         },
         {
           "param": "Output",
-          "widget": "fader"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
-        "empty"
+        {
+          "param": "Mechanics",
+          "widget": "knob"
+        }
       ]
     },
     {
       "name": "MOTOR",
       "controls": [
+        {
+          "param": "Motor Speed",
+          "widget": "knob"
+        },
+        {
+          "param": "Inertia",
+          "widget": "knob"
+        },
         {
           "param": "Wow",
           "widget": "knob"
@@ -281,7 +357,12 @@
         {
           "param": "Noise",
           "widget": "knob"
-        },
+        }
+      ]
+    },
+    {
+      "name": "MACHINE",
+      "controls": [
         {
           "param": "Tape Stop",
           "widget": "switch"
@@ -293,46 +374,6 @@
         {
           "param": "Oscillate",
           "widget": "switch"
-        },
-        "empty",
-        "empty",
-        "empty"
-      ]
-    },
-    {
-      "name": "MACHINE",
-      "controls": [
-        {
-          "param": "Delay Time",
-          "widget": "knob"
-        },
-        {
-          "param": "Feedback",
-          "widget": "knob"
-        },
-        {
-          "param": "Mix",
-          "widget": "fader"
-        },
-        {
-          "param": "Tape Stop",
-          "widget": "switch"
-        },
-        {
-          "param": "H1 On",
-          "widget": "switch"
-        },
-        {
-          "param": "H2 On",
-          "widget": "switch"
-        },
-        {
-          "param": "H3 On",
-          "widget": "switch"
-        },
-        {
-          "param": "H4 On",
-          "widget": "switch"
         }
       ]
     },
@@ -341,7 +382,7 @@
       "controls": [
         {
           "param": "H1 Level",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H1 Pan",
@@ -354,7 +395,7 @@
         },
         {
           "param": "H1 Send",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H1 On",
@@ -371,7 +412,7 @@
       "controls": [
         {
           "param": "H2 Level",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H2 Pan",
@@ -384,7 +425,7 @@
         },
         {
           "param": "H2 Send",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H2 On",
@@ -401,7 +442,7 @@
       "controls": [
         {
           "param": "H3 Level",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H3 Pan",
@@ -414,7 +455,7 @@
         },
         {
           "param": "H3 Send",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H3 On",
@@ -431,7 +472,7 @@
       "controls": [
         {
           "param": "H4 Level",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H4 Pan",
@@ -444,7 +485,7 @@
         },
         {
           "param": "H4 Send",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "H4 On",
@@ -475,7 +516,7 @@
         },
         {
           "param": "Double Blend",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "Double Wobble",
@@ -492,22 +533,26 @@
         {
           "param": "Double Depth",
           "widget": "knob"
-        },
+        }
+      ]
+    },
+    {
+      "name": "DECK MIX",
+      "controls": [
         {
           "param": "Double Deck A Level",
-          "widget": "fader"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Double Deck B Level",
-          "widget": "fader"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Double Output",
-          "widget": "fader"
-        },
-        {
-          "param": "Double On",
-          "widget": "switch"
+          "widget": "knob",
+          "polarity": "bipolar"
         }
       ]
     },
@@ -543,8 +588,7 @@
         {
           "param": "Auto Flange",
           "widget": "switch"
-        },
-        "empty"
+        }
       ]
     },
     {
@@ -565,7 +609,7 @@
         },
         {
           "param": "Lo-Fi Mix",
-          "widget": "fader"
+          "widget": "knob"
         },
         {
           "param": "Speaker Size",
@@ -580,9 +624,14 @@
           "widget": "knob"
         },
         {
-          "param": "Lo-Fi On",
-          "widget": "switch"
-        },
+          "param": "Lo-Fi Stereo Width",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "CABINET",
+      "controls": [
         {
           "param": "Cabinet",
           "widget": "knob",
@@ -599,8 +648,9 @@
           "overlay": "menu"
         },
         {
-          "param": "Lo-Fi Stereo Width",
-          "widget": "knob"
+          "param": "Lo-Fi Output",
+          "widget": "knob",
+          "polarity": "bipolar"
         }
       ]
     },
@@ -638,14 +688,7 @@
         {
           "param": "Lo-Fi Speed Drift",
           "widget": "knob"
-        },
-        {
-          "param": "Lo-Fi Output",
-          "widget": "fader"
-        },
-        "empty",
-        "empty",
-        "empty"
+        }
       ]
     }
   ]

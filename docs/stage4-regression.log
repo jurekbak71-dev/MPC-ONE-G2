@@ -1,0 +1,9 @@
+PASS stage 3 state chunks preserve all 117 values, new route default original order, pad neutral
+PASS stage 3 vs 4 program 0 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 1 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 2 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 3 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 4 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 5 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 6 bit-identical rendered stereo WAV 24-bit
+PASS stage 3 vs 4 program 7 bit-identical rendered stereo WAV 24-bit

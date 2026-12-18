@@ -1,10 +1,13 @@
 # Magnetic Tape Machine — Jerzy Audio / MPC One Gen 2
 
-**Development milestone 0.3.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
+**Development milestone 0.4.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
 
 Original stereo insert project: TAPE (magnetic record/reproduce), four-head ECHO, DOUBLETRACK (DECO-style stereo doubletracking, not a copy of Strymon's product), LO-FI playback devices, and PERFORMANCE (Q-Link, touch XY, scene and pad control).
 
 ![Five reference GUI screens](gui/Magnetic_GUI_Boards.png)
+
+## Stage 4 — ergonomic native layout, serial routing, multi-target performance
+22 native pages, 132 editable controls with one explicit slot each, 160-pixel native knobs, 24 actual DSP orders with dry-transition switching, a larger momentary XYPad and four signed assignments per axis. The first 117 IDs and old preset sound are preserved. Meter telemetry now includes bounded host notification callbacks; hardware refresh and XY gesture-end remain unverified. See [Stage 4 status and validation](docs/STAGE4_STATUS.md).
 
 ## Stage 3 — assignable performance and live transport
 With 0.2.0 confirmed by the owner on MPC, 0.3.0 implements 15 native pages, 113 editable controls, four non-automatable telemetry parameters, two assignable XY axes and real audio-derived peak meters. F1 → PERFORM; F3 → MACHINE. Original 106 IDs and programs are preserved; eight old/new preset renders were bit-identical. See [stage 3 verification and known limits](docs/STAGE3_STATUS.md). Hardware rendering/refresh of new components is not verified.

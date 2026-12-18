@@ -1,0 +1,15 @@
+PASS XY disabled and centered: exact stereo equality
+PASS XY destination 1 signal difference 3524.31
+PASS XY destination 2 signal difference 1592.57
+PASS XY destination 3 signal difference 53.0925
+PASS XY destination 4 signal difference 7183.39
+PASS XY destination 5 signal difference 3597.7
+PASS XY destination 6 signal difference 1949.35
+PASS XY destination 7 signal difference 9288.19
+PASS XY destination 8 signal difference 358.421
+PASS XY destination 9 signal difference 2582.8
+PASS actual VST DSP peak values, release, echo phase, feedback cap and telemetry automation exclusion
+PASS eight independent signed assignments, both momentary axes, cancellation, depth clamp and release to exact neutral
+PASS all 8 XY slots affect actual stereo processing
+PASS all 24 permutations are unique and generate distinct audio with four enabled modules
+PASS route transition reaches dry before switching, recovers wet, rapid changes finite, bypass remains bit-exact for all orders

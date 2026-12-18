@@ -1,5 +1,5 @@
 {
-  "status": "stage 3 implemented parameters; first 106 unchanged; telemetry not automatable",
+  "status": "stage 4 implemented parameters; first 117 unchanged; telemetry not automatable",
   "params": [
     {
       "id": "m_out",
@@ -1485,6 +1485,294 @@
       "kind": "knob",
       "telemetry": true,
       "native_label": "Roller Phase"
+    },
+    {
+      "id": "m_route",
+      "label": "Chain Order",
+      "min": 0,
+      "max": 23,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "T>E>D>L",
+        "T>E>L>D",
+        "T>D>E>L",
+        "T>D>L>E",
+        "T>L>E>D",
+        "T>L>D>E",
+        "E>T>D>L",
+        "E>T>L>D",
+        "E>D>T>L",
+        "E>D>L>T",
+        "E>L>T>D",
+        "E>L>D>T",
+        "D>T>E>L",
+        "D>T>L>E",
+        "D>E>T>L",
+        "D>E>L>T",
+        "D>L>T>E",
+        "D>L>E>T",
+        "L>T>E>D",
+        "L>T>D>E",
+        "L>E>T>D",
+        "L>E>D>T",
+        "L>D>T>E",
+        "L>D>E>T"
+      ],
+      "native_label": "Chain Order"
+    },
+    {
+      "id": "m_pad_x",
+      "label": "Pad X",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Pad X"
+    },
+    {
+      "id": "m_pad_y",
+      "label": "Pad Y",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Pad Y"
+    },
+    {
+      "id": "m_return",
+      "label": "XY Return",
+      "min": 0,
+      "max": 1000,
+      "default": 120,
+      "unit": "ms",
+      "kind": "knob",
+      "native_label": "XY Return"
+    },
+    {
+      "id": "m_live",
+      "label": "Live Meters",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "kind": "toggle",
+      "native_label": "Live Meters"
+    },
+    {
+      "id": "m_depth_x1",
+      "label": "X1 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "X1 Depth"
+    },
+    {
+      "id": "m_target_x2",
+      "label": "X2 Target",
+      "min": 0,
+      "max": 9,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "X2 Target"
+    },
+    {
+      "id": "m_depth_x2",
+      "label": "X2 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "X2 Depth"
+    },
+    {
+      "id": "m_target_x3",
+      "label": "X3 Target",
+      "min": 0,
+      "max": 9,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "X3 Target"
+    },
+    {
+      "id": "m_depth_x3",
+      "label": "X3 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "X3 Depth"
+    },
+    {
+      "id": "m_target_x4",
+      "label": "X4 Target",
+      "min": 0,
+      "max": 9,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "X4 Target"
+    },
+    {
+      "id": "m_depth_x4",
+      "label": "X4 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "X4 Depth"
+    },
+    {
+      "id": "m_depth_y1",
+      "label": "Y1 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Y1 Depth"
+    },
+    {
+      "id": "m_target_y2",
+      "label": "Y2 Target",
+      "min": 0,
+      "max": 9,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "Y2 Target"
+    },
+    {
+      "id": "m_depth_y2",
+      "label": "Y2 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Y2 Depth"
+    },
+    {
+      "id": "m_target_y3",
+      "label": "Y3 Target",
+      "min": 0,
+      "max": 9,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "Y3 Target"
+    },
+    {
+      "id": "m_depth_y3",
+      "label": "Y3 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Y3 Depth"
+    },
+    {
+      "id": "m_target_y4",
+      "label": "Y4 Target",
+      "min": 0,
+      "max": 9,
+      "default": 0,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "Y4 Target"
+    },
+    {
+      "id": "m_depth_y4",
+      "label": "Y4 Depth",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Y4 Depth"
     }
   ],
   "index": {
@@ -1604,6 +1892,25 @@
     "v_in": 113,
     "v_out": 114,
     "v_phase": 115,
-    "v_roller": 116
+    "v_roller": 116,
+    "m_route": 117,
+    "m_pad_x": 118,
+    "m_pad_y": 119,
+    "m_return": 120,
+    "m_live": 121,
+    "m_depth_x1": 122,
+    "m_target_x2": 123,
+    "m_depth_x2": 124,
+    "m_target_x3": 125,
+    "m_depth_x3": 126,
+    "m_target_x4": 127,
+    "m_depth_x4": 128,
+    "m_depth_y1": 129,
+    "m_target_y2": 130,
+    "m_depth_y2": 131,
+    "m_target_y3": 132,
+    "m_depth_y3": 133,
+    "m_target_y4": 134,
+    "m_depth_y4": 135
   }
 }

@@ -15,13 +15,20 @@ build/performance_tests | tee build/performance-tests.log
 "$CXX" -std=c++17 -O2 -fPIC -shared -fvisibility=hidden -Wall -Wextra -I"$SDK/framework" -I"$SRC" "$SRC/MagneticTapeMachine.cpp" -Wl,--version-script="$SDK/tools/exports.map" -o build/magnetic-tape-machine.so
 "$CXX" -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host_sim
 build/host_sim build/magnetic-tape-machine.so test | tee build/host-sim.log
+python3 - <<'CB'
+import re
+s=open("build/host-sim.log").read()
+m=re.search(r"Automate (\d+), UpdateDisplay (\d+)",s)
+assert m and int(m.group(1))>0 and int(m.group(2))==0,"No live parameter notifications, or expensive UI rebuild"
+print("PASS: SDK host received live Automate notifications; no display-rebuild callbacks")
+CB
 build/host_sim build/magnetic-tape-machine.so describe > build/description.json
 build/host_sim build/magnetic-tape-machine.so dump > build/params.json
 python3 - <<'PY'
 import json, math
 a=json.load(open('docs/native_parameter_map.json'))['params']
 b=json.load(open('build/description.json'))['params']
-assert len(a)==len(b)==117
+assert len(a)==len(b)==136
 assert [x['id'] for x in a]==[x['id'] for x in b]
 for p,q in zip(a,b):
  assert all(math.isclose(p[k],q[k],rel_tol=1e-6,abs_tol=1e-6) for k in ('min','max','default')),p['id']
@@ -32,15 +39,20 @@ shown={c['param'] for page in ui['pages'] for c in page['controls'] if isinstanc
 assert shown=={p['native_label'] for p in a if not p.get('telemetry')}
 baseline=json.load(open('docs/stage2_native_parameter_map.json'))['params']
 assert a[:106]==baseline
+assert a[:117]==json.load(open('docs/stage3_native_parameter_map.json'))['params']
+from collections import Counter
+counts=Counter(c['param'] for page in ui['pages'] for c in page['controls'] if isinstance(c,dict))
+assert set(counts.values())=={1},counts
 assert len({p['native_label'] for p in a})==len(a)
 assert len(json.load(open('build/description.json'))['programs'])==8
-print('PASS: 117 native IDs / indices / ranges / defaults; 113 editable parameters reachable from UI, 4 display-only telemetry values, original 106 indices preserved, eight programs')
+print('PASS: 136 native IDs / indices / ranges / defaults; 132 editable parameters each appear exactly once, 4 display-only telemetry values, original 117 indices preserved, eight programs')
 PY
 rm -rf "build/Plugin Skins"
 python3 "$SDK/tools/gen_ui.py" --params build/params.json --ui plugins/MagneticTapeMachine/ui.json --assets-dir plugins/MagneticTapeMachine/assets --out 'build/Plugin Skins' --kit-cache build | tee build/ui-generator.log
 cp plugins/MagneticTapeMachine/assets/knob_128.png 'build/Plugin Skins/'
 python3 scripts/organize_native_skin.py 'build/Plugin Skins' "$SDK"
 python3 scripts/check_native_entries.py 'build/Plugin Skins/TUI.json' | tee build/entry-schema-validation.log
+python3 scripts/check_native_layout.py 'build/Plugin Skins' docs/native_parameter_map.json | tee build/layout-validation.log
 rm -rf build/native-preview
 python3 "$SDK/tools/preview_ui.py" build --params build/params.json --out build/native-preview | tee build/preview.log
 python3 - "$SDK" <<'PY' | tee build/skin-validation.log
@@ -48,7 +60,7 @@ import sys
 sys.path.insert(0,sys.argv[1]+'/tools')
 import validate
 r=validate.Report()
-validate.check_skins(r,'build/Plugin Skins',117)
+validate.check_skins(r,'build/Plugin Skins',136)
 assert r.errors==r.warnings==0,vars(r)
 print('PASS: SDK skin validation: zero warnings and errors')
 PY
