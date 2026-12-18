@@ -1,0 +1,5 @@
+PASS impulse/head on-off/polarity/pan/bypass/sync at 44100 Hz
+PASS impulse/head on-off/polarity/pan/bypass/sync at 48000 Hz
+PASS impulse/head on-off/polarity/pan/bypass/sync at 96000 Hz
+PASS feedback send / speed / stop / freeze / extreme automation 672000 samples, peak=0.249389, local wall=0.071654 s (not MPC CPU)
+PASS finite input defense / in-place / block-size invariance

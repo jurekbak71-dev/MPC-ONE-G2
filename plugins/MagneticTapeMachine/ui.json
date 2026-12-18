@@ -1,0 +1,225 @@
+{
+  "kit": "amber",
+  "qlinkGroups": "rows",
+  "knobImage": "knob_128.png",
+  "knobFrames": 128,
+  "style": {
+    "background": "ff232a24",
+    "text": "ffe5eadc",
+    "muted": "ffadb9a9"
+  },
+  "pages": [
+    {
+      "name": "ECHO",
+      "controls": [
+        {
+          "param": "Delay Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "Mechanics",
+          "widget": "knob"
+        },
+        {
+          "param": "Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Motor Speed",
+          "widget": "knob"
+        },
+        {
+          "param": "Inertia",
+          "widget": "knob"
+        },
+        {
+          "param": "Wow",
+          "widget": "knob"
+        },
+        {
+          "param": "Flutter",
+          "widget": "knob"
+        },
+        {
+          "param": "Echo enabled",
+          "widget": "switch"
+        },
+        {
+          "param": "Master Out",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "LOOP",
+      "controls": [
+        {
+          "param": "Tape Age",
+          "widget": "knob"
+        },
+        {
+          "param": "Splice",
+          "widget": "knob"
+        },
+        {
+          "param": "Slip",
+          "widget": "knob"
+        },
+        {
+          "param": "Repeat loss",
+          "widget": "knob"
+        },
+        {
+          "param": "Clock",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Division",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Noise",
+          "widget": "knob"
+        },
+        {
+          "param": "Output",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Stop",
+          "widget": "switch"
+        },
+        {
+          "param": "Freeze",
+          "widget": "switch"
+        },
+        {
+          "param": "Oscillate",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "HEAD 1",
+      "controls": [
+        {
+          "param": "H1 Level",
+          "widget": "knob"
+        },
+        {
+          "param": "H1 Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "H1 Position",
+          "widget": "knob"
+        },
+        {
+          "param": "H1 Send",
+          "widget": "knob"
+        },
+        {
+          "param": "H1 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H1 Invert",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "HEAD 2",
+      "controls": [
+        {
+          "param": "H2 Level",
+          "widget": "knob"
+        },
+        {
+          "param": "H2 Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "H2 Position",
+          "widget": "knob"
+        },
+        {
+          "param": "H2 Send",
+          "widget": "knob"
+        },
+        {
+          "param": "H2 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H2 Invert",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "HEAD 3",
+      "controls": [
+        {
+          "param": "H3 Level",
+          "widget": "knob"
+        },
+        {
+          "param": "H3 Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "H3 Position",
+          "widget": "knob"
+        },
+        {
+          "param": "H3 Send",
+          "widget": "knob"
+        },
+        {
+          "param": "H3 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H3 Invert",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "HEAD 4",
+      "controls": [
+        {
+          "param": "H4 Level",
+          "widget": "knob"
+        },
+        {
+          "param": "H4 Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "H4 Position",
+          "widget": "knob"
+        },
+        {
+          "param": "H4 Send",
+          "widget": "knob"
+        },
+        {
+          "param": "H4 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H4 Invert",
+          "widget": "switch"
+        }
+      ]
+    }
+  ]
+}

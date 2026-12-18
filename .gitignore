@@ -1,0 +1,8 @@
+build/
+**/build/
+.sdk-tools/
+__pycache__/
+*.so
+*.o
+*.a
+*.wav

@@ -1,0 +1,2912 @@
+{
+  "status": "design proposal only; not native SDK JSON",
+  "banks": {
+    "TAPE": [
+      {
+        "bank": "Character",
+        "params": [
+          {
+            "id": "t_drive",
+            "label": "Drive",
+            "min": 0,
+            "max": 24,
+            "default": 8,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 0
+          },
+          {
+            "id": "t_bias",
+            "label": "Bias",
+            "min": -100,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 1
+          },
+          {
+            "id": "t_speed",
+            "label": "Speed",
+            "min": 0,
+            "max": 3,
+            "default": 2,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "3.75 ips",
+              "7.5 ips",
+              "15 ips",
+              "30 ips"
+            ],
+            "index_candidate": 2
+          },
+          {
+            "id": "t_mix",
+            "label": "Mix",
+            "min": 0,
+            "max": 100,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 3
+          }
+        ]
+      },
+      {
+        "bank": "Magnetics",
+        "params": [
+          {
+            "id": "t_hyst",
+            "label": "Hysteresis",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 4
+          },
+          {
+            "id": "t_comp",
+            "label": "Compression",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 5
+          },
+          {
+            "id": "t_bump",
+            "label": "Head Bump",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 6
+          },
+          {
+            "id": "t_hf",
+            "label": "HF Loss",
+            "min": 0,
+            "max": 100,
+            "default": 12,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 7
+          }
+        ]
+      },
+      {
+        "bank": "Mechanics",
+        "params": [
+          {
+            "id": "t_wow",
+            "label": "Wow",
+            "min": 0,
+            "max": 100,
+            "default": 12,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 8
+          },
+          {
+            "id": "t_flutter",
+            "label": "Flutter",
+            "min": 0,
+            "max": 100,
+            "default": 8,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 9
+          },
+          {
+            "id": "t_age",
+            "label": "Age",
+            "min": 0,
+            "max": 100,
+            "default": 10,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 10
+          },
+          {
+            "id": "t_drop",
+            "label": "Dropout",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 11
+          }
+        ]
+      },
+      {
+        "bank": "Levels",
+        "params": [
+          {
+            "id": "t_in",
+            "label": "Input",
+            "min": -24,
+            "max": 24,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 12
+          },
+          {
+            "id": "t_out",
+            "label": "Output",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 13
+          },
+          {
+            "id": "t_noise",
+            "label": "Hiss",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 14
+          },
+          {
+            "id": "t_cross",
+            "label": "Crosstalk",
+            "min": 0,
+            "max": 100,
+            "default": 4,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 15
+          }
+        ]
+      }
+    ],
+    "ECHO": [
+      {
+        "bank": "Essentials",
+        "params": [
+          {
+            "id": "e_time",
+            "label": "Delay Time",
+            "min": 20,
+            "max": 1200,
+            "default": 320,
+            "unit": "ms",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 16
+          },
+          {
+            "id": "e_fb",
+            "label": "Feedback",
+            "min": 0,
+            "max": 120,
+            "default": 40,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 17
+          },
+          {
+            "id": "e_mech",
+            "label": "Mechanics",
+            "min": 0,
+            "max": 100,
+            "default": 35,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 18
+          },
+          {
+            "id": "e_mix",
+            "label": "Mix",
+            "min": 0,
+            "max": 100,
+            "default": 33,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 19
+          }
+        ]
+      },
+      {
+        "bank": "Motor",
+        "params": [
+          {
+            "id": "e_speed",
+            "label": "Motor Speed",
+            "min": 25,
+            "max": 200,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 20
+          },
+          {
+            "id": "e_inertia",
+            "label": "Inertia",
+            "min": 0,
+            "max": 100,
+            "default": 40,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 21
+          },
+          {
+            "id": "e_wow",
+            "label": "Wow",
+            "min": 0,
+            "max": 100,
+            "default": 14,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 22
+          },
+          {
+            "id": "e_flutter",
+            "label": "Flutter",
+            "min": 0,
+            "max": 100,
+            "default": 8,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 23
+          }
+        ]
+      },
+      {
+        "bank": "Tape Loop",
+        "params": [
+          {
+            "id": "e_age",
+            "label": "Tape Age",
+            "min": 0,
+            "max": 100,
+            "default": 20,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 24
+          },
+          {
+            "id": "e_splice",
+            "label": "Splice",
+            "min": 0,
+            "max": 100,
+            "default": 5,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 25
+          },
+          {
+            "id": "e_slip",
+            "label": "Slip",
+            "min": 0,
+            "max": 100,
+            "default": 3,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 26
+          },
+          {
+            "id": "e_hf",
+            "label": "Repeat loss",
+            "min": 0,
+            "max": 100,
+            "default": 35,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 27
+          }
+        ]
+      },
+      {
+        "bank": "Transport",
+        "params": [
+          {
+            "id": "e_sync",
+            "label": "Clock",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "Free",
+              "BPM"
+            ],
+            "index_candidate": 28
+          },
+          {
+            "id": "e_div",
+            "label": "Division",
+            "min": 0,
+            "max": 5,
+            "default": 3,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "1/16",
+              "1/8",
+              "1/8D",
+              "1/4",
+              "1/4D",
+              "1/2"
+            ],
+            "index_candidate": 29
+          },
+          {
+            "id": "e_noise",
+            "label": "Noise",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 30
+          },
+          {
+            "id": "e_output",
+            "label": "Output",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 31
+          }
+        ]
+      },
+      {
+        "bank": "Head 1",
+        "params": [
+          {
+            "id": "e_h1_level",
+            "label": "Level",
+            "min": 0,
+            "max": 100,
+            "default": 75,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 32
+          },
+          {
+            "id": "e_h1_pan",
+            "label": "Pan",
+            "min": -100,
+            "max": 100,
+            "default": -60,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 33
+          },
+          {
+            "id": "e_h1_pos",
+            "label": "Position",
+            "min": 5,
+            "max": 400,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 34
+          },
+          {
+            "id": "e_h1_fb",
+            "label": "Feedback send",
+            "min": 0,
+            "max": 100,
+            "default": 25,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 35
+          }
+        ]
+      },
+      {
+        "bank": "Head 2",
+        "params": [
+          {
+            "id": "e_h2_level",
+            "label": "Level",
+            "min": 0,
+            "max": 100,
+            "default": 75,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 36
+          },
+          {
+            "id": "e_h2_pan",
+            "label": "Pan",
+            "min": -100,
+            "max": 100,
+            "default": 60,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 37
+          },
+          {
+            "id": "e_h2_pos",
+            "label": "Position",
+            "min": 5,
+            "max": 400,
+            "default": 200,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 38
+          },
+          {
+            "id": "e_h2_fb",
+            "label": "Feedback send",
+            "min": 0,
+            "max": 100,
+            "default": 25,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 39
+          }
+        ]
+      },
+      {
+        "bank": "Head 3",
+        "params": [
+          {
+            "id": "e_h3_level",
+            "label": "Level",
+            "min": 0,
+            "max": 100,
+            "default": 75,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 40
+          },
+          {
+            "id": "e_h3_pan",
+            "label": "Pan",
+            "min": -100,
+            "max": 100,
+            "default": -30,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 41
+          },
+          {
+            "id": "e_h3_pos",
+            "label": "Position",
+            "min": 5,
+            "max": 400,
+            "default": 300,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 42
+          },
+          {
+            "id": "e_h3_fb",
+            "label": "Feedback send",
+            "min": 0,
+            "max": 100,
+            "default": 25,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 43
+          }
+        ]
+      },
+      {
+        "bank": "Head 4",
+        "params": [
+          {
+            "id": "e_h4_level",
+            "label": "Level",
+            "min": 0,
+            "max": 100,
+            "default": 75,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 44
+          },
+          {
+            "id": "e_h4_pan",
+            "label": "Pan",
+            "min": -100,
+            "max": 100,
+            "default": 30,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 45
+          },
+          {
+            "id": "e_h4_pos",
+            "label": "Position",
+            "min": 5,
+            "max": 400,
+            "default": 400,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 46
+          },
+          {
+            "id": "e_h4_fb",
+            "label": "Feedback send",
+            "min": 0,
+            "max": 100,
+            "default": 25,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 47
+          }
+        ]
+      }
+    ],
+    "DECO": [
+      {
+        "bank": "Double track",
+        "params": [
+          {
+            "id": "d_lag",
+            "label": "Lag Time",
+            "min": -40,
+            "max": 300,
+            "default": 18,
+            "unit": "ms",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 48
+          },
+          {
+            "id": "d_wob",
+            "label": "Wobble",
+            "min": 0,
+            "max": 100,
+            "default": 20,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 49
+          },
+          {
+            "id": "d_width",
+            "label": "Width",
+            "min": 0,
+            "max": 200,
+            "default": 110,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 50
+          },
+          {
+            "id": "d_blend",
+            "label": "Blend",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 51
+          }
+        ]
+      },
+      {
+        "bank": "Modulation",
+        "params": [
+          {
+            "id": "d_drift",
+            "label": "Drift",
+            "min": 0,
+            "max": 100,
+            "default": 15,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 52
+          },
+          {
+            "id": "d_rate",
+            "label": "Rate",
+            "min": 0.05,
+            "max": 10,
+            "default": 0.4,
+            "unit": "Hz",
+            "step": 0.05,
+            "kind": "knob",
+            "index_candidate": 53
+          },
+          {
+            "id": "d_depth",
+            "label": "Depth",
+            "min": 0,
+            "max": 100,
+            "default": 25,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 54
+          },
+          {
+            "id": "d_feedback",
+            "label": "Feedback",
+            "min": -95,
+            "max": 95,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 55
+          }
+        ]
+      },
+      {
+        "bank": "Decks",
+        "params": [
+          {
+            "id": "d_phase",
+            "label": "Mix Mode",
+            "min": 0,
+            "max": 2,
+            "default": 0,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "Sum",
+              "Invert",
+              "Bounce"
+            ],
+            "index_candidate": 56
+          },
+          {
+            "id": "d_a",
+            "label": "Deck A Level",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 57
+          },
+          {
+            "id": "d_b",
+            "label": "Deck B Level",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 58
+          },
+          {
+            "id": "d_out",
+            "label": "Output",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 59
+          }
+        ]
+      },
+      {
+        "bank": "Flange",
+        "params": [
+          {
+            "id": "d_flange",
+            "label": "Sweep",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 60
+          },
+          {
+            "id": "d_sweep",
+            "label": "Sweep Time",
+            "min": 0.1,
+            "max": 10,
+            "default": 2,
+            "unit": "s",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 61
+          },
+          {
+            "id": "d_zero",
+            "label": "Through Zero",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "unit": "",
+            "step": 1,
+            "kind": "toggle",
+            "index_candidate": 62
+          },
+          {
+            "id": "d_cross",
+            "label": "Crossfeed",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 63
+          }
+        ]
+      }
+    ],
+    "LO-FI": [
+      {
+        "bank": "Character",
+        "params": [
+          {
+            "id": "l_age",
+            "label": "Age",
+            "min": 0,
+            "max": 100,
+            "default": 27,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 64
+          },
+          {
+            "id": "l_dist",
+            "label": "Distortion",
+            "min": 0,
+            "max": 100,
+            "default": 15,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 65
+          },
+          {
+            "id": "l_band",
+            "label": "Bandwidth",
+            "min": 0,
+            "max": 100,
+            "default": 66,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 66
+          },
+          {
+            "id": "l_mix",
+            "label": "Mix",
+            "min": 0,
+            "max": 100,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 67
+          }
+        ]
+      },
+      {
+        "bank": "Speaker",
+        "params": [
+          {
+            "id": "l_size",
+            "label": "Speaker Size",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 68
+          },
+          {
+            "id": "l_res",
+            "label": "Cab Resonance",
+            "min": 0,
+            "max": 100,
+            "default": 25,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 69
+          },
+          {
+            "id": "l_drive",
+            "label": "Amp Drive",
+            "min": 0,
+            "max": 100,
+            "default": 15,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 70
+          },
+          {
+            "id": "l_width",
+            "label": "Stereo Width",
+            "min": 0,
+            "max": 200,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 71
+          }
+        ]
+      },
+      {
+        "bank": "Artifacts",
+        "params": [
+          {
+            "id": "l_noise",
+            "label": "Noise",
+            "min": 0,
+            "max": 100,
+            "default": 5,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 72
+          },
+          {
+            "id": "l_crack",
+            "label": "Crackle",
+            "min": 0,
+            "max": 100,
+            "default": 10,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 73
+          },
+          {
+            "id": "l_hum",
+            "label": "Hum",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 74
+          },
+          {
+            "id": "l_rumble",
+            "label": "Rumble",
+            "min": 0,
+            "max": 100,
+            "default": 5,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 75
+          }
+        ]
+      },
+      {
+        "bank": "Filter",
+        "params": [
+          {
+            "id": "l_low",
+            "label": "Low Cut",
+            "min": 20,
+            "max": 2000,
+            "default": 80,
+            "unit": "Hz",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 76
+          },
+          {
+            "id": "l_high",
+            "label": "High Cut",
+            "min": 1000,
+            "max": 20000,
+            "default": 12000,
+            "unit": "Hz",
+            "step": 100,
+            "kind": "knob",
+            "index_candidate": 77
+          },
+          {
+            "id": "l_wow",
+            "label": "Speed Drift",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 78
+          },
+          {
+            "id": "l_out",
+            "label": "Output",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 79
+          }
+        ]
+      }
+    ],
+    "PERFORMANCE": [
+      {
+        "bank": "Macros",
+        "params": [
+          {
+            "id": "m_x",
+            "label": "Macro X",
+            "min": 0,
+            "max": 100,
+            "default": 35,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 80
+          },
+          {
+            "id": "m_y",
+            "label": "Macro Y",
+            "min": 0,
+            "max": 100,
+            "default": 55,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 81
+          },
+          {
+            "id": "m_in",
+            "label": "Input",
+            "min": -24,
+            "max": 24,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 82
+          },
+          {
+            "id": "m_out",
+            "label": "Output",
+            "min": -24,
+            "max": 12,
+            "default": 0,
+            "unit": "dB",
+            "step": 0.1,
+            "kind": "knob",
+            "index_candidate": 83
+          }
+        ]
+      },
+      {
+        "bank": "Global",
+        "params": [
+          {
+            "id": "m_mix",
+            "label": "Global Mix",
+            "min": 0,
+            "max": 100,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 84
+          },
+          {
+            "id": "m_smooth",
+            "label": "Smoothing",
+            "min": 0,
+            "max": 250,
+            "default": 35,
+            "unit": "ms",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 85
+          },
+          {
+            "id": "m_quality",
+            "label": "Quality",
+            "min": 0,
+            "max": 2,
+            "default": 1,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "Eco",
+              "Normal",
+              "High"
+            ],
+            "index_candidate": 86
+          },
+          {
+            "id": "m_xy",
+            "label": "XY Mode",
+            "min": 0,
+            "max": 2,
+            "default": 0,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "Latch",
+              "Spring",
+              "Morph"
+            ],
+            "index_candidate": 87
+          }
+        ]
+      },
+      {
+        "bank": "Gesture",
+        "params": [
+          {
+            "id": "m_gesture",
+            "label": "Gesture Mode",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "Free",
+              "BPM Sync"
+            ],
+            "index_candidate": 88
+          },
+          {
+            "id": "m_len",
+            "label": "Length",
+            "min": 0,
+            "max": 3,
+            "default": 1,
+            "unit": "",
+            "step": 1,
+            "kind": "select",
+            "options": [
+              "1 bar",
+              "2 bars",
+              "4 bars",
+              "8 bars"
+            ],
+            "index_candidate": 89
+          },
+          {
+            "id": "m_gspeed",
+            "label": "Gesture Speed",
+            "min": 25,
+            "max": 200,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 90
+          },
+          {
+            "id": "m_amount",
+            "label": "Macro Amount",
+            "min": 0,
+            "max": 100,
+            "default": 100,
+            "unit": "%",
+            "step": 1,
+            "kind": "knob",
+            "index_candidate": 91
+          }
+        ]
+      }
+    ]
+  },
+  "extra": [
+    {
+      "id": "t_model",
+      "label": "Machine",
+      "min": 0,
+      "max": 7,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Multitrack 24",
+        "Mastering 2T",
+        "Home Reel",
+        "European 2T",
+        "Cassette 4T",
+        "Compact Cassette",
+        "Tube Reel",
+        "Custom"
+      ],
+      "index_candidate": 92
+    },
+    {
+      "id": "t_tape",
+      "label": "Tape formula",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Standard ferric",
+        "Low noise",
+        "High output",
+        "Chrome",
+        "Metal",
+        "Worn"
+      ],
+      "index_candidate": 93
+    },
+    {
+      "id": "d_mode",
+      "label": "Doubletrack Mode",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Double Tracking",
+        "Through-Zero Flanger",
+        "Tape Chorus",
+        "Stereo Spread",
+        "Slapback",
+        "Bounce",
+        "ADT"
+      ],
+      "index_candidate": 94
+    },
+    {
+      "id": "l_device",
+      "label": "Playback device",
+      "min": 0,
+      "max": 8,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Patefon · 1920s",
+        "Valve Radio · 1940s",
+        "Vinyl Turntable",
+        "Transistor Radio",
+        "Boom Box",
+        "Guitar Amplifier",
+        "Hi-Fi",
+        "Studio Quality",
+        "Neutral"
+      ],
+      "index_candidate": 95
+    },
+    {
+      "id": "l_cab",
+      "label": "Cabinet",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "1×8",
+        "1×12",
+        "2×12",
+        "4×12"
+      ],
+      "index_candidate": 96
+    },
+    {
+      "id": "l_amp",
+      "label": "Amplifier",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Valve",
+        "Solid state"
+      ],
+      "index_candidate": 97
+    },
+    {
+      "id": "l_ir",
+      "label": "IR source",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Modelled",
+        "User IR"
+      ],
+      "index_candidate": 98
+    },
+    {
+      "id": "l_mono",
+      "label": "Playback",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Stereo",
+        "Mono"
+      ],
+      "index_candidate": 99
+    },
+    {
+      "id": "e_stop",
+      "label": "Tape Stop",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 100
+    },
+    {
+      "id": "e_freeze",
+      "label": "Freeze",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 101
+    },
+    {
+      "id": "e_osc",
+      "label": "Oscillate",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 102
+    },
+    {
+      "id": "d_auto",
+      "label": "Auto Flange",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 103
+    },
+    {
+      "id": "e_h1_on",
+      "label": "Head 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 104
+    },
+    {
+      "id": "e_h2_on",
+      "label": "Head 2",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 105
+    },
+    {
+      "id": "e_h3_on",
+      "label": "Head 3",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 106
+    },
+    {
+      "id": "e_h4_on",
+      "label": "Head 4",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 107
+    },
+    {
+      "id": "e_h1_pol",
+      "label": "Head 1 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 108
+    },
+    {
+      "id": "e_h2_pol",
+      "label": "Head 2 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 109
+    },
+    {
+      "id": "e_h3_pol",
+      "label": "Head 3 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 110
+    },
+    {
+      "id": "e_h4_pol",
+      "label": "Head 4 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 111
+    },
+    {
+      "id": "t_enabled",
+      "label": "Tape enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 112
+    },
+    {
+      "id": "e_enabled",
+      "label": "Echo enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 113
+    },
+    {
+      "id": "d_enabled",
+      "label": "Deco enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 114
+    },
+    {
+      "id": "l_enabled",
+      "label": "Lo-Fi enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 115
+    }
+  ],
+  "parameters": [
+    {
+      "id": "t_drive",
+      "label": "Drive",
+      "min": 0,
+      "max": 24,
+      "default": 8,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 0
+    },
+    {
+      "id": "t_bias",
+      "label": "Bias",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 1
+    },
+    {
+      "id": "t_speed",
+      "label": "Speed",
+      "min": 0,
+      "max": 3,
+      "default": 2,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "3.75 ips",
+        "7.5 ips",
+        "15 ips",
+        "30 ips"
+      ],
+      "index_candidate": 2
+    },
+    {
+      "id": "t_mix",
+      "label": "Mix",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 3
+    },
+    {
+      "id": "t_hyst",
+      "label": "Hysteresis",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 4
+    },
+    {
+      "id": "t_comp",
+      "label": "Compression",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 5
+    },
+    {
+      "id": "t_bump",
+      "label": "Head Bump",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 6
+    },
+    {
+      "id": "t_hf",
+      "label": "HF Loss",
+      "min": 0,
+      "max": 100,
+      "default": 12,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 7
+    },
+    {
+      "id": "t_wow",
+      "label": "Wow",
+      "min": 0,
+      "max": 100,
+      "default": 12,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 8
+    },
+    {
+      "id": "t_flutter",
+      "label": "Flutter",
+      "min": 0,
+      "max": 100,
+      "default": 8,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 9
+    },
+    {
+      "id": "t_age",
+      "label": "Age",
+      "min": 0,
+      "max": 100,
+      "default": 10,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 10
+    },
+    {
+      "id": "t_drop",
+      "label": "Dropout",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 11
+    },
+    {
+      "id": "t_in",
+      "label": "Input",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 12
+    },
+    {
+      "id": "t_out",
+      "label": "Output",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 13
+    },
+    {
+      "id": "t_noise",
+      "label": "Hiss",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 14
+    },
+    {
+      "id": "t_cross",
+      "label": "Crosstalk",
+      "min": 0,
+      "max": 100,
+      "default": 4,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 15
+    },
+    {
+      "id": "e_time",
+      "label": "Delay Time",
+      "min": 20,
+      "max": 1200,
+      "default": 320,
+      "unit": "ms",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 16
+    },
+    {
+      "id": "e_fb",
+      "label": "Feedback",
+      "min": 0,
+      "max": 120,
+      "default": 40,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 17
+    },
+    {
+      "id": "e_mech",
+      "label": "Mechanics",
+      "min": 0,
+      "max": 100,
+      "default": 35,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 18
+    },
+    {
+      "id": "e_mix",
+      "label": "Mix",
+      "min": 0,
+      "max": 100,
+      "default": 33,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 19
+    },
+    {
+      "id": "e_speed",
+      "label": "Motor Speed",
+      "min": 25,
+      "max": 200,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 20
+    },
+    {
+      "id": "e_inertia",
+      "label": "Inertia",
+      "min": 0,
+      "max": 100,
+      "default": 40,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 21
+    },
+    {
+      "id": "e_wow",
+      "label": "Wow",
+      "min": 0,
+      "max": 100,
+      "default": 14,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 22
+    },
+    {
+      "id": "e_flutter",
+      "label": "Flutter",
+      "min": 0,
+      "max": 100,
+      "default": 8,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 23
+    },
+    {
+      "id": "e_age",
+      "label": "Tape Age",
+      "min": 0,
+      "max": 100,
+      "default": 20,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 24
+    },
+    {
+      "id": "e_splice",
+      "label": "Splice",
+      "min": 0,
+      "max": 100,
+      "default": 5,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 25
+    },
+    {
+      "id": "e_slip",
+      "label": "Slip",
+      "min": 0,
+      "max": 100,
+      "default": 3,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 26
+    },
+    {
+      "id": "e_hf",
+      "label": "Repeat loss",
+      "min": 0,
+      "max": 100,
+      "default": 35,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 27
+    },
+    {
+      "id": "e_sync",
+      "label": "Clock",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Free",
+        "BPM"
+      ],
+      "index_candidate": 28
+    },
+    {
+      "id": "e_div",
+      "label": "Division",
+      "min": 0,
+      "max": 5,
+      "default": 3,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "1/16",
+        "1/8",
+        "1/8D",
+        "1/4",
+        "1/4D",
+        "1/2"
+      ],
+      "index_candidate": 29
+    },
+    {
+      "id": "e_noise",
+      "label": "Noise",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 30
+    },
+    {
+      "id": "e_output",
+      "label": "Output",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 31
+    },
+    {
+      "id": "e_h1_level",
+      "label": "Level",
+      "min": 0,
+      "max": 100,
+      "default": 75,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 32
+    },
+    {
+      "id": "e_h1_pan",
+      "label": "Pan",
+      "min": -100,
+      "max": 100,
+      "default": -60,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 33
+    },
+    {
+      "id": "e_h1_pos",
+      "label": "Position",
+      "min": 5,
+      "max": 400,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 34
+    },
+    {
+      "id": "e_h1_fb",
+      "label": "Feedback send",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 35
+    },
+    {
+      "id": "e_h2_level",
+      "label": "Level",
+      "min": 0,
+      "max": 100,
+      "default": 75,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 36
+    },
+    {
+      "id": "e_h2_pan",
+      "label": "Pan",
+      "min": -100,
+      "max": 100,
+      "default": 60,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 37
+    },
+    {
+      "id": "e_h2_pos",
+      "label": "Position",
+      "min": 5,
+      "max": 400,
+      "default": 200,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 38
+    },
+    {
+      "id": "e_h2_fb",
+      "label": "Feedback send",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 39
+    },
+    {
+      "id": "e_h3_level",
+      "label": "Level",
+      "min": 0,
+      "max": 100,
+      "default": 75,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 40
+    },
+    {
+      "id": "e_h3_pan",
+      "label": "Pan",
+      "min": -100,
+      "max": 100,
+      "default": -30,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 41
+    },
+    {
+      "id": "e_h3_pos",
+      "label": "Position",
+      "min": 5,
+      "max": 400,
+      "default": 300,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 42
+    },
+    {
+      "id": "e_h3_fb",
+      "label": "Feedback send",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 43
+    },
+    {
+      "id": "e_h4_level",
+      "label": "Level",
+      "min": 0,
+      "max": 100,
+      "default": 75,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 44
+    },
+    {
+      "id": "e_h4_pan",
+      "label": "Pan",
+      "min": -100,
+      "max": 100,
+      "default": 30,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 45
+    },
+    {
+      "id": "e_h4_pos",
+      "label": "Position",
+      "min": 5,
+      "max": 400,
+      "default": 400,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 46
+    },
+    {
+      "id": "e_h4_fb",
+      "label": "Feedback send",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 47
+    },
+    {
+      "id": "d_lag",
+      "label": "Lag Time",
+      "min": -40,
+      "max": 300,
+      "default": 18,
+      "unit": "ms",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 48
+    },
+    {
+      "id": "d_wob",
+      "label": "Wobble",
+      "min": 0,
+      "max": 100,
+      "default": 20,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 49
+    },
+    {
+      "id": "d_width",
+      "label": "Width",
+      "min": 0,
+      "max": 200,
+      "default": 110,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 50
+    },
+    {
+      "id": "d_blend",
+      "label": "Blend",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 51
+    },
+    {
+      "id": "d_drift",
+      "label": "Drift",
+      "min": 0,
+      "max": 100,
+      "default": 15,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 52
+    },
+    {
+      "id": "d_rate",
+      "label": "Rate",
+      "min": 0.05,
+      "max": 10,
+      "default": 0.4,
+      "unit": "Hz",
+      "step": 0.05,
+      "kind": "knob",
+      "index_candidate": 53
+    },
+    {
+      "id": "d_depth",
+      "label": "Depth",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 54
+    },
+    {
+      "id": "d_feedback",
+      "label": "Feedback",
+      "min": -95,
+      "max": 95,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 55
+    },
+    {
+      "id": "d_phase",
+      "label": "Mix Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Sum",
+        "Invert",
+        "Bounce"
+      ],
+      "index_candidate": 56
+    },
+    {
+      "id": "d_a",
+      "label": "Deck A Level",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 57
+    },
+    {
+      "id": "d_b",
+      "label": "Deck B Level",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 58
+    },
+    {
+      "id": "d_out",
+      "label": "Output",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 59
+    },
+    {
+      "id": "d_flange",
+      "label": "Sweep",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 60
+    },
+    {
+      "id": "d_sweep",
+      "label": "Sweep Time",
+      "min": 0.1,
+      "max": 10,
+      "default": 2,
+      "unit": "s",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 61
+    },
+    {
+      "id": "d_zero",
+      "label": "Through Zero",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 62
+    },
+    {
+      "id": "d_cross",
+      "label": "Crossfeed",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 63
+    },
+    {
+      "id": "l_age",
+      "label": "Age",
+      "min": 0,
+      "max": 100,
+      "default": 27,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 64
+    },
+    {
+      "id": "l_dist",
+      "label": "Distortion",
+      "min": 0,
+      "max": 100,
+      "default": 15,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 65
+    },
+    {
+      "id": "l_band",
+      "label": "Bandwidth",
+      "min": 0,
+      "max": 100,
+      "default": 66,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 66
+    },
+    {
+      "id": "l_mix",
+      "label": "Mix",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 67
+    },
+    {
+      "id": "l_size",
+      "label": "Speaker Size",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 68
+    },
+    {
+      "id": "l_res",
+      "label": "Cab Resonance",
+      "min": 0,
+      "max": 100,
+      "default": 25,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 69
+    },
+    {
+      "id": "l_drive",
+      "label": "Amp Drive",
+      "min": 0,
+      "max": 100,
+      "default": 15,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 70
+    },
+    {
+      "id": "l_width",
+      "label": "Stereo Width",
+      "min": 0,
+      "max": 200,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 71
+    },
+    {
+      "id": "l_noise",
+      "label": "Noise",
+      "min": 0,
+      "max": 100,
+      "default": 5,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 72
+    },
+    {
+      "id": "l_crack",
+      "label": "Crackle",
+      "min": 0,
+      "max": 100,
+      "default": 10,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 73
+    },
+    {
+      "id": "l_hum",
+      "label": "Hum",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 74
+    },
+    {
+      "id": "l_rumble",
+      "label": "Rumble",
+      "min": 0,
+      "max": 100,
+      "default": 5,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 75
+    },
+    {
+      "id": "l_low",
+      "label": "Low Cut",
+      "min": 20,
+      "max": 2000,
+      "default": 80,
+      "unit": "Hz",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 76
+    },
+    {
+      "id": "l_high",
+      "label": "High Cut",
+      "min": 1000,
+      "max": 20000,
+      "default": 12000,
+      "unit": "Hz",
+      "step": 100,
+      "kind": "knob",
+      "index_candidate": 77
+    },
+    {
+      "id": "l_wow",
+      "label": "Speed Drift",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 78
+    },
+    {
+      "id": "l_out",
+      "label": "Output",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 79
+    },
+    {
+      "id": "m_x",
+      "label": "Macro X",
+      "min": 0,
+      "max": 100,
+      "default": 35,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 80
+    },
+    {
+      "id": "m_y",
+      "label": "Macro Y",
+      "min": 0,
+      "max": 100,
+      "default": 55,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 81
+    },
+    {
+      "id": "m_in",
+      "label": "Input",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 82
+    },
+    {
+      "id": "m_out",
+      "label": "Output",
+      "min": -24,
+      "max": 12,
+      "default": 0,
+      "unit": "dB",
+      "step": 0.1,
+      "kind": "knob",
+      "index_candidate": 83
+    },
+    {
+      "id": "m_mix",
+      "label": "Global Mix",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 84
+    },
+    {
+      "id": "m_smooth",
+      "label": "Smoothing",
+      "min": 0,
+      "max": 250,
+      "default": 35,
+      "unit": "ms",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 85
+    },
+    {
+      "id": "m_quality",
+      "label": "Quality",
+      "min": 0,
+      "max": 2,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Eco",
+        "Normal",
+        "High"
+      ],
+      "index_candidate": 86
+    },
+    {
+      "id": "m_xy",
+      "label": "XY Mode",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Latch",
+        "Spring",
+        "Morph"
+      ],
+      "index_candidate": 87
+    },
+    {
+      "id": "m_gesture",
+      "label": "Gesture Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Free",
+        "BPM Sync"
+      ],
+      "index_candidate": 88
+    },
+    {
+      "id": "m_len",
+      "label": "Length",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "1 bar",
+        "2 bars",
+        "4 bars",
+        "8 bars"
+      ],
+      "index_candidate": 89
+    },
+    {
+      "id": "m_gspeed",
+      "label": "Gesture Speed",
+      "min": 25,
+      "max": 200,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 90
+    },
+    {
+      "id": "m_amount",
+      "label": "Macro Amount",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "step": 1,
+      "kind": "knob",
+      "index_candidate": 91
+    },
+    {
+      "id": "t_model",
+      "label": "Machine",
+      "min": 0,
+      "max": 7,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Multitrack 24",
+        "Mastering 2T",
+        "Home Reel",
+        "European 2T",
+        "Cassette 4T",
+        "Compact Cassette",
+        "Tube Reel",
+        "Custom"
+      ],
+      "index_candidate": 92
+    },
+    {
+      "id": "t_tape",
+      "label": "Tape formula",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Standard ferric",
+        "Low noise",
+        "High output",
+        "Chrome",
+        "Metal",
+        "Worn"
+      ],
+      "index_candidate": 93
+    },
+    {
+      "id": "d_mode",
+      "label": "Doubletrack Mode",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Double Tracking",
+        "Through-Zero Flanger",
+        "Tape Chorus",
+        "Stereo Spread",
+        "Slapback",
+        "Bounce",
+        "ADT"
+      ],
+      "index_candidate": 94
+    },
+    {
+      "id": "l_device",
+      "label": "Playback device",
+      "min": 0,
+      "max": 8,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Patefon · 1920s",
+        "Valve Radio · 1940s",
+        "Vinyl Turntable",
+        "Transistor Radio",
+        "Boom Box",
+        "Guitar Amplifier",
+        "Hi-Fi",
+        "Studio Quality",
+        "Neutral"
+      ],
+      "index_candidate": 95
+    },
+    {
+      "id": "l_cab",
+      "label": "Cabinet",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "1×8",
+        "1×12",
+        "2×12",
+        "4×12"
+      ],
+      "index_candidate": 96
+    },
+    {
+      "id": "l_amp",
+      "label": "Amplifier",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Valve",
+        "Solid state"
+      ],
+      "index_candidate": 97
+    },
+    {
+      "id": "l_ir",
+      "label": "IR source",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Modelled",
+        "User IR"
+      ],
+      "index_candidate": 98
+    },
+    {
+      "id": "l_mono",
+      "label": "Playback",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "select",
+      "options": [
+        "Stereo",
+        "Mono"
+      ],
+      "index_candidate": 99
+    },
+    {
+      "id": "e_stop",
+      "label": "Tape Stop",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 100
+    },
+    {
+      "id": "e_freeze",
+      "label": "Freeze",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 101
+    },
+    {
+      "id": "e_osc",
+      "label": "Oscillate",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 102
+    },
+    {
+      "id": "d_auto",
+      "label": "Auto Flange",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 103
+    },
+    {
+      "id": "e_h1_on",
+      "label": "Head 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 104
+    },
+    {
+      "id": "e_h2_on",
+      "label": "Head 2",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 105
+    },
+    {
+      "id": "e_h3_on",
+      "label": "Head 3",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 106
+    },
+    {
+      "id": "e_h4_on",
+      "label": "Head 4",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 107
+    },
+    {
+      "id": "e_h1_pol",
+      "label": "Head 1 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 108
+    },
+    {
+      "id": "e_h2_pol",
+      "label": "Head 2 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 109
+    },
+    {
+      "id": "e_h3_pol",
+      "label": "Head 3 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 110
+    },
+    {
+      "id": "e_h4_pol",
+      "label": "Head 4 Invert",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 111
+    },
+    {
+      "id": "t_enabled",
+      "label": "Tape enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 112
+    },
+    {
+      "id": "e_enabled",
+      "label": "Echo enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 113
+    },
+    {
+      "id": "d_enabled",
+      "label": "Deco enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 114
+    },
+    {
+      "id": "l_enabled",
+      "label": "Lo-Fi enabled",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "unit": "",
+      "step": 1,
+      "kind": "toggle",
+      "index_candidate": 115
+    }
+  ],
+  "xy": {
+    "TAPE": [
+      "t_drive",
+      "t_bias"
+    ],
+    "ECHO": [
+      "e_time",
+      "e_fb"
+    ],
+    "DECO": [
+      "d_lag",
+      "d_wob"
+    ],
+    "LO-FI": [
+      "l_age",
+      "l_band"
+    ],
+    "PERFORMANCE": [
+      "m_x",
+      "m_y"
+    ]
+  },
+  "routing": [
+    "TAPE",
+    "ECHO",
+    "DECO",
+    "LO-FI"
+  ]
+}

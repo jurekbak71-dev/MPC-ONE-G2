@@ -1,0 +1,44 @@
+{
+  "name": "Magnetic Tape Machine",
+  "manufacturer": "Jerzy Audio",
+  "version": "0.1.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "JMT1",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Magnetic",
+  "knobs": [
+    {
+      "parameter": 1,
+      "label": "Time"
+    },
+    {
+      "parameter": 2,
+      "label": "Feedback"
+    },
+    {
+      "parameter": 4,
+      "label": "Mix"
+    }
+  ],
+  "shiftKnobs": [
+    {
+      "parameter": 3,
+      "label": "Mechanics"
+    },
+    {
+      "parameter": 5,
+      "label": "Speed"
+    },
+    {
+      "parameter": 0,
+      "label": "Output"
+    }
+  ],
+  "file32": "VST/magnetic-tape-machine-arm32.so",
+  "file64": "VST/magnetic-tape-machine-arm64.so",
+  "description": "Development milestone: four-head stereo tape echo. Not a complete or hardware-validated release.",
+  "license": "All rights reserved; no source license selected yet."
+}

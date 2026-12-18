@@ -1,0 +1,8 @@
+PASS: JavaScript syntax — node --check.
+PASS: Node VM core logic with DOM stub — clamping, XY mapping, head toggle, preset restore, factory preset, macro mapping, scene morph.
+PASS: 50 PNG assets opened and verified; frame sizes and strip heights exact.
+PASS: 116 unique parameter IDs; 23 banks (each with 4 controls).
+PASS: five 1280×628 PNG reference boards and five clean backgrounds; all layer file references and bounding rectangles checked.
+PASS: contact sheet visually inspected; static board geometry reviewed.
+FAIL/BLOCKED: Playwright launch failed because /usr/bin/chromium wrapper references missing /usr/lib/chromium/chromium. No browser executable found. Browser interactions and actual HTML layout were not verified (test_gui.py supplied for later execution).
+NOT TESTED: native MPC TUI/SDK validation, actual Q-Link routing, pad/pressure/RGB, native DSP, audio, CPU/latency, ARM build, physical MPC.

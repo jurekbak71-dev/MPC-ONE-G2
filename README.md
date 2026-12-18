@@ -1,5 +1,42 @@
-# Magnetic Tape Machine — MPC One Gen 2
+# Magnetic Tape Machine — Jerzy Audio / MPC One Gen 2
 
-Development repository for an original stereo insert effect. Four planned audio modules (TAPE, ECHO, DOUBLETRACK and LO-FI) and a shared PERFORMANCE layer.
+**Development milestone 0.1.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
 
-**Development only.** No production MPC binary or hardware validation yet. Project sources, GUI materials and tested DSP milestones will be added in subsequent commits.
+Original stereo insert project: TAPE (magnetic record/reproduce), four-head ECHO, DOUBLETRACK (DECO-style stereo doubletracking, not a copy of Strymon's product), LO-FI playback devices, and PERFORMANCE (Q-Link, touch XY, scene and pad control).
+
+![Five reference GUI screens](gui/Magnetic_GUI_Boards.png)
+
+## Repository structure
+- `gui/`: complete GUI Design Kit 0.1, original art assets, clean static layers, 50 PNG resources, 116 proposed parameter IDs and 23 proposed Q-Link banks, offline HTML prototype. The five design boards are visual specifications, not native screenshots.
+- `plugins/MagneticTapeMachine/`: native MPC SDK development project, stage 1: genuine four-head echo, adapter, manifest and temporary themed touch UI with six pages and the original 128-frame knob asset. The other three DSP modules and Performance layer are not yet exposed in the native plugin.
+- `tests/`: independent desktop DSP tests.
+- `scripts/`: adapter generation and repeatable native test.
+- `docs/`: status, source audit and actual DSP parameter-index map.
+
+## Stage 1 / implemented
+- One preallocated stereo recording loop, four independently adjustable playback taps with level, stereo balance, relative delay, feedback send, enable and polarity.
+- Free / tempo sync, 20–1200 ms base time, 25–200% motor speed, smoothed control transitions, wow/flutter, correlated flutter drift, rare slip, nominal tape splice attenuation, age/HF loss, noise, bounded nonlinear feedback, output level, bypass and master output.
+- Tape Stop fades wet while simulated delay lengthens; motor speed glides. Freeze is currently **input-gated decaying recirculation**, not an infinite lossless freeze. Oscillate raises loop gain, but actual sustained oscillation requires sufficiently high head sends and remains subject to tuning.
+- Telemetry peak/phase computed in the core; not yet published to the native UI. No fictitious signal/CPU meters in the deployed adapter.
+- 45 real parameters: Master Out first (SDK's parameter-0 load quirk) plus 44 ECHO parameters. See [native map](docs/echo_native_parameter_map.json); this implemented subset is separate from the 116 planned IDs. Do not reorder after projects exist.
+
+Motor is an approximation using modulated fractional reads and fixed-time buffer writes; not an actual stop-and-resume tape-position integrator. Effective read delay is capped at 20s, so extreme BPM/head-position/speed combinations saturate at the limit. No claim of measured hardware emulation, lossless freeze, full oversampling, perfectly click-free mode transitions, phase-accurate physical transport, or CPU on MPC yet.
+
+## Reproduce tests on Linux
+Use the official inMusic MPC Plugin Builder SDK revision `0e1866d2bb7d7527b4a1bde532aa754516bd0544`. No SDK library or earlier proprietary DSP source is copied into this repository.
+```bash
+git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk.git ../mpc-sdk
+git -C ../mpc-sdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+./scripts/test-native.sh ../mpc-sdk
+```
+Requirements: C++17 GCC, Python 3, Pillow. The native test produces an x86-64 simulator library and PNG skin previews in ignored `build/`.
+
+## Target / next stages
+1. Test ARM64 via the real SDK cross compiler, then physical MPC One Gen 2. ARM32 optional for collection compatibility.
+2. Implement the TAPE module with actual model-dependent magnetics using Jerzy's own inspected previous source and retaining regression coverage; verify third-party dependencies separately.
+3. Implement independent dual deck and relative lag, measured PDC for through-zero; implement LO-FI playback devices and authorized IR assets.
+4. Integrate the original approved-style graphical layout (custom Q-Link bank mapping, heads, tape animation, dynamic meters, XY and performance scenes). The current native UI is explicitly a development skin, not the finished GUI.
+5. Native preset, routing, stress, latency, CPU, mono, and real-device validation before any release.
+
+## License
+Original project materials published at the repository owner's direction; **no open-source license has been selected for this repository**. The official SDK is an external dependency, under its own license. Jerzy confirmed that the earlier projects are his own and authorized their reuse. External dependencies and third-party code remain subject to their own terms. No production binary is distributed in this milestone.

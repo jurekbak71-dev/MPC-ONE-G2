@@ -1,0 +1,1266 @@
+{
+  "TAPE": {
+    "background": "layers/TAPE_base.png",
+    "design_size": [
+      1280,
+      628
+    ],
+    "layers": [
+      {
+        "asset": "assets/xy_puck.png",
+        "rect": [
+          673,
+          195,
+          330,
+          192
+        ],
+        "binding": [
+          "t_drive",
+          "t_bias"
+        ],
+        "pivot": [
+          24,
+          24
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          146,
+          215,
+          82
+        ],
+        "binding": "telemetry.inputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          258,
+          215,
+          82
+        ],
+        "binding": "telemetry.outputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          28,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 1
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          275,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 2
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          522,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 3
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          769,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 4
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/tape_pack.png",
+        "rect": [
+          89,
+          216,
+          190,
+          190
+        ],
+        "binding": "mechanics.reel0.fill",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/reel_48.png",
+        "rect": [
+          89,
+          216,
+          190,
+          190
+        ],
+        "binding": "mechanics.reel0.phase",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/tape_pack.png",
+        "rect": [
+          388,
+          216,
+          190,
+          190
+        ],
+        "binding": "mechanics.reel1.fill",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/reel_48.png",
+        "rect": [
+          388,
+          216,
+          190,
+          190
+        ],
+        "binding": "mechanics.reel1.phase",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/tape_motion.png",
+        "rect": [
+          110,
+          394,
+          442,
+          12
+        ],
+        "binding": "mechanics.phase",
+        "pivot": null
+      },
+      {
+        "asset": "assets/roller_32.png",
+        "rect": [
+          244,
+          378,
+          35,
+          35
+        ],
+        "binding": "mechanics.rollerPhase",
+        "pivot": [
+          30,
+          30
+        ]
+      },
+      {
+        "asset": "assets/roller_32.png",
+        "rect": [
+          391,
+          378,
+          35,
+          35
+        ],
+        "binding": "mechanics.rollerPhase",
+        "pivot": [
+          30,
+          30
+        ]
+      },
+      {
+        "asset": "assets/head_on.png",
+        "rect": [
+          304,
+          365,
+          58,
+          58
+        ],
+        "binding": "t_enabled",
+        "pivot": null
+      }
+    ],
+    "note": "Reference layout, not TUI.json. Rest of text, buttons, legends and selectors drawn separately by UI."
+  },
+  "ECHO": {
+    "background": "layers/ECHO_base.png",
+    "design_size": [
+      1280,
+      628
+    ],
+    "layers": [
+      {
+        "asset": "assets/xy_puck.png",
+        "rect": [
+          673,
+          195,
+          330,
+          192
+        ],
+        "binding": [
+          "e_time",
+          "e_fb"
+        ],
+        "pivot": [
+          24,
+          24
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          146,
+          215,
+          82
+        ],
+        "binding": "telemetry.inputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          258,
+          215,
+          82
+        ],
+        "binding": "telemetry.outputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          28,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 1
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          275,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 2
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          522,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 3
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          769,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 4
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/tape_pack.png",
+        "rect": [
+          35,
+          216,
+          157,
+          157
+        ],
+        "binding": "mechanics.reel0.fill",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/reel_48.png",
+        "rect": [
+          35,
+          216,
+          157,
+          157
+        ],
+        "binding": "mechanics.reel0.phase",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/tape_pack.png",
+        "rect": [
+          468,
+          216,
+          157,
+          157
+        ],
+        "binding": "mechanics.reel1.fill",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/reel_48.png",
+        "rect": [
+          468,
+          216,
+          157,
+          157
+        ],
+        "binding": "mechanics.reel1.phase",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/tape_motion.png",
+        "rect": [
+          110,
+          385,
+          442,
+          12
+        ],
+        "binding": "mechanics.phase",
+        "pivot": null
+      },
+      {
+        "asset": "assets/head_state.png",
+        "rect": [
+          186,
+          308,
+          50,
+          50
+        ],
+        "binding": "e_h1_on",
+        "pivot": null
+      },
+      {
+        "asset": "assets/head_state.png",
+        "rect": [
+          263,
+          308,
+          50,
+          50
+        ],
+        "binding": "e_h2_on",
+        "pivot": null
+      },
+      {
+        "asset": "assets/head_state.png",
+        "rect": [
+          340,
+          308,
+          50,
+          50
+        ],
+        "binding": "e_h3_on",
+        "pivot": null
+      },
+      {
+        "asset": "assets/head_state.png",
+        "rect": [
+          417,
+          308,
+          50,
+          50
+        ],
+        "binding": "e_h4_on",
+        "pivot": null
+      }
+    ],
+    "note": "Reference layout, not TUI.json. Rest of text, buttons, legends and selectors drawn separately by UI."
+  },
+  "DECO": {
+    "background": "layers/DECO_base.png",
+    "design_size": [
+      1280,
+      628
+    ],
+    "layers": [
+      {
+        "asset": "assets/xy_puck.png",
+        "rect": [
+          673,
+          195,
+          330,
+          192
+        ],
+        "binding": [
+          "d_lag",
+          "d_wob"
+        ],
+        "pivot": [
+          24,
+          24
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          146,
+          215,
+          82
+        ],
+        "binding": "telemetry.inputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          258,
+          215,
+          82
+        ],
+        "binding": "telemetry.outputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          28,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 1
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          275,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 2
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          522,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 3
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          769,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 4
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/tape_pack.png",
+        "rect": [
+          56,
+          216,
+          180,
+          180
+        ],
+        "binding": "mechanics.reel0.fill",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/reel_48.png",
+        "rect": [
+          56,
+          216,
+          180,
+          180
+        ],
+        "binding": "mechanics.reel0.phase",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/tape_pack.png",
+        "rect": [
+          425,
+          216,
+          180,
+          180
+        ],
+        "binding": "mechanics.reel1.fill",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/reel_48.png",
+        "rect": [
+          425,
+          216,
+          180,
+          180
+        ],
+        "binding": "mechanics.reel1.phase",
+        "pivot": [
+          108,
+          108
+        ]
+      },
+      {
+        "asset": "assets/tape_motion.png",
+        "rect": [
+          110,
+          394,
+          442,
+          12
+        ],
+        "binding": "mechanics.phase",
+        "pivot": null
+      }
+    ],
+    "note": "Reference layout, not TUI.json. Rest of text, buttons, legends and selectors drawn separately by UI."
+  },
+  "LO-FI": {
+    "background": "layers/LO-FI_base.png",
+    "design_size": [
+      1280,
+      628
+    ],
+    "layers": [
+      {
+        "asset": "assets/xy_puck.png",
+        "rect": [
+          673,
+          195,
+          330,
+          192
+        ],
+        "binding": [
+          "l_age",
+          "l_band"
+        ],
+        "pivot": [
+          24,
+          24
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          146,
+          215,
+          82
+        ],
+        "binding": "telemetry.inputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          258,
+          215,
+          82
+        ],
+        "binding": "telemetry.outputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          28,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 1
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          275,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 2
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          522,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 3
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          769,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 4
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/device_patefon.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "patefon"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_radio40.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "radio40"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_vinyl.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "vinyl"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_radio60.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "radio60"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_boombox.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "boombox"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_guitar.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "guitar"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_hifi.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "hifi"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_studio.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "studio"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/device_neutral.png",
+        "rect": [
+          102,
+          205,
+          460,
+          220
+        ],
+        "binding": {
+          "selector": "l_device",
+          "variant": "neutral"
+        },
+        "pivot": null
+      },
+      {
+        "asset": "assets/vinyl_48.png",
+        "rect": [
+          157,
+          228,
+          170,
+          170
+        ],
+        "binding": {
+          "selector": "l_device",
+          "active_variants": [
+            0,
+            2
+          ],
+          "phase": "mechanics.recordPhase"
+        },
+        "pivot": [
+          85,
+          85
+        ]
+      },
+      {
+        "asset": "assets/speaker_excursion_17.png",
+        "rect": [
+          128,
+          248,
+          110,
+          110
+        ],
+        "binding": "telemetry.speakerExcursion",
+        "pivot": [
+          55,
+          55
+        ]
+      },
+      {
+        "asset": "assets/speaker_excursion_17.png",
+        "rect": [
+          424,
+          248,
+          110,
+          110
+        ],
+        "binding": "telemetry.speakerExcursion",
+        "pivot": [
+          55,
+          55
+        ]
+      },
+      {
+        "asset": "assets/speaker_excursion_17.png",
+        "rect": [
+          277,
+          248,
+          110,
+          110
+        ],
+        "binding": "telemetry.speakerExcursion",
+        "pivot": [
+          55,
+          55
+        ]
+      }
+    ],
+    "note": "Reference layout, not TUI.json. Rest of text, buttons, legends and selectors drawn separately by UI."
+  },
+  "PERFORMANCE": {
+    "background": "layers/PERFORMANCE_base.png",
+    "design_size": [
+      1280,
+      628
+    ],
+    "layers": [
+      {
+        "asset": "assets/xy_puck.png",
+        "rect": [
+          673,
+          195,
+          330,
+          192
+        ],
+        "binding": [
+          "m_x",
+          "m_y"
+        ],
+        "pivot": [
+          24,
+          24
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          146,
+          215,
+          82
+        ],
+        "binding": "telemetry.inputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/vu_needle_101.png",
+        "rect": [
+          1038,
+          258,
+          215,
+          82
+        ],
+        "binding": "telemetry.outputVU",
+        "pivot": [
+          170,
+          139
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          28,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 1
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          275,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 2
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          522,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 3
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/knob_128.png",
+        "rect": [
+          769,
+          521,
+          83,
+          83
+        ],
+        "binding": {
+          "bank": "active",
+          "slot": 4
+        },
+        "pivot": [
+          52,
+          52
+        ]
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          23,
+          193,
+          149,
+          54
+        ],
+        "binding": "performance.pad1.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          178,
+          193,
+          149,
+          54
+        ],
+        "binding": "performance.pad2.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          333,
+          193,
+          149,
+          54
+        ],
+        "binding": "performance.pad3.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          488,
+          193,
+          149,
+          54
+        ],
+        "binding": "performance.pad4.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          23,
+          252,
+          149,
+          54
+        ],
+        "binding": "performance.pad5.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          178,
+          252,
+          149,
+          54
+        ],
+        "binding": "performance.pad6.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          333,
+          252,
+          149,
+          54
+        ],
+        "binding": "performance.pad7.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          488,
+          252,
+          149,
+          54
+        ],
+        "binding": "performance.pad8.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          23,
+          311,
+          149,
+          54
+        ],
+        "binding": "performance.pad9.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          178,
+          311,
+          149,
+          54
+        ],
+        "binding": "performance.pad10.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          333,
+          311,
+          149,
+          54
+        ],
+        "binding": "performance.pad11.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          488,
+          311,
+          149,
+          54
+        ],
+        "binding": "performance.pad12.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          23,
+          370,
+          149,
+          54
+        ],
+        "binding": "performance.pad13.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          178,
+          370,
+          149,
+          54
+        ],
+        "binding": "performance.pad14.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          333,
+          370,
+          149,
+          54
+        ],
+        "binding": "performance.pad15.state",
+        "pivot": null
+      },
+      {
+        "asset": "assets/pad_states.png",
+        "rect": [
+          488,
+          370,
+          149,
+          54
+        ],
+        "binding": "performance.pad16.state",
+        "pivot": null
+      }
+    ],
+    "note": "Reference layout, not TUI.json. Rest of text, buttons, legends and selectors drawn separately by UI."
+  }
+}

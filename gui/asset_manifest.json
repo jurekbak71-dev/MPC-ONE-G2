@@ -1,0 +1,600 @@
+{
+  "metal_dark": {
+    "file": "assets/metal_dark.png",
+    "width": 1280,
+    "height": 628,
+    "frames": 1,
+    "frame_height": 628,
+    "layout": "vertical",
+    "role": "static brushed graphite panel",
+    "binding": null,
+    "pivot": null
+  },
+  "knob_face": {
+    "file": "assets/knob_face.png",
+    "width": 104,
+    "height": 104,
+    "frames": 1,
+    "frame_height": 104,
+    "layout": "vertical",
+    "role": "rotating knob foreground",
+    "binding": "normalized parameter",
+    "pivot": [
+      52,
+      52
+    ]
+  },
+  "knob_128": {
+    "file": "assets/knob_128.png",
+    "width": 104,
+    "height": 13312,
+    "frames": 128,
+    "frame_height": 104,
+    "layout": "vertical",
+    "role": "MPC knob filmstrip",
+    "binding": "normalized parameter",
+    "pivot": [
+      52.0,
+      52.0
+    ]
+  },
+  "reel_face": {
+    "file": "assets/reel_face.png",
+    "width": 216,
+    "height": 216,
+    "frames": 1,
+    "frame_height": 216,
+    "layout": "vertical",
+    "role": "rotating reel flange",
+    "binding": "mechanical phase",
+    "pivot": [
+      108,
+      108
+    ]
+  },
+  "reel_48": {
+    "file": "assets/reel_48.png",
+    "width": 216,
+    "height": 10368,
+    "frames": 48,
+    "frame_height": 216,
+    "layout": "vertical",
+    "role": "reel filmstrip",
+    "binding": "mechanical phase",
+    "pivot": [
+      108.0,
+      108.0
+    ]
+  },
+  "tape_pack": {
+    "file": "assets/tape_pack.png",
+    "width": 216,
+    "height": 216,
+    "frames": 1,
+    "frame_height": 216,
+    "layout": "vertical",
+    "role": "tape wound on reel",
+    "binding": "spool fill",
+    "pivot": [
+      108,
+      108
+    ]
+  },
+  "roller": {
+    "file": "assets/roller.png",
+    "width": 60,
+    "height": 60,
+    "frames": 1,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "pinch roller",
+    "binding": null,
+    "pivot": [
+      30,
+      30
+    ]
+  },
+  "roller_32": {
+    "file": "assets/roller_32.png",
+    "width": 60,
+    "height": 1920,
+    "frames": 32,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "roller filmstrip",
+    "binding": "mechanical phase",
+    "pivot": [
+      30.0,
+      30.0
+    ]
+  },
+  "tape_motion": {
+    "file": "assets/tape_motion.png",
+    "width": 128,
+    "height": 288,
+    "frames": 24,
+    "frame_height": 12,
+    "layout": "vertical",
+    "role": "moving tape transport",
+    "binding": "mechanical phase",
+    "pivot": null
+  },
+  "head_off": {
+    "file": "assets/head_off.png",
+    "width": 76,
+    "height": 75,
+    "frames": 1,
+    "frame_height": 75,
+    "layout": "vertical",
+    "role": "head state",
+    "binding": "head enabled",
+    "pivot": null
+  },
+  "head_on": {
+    "file": "assets/head_on.png",
+    "width": 76,
+    "height": 75,
+    "frames": 1,
+    "frame_height": 75,
+    "layout": "vertical",
+    "role": "head state",
+    "binding": "head enabled",
+    "pivot": null
+  },
+  "led_amber_0": {
+    "file": "assets/led_amber_0.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_amber_1": {
+    "file": "assets/led_amber_1.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_green_0": {
+    "file": "assets/led_green_0.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_green_1": {
+    "file": "assets/led_green_1.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_red_0": {
+    "file": "assets/led_red_0.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_red_1": {
+    "file": "assets/led_red_1.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_blue_0": {
+    "file": "assets/led_blue_0.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "led_blue_1": {
+    "file": "assets/led_blue_1.png",
+    "width": 30,
+    "height": 30,
+    "frames": 1,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "status LED",
+    "binding": "boolean state",
+    "pivot": null
+  },
+  "pad_off": {
+    "file": "assets/pad_off.png",
+    "width": 112,
+    "height": 60,
+    "frames": 1,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "button state",
+    "binding": "state",
+    "pivot": null
+  },
+  "pad_on": {
+    "file": "assets/pad_on.png",
+    "width": 112,
+    "height": 60,
+    "frames": 1,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "button state",
+    "binding": "state",
+    "pivot": null
+  },
+  "pad_pressed": {
+    "file": "assets/pad_pressed.png",
+    "width": 112,
+    "height": 60,
+    "frames": 1,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "button state",
+    "binding": "state",
+    "pivot": null
+  },
+  "switch_off": {
+    "file": "assets/switch_off.png",
+    "width": 112,
+    "height": 60,
+    "frames": 1,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "button state",
+    "binding": "state",
+    "pivot": null
+  },
+  "switch_on": {
+    "file": "assets/switch_on.png",
+    "width": 112,
+    "height": 60,
+    "frames": 1,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "button state",
+    "binding": "state",
+    "pivot": null
+  },
+  "vu_face": {
+    "file": "assets/vu_face.png",
+    "width": 340,
+    "height": 142,
+    "frames": 1,
+    "frame_height": 142,
+    "layout": "vertical",
+    "role": "static VU scale",
+    "binding": null,
+    "pivot": [
+      170,
+      139
+    ]
+  },
+  "vu_needle_101": {
+    "file": "assets/vu_needle_101.png",
+    "width": 340,
+    "height": 14342,
+    "frames": 101,
+    "frame_height": 142,
+    "layout": "vertical",
+    "role": "VU needle overlay",
+    "binding": "DSP VU value",
+    "pivot": [
+      170,
+      139
+    ]
+  },
+  "xy_grid": {
+    "file": "assets/xy_grid.png",
+    "width": 350,
+    "height": 180,
+    "frames": 1,
+    "frame_height": 180,
+    "layout": "vertical",
+    "role": "XY static field",
+    "binding": null,
+    "pivot": null
+  },
+  "xy_puck": {
+    "file": "assets/xy_puck.png",
+    "width": 48,
+    "height": 48,
+    "frames": 1,
+    "frame_height": 48,
+    "layout": "vertical",
+    "role": "touch position indicator",
+    "binding": "XY position",
+    "pivot": [
+      24,
+      24
+    ]
+  },
+  "speaker_cone": {
+    "file": "assets/speaker_cone.png",
+    "width": 110,
+    "height": 110,
+    "frames": 1,
+    "frame_height": 110,
+    "layout": "vertical",
+    "role": "speaker cone",
+    "binding": null,
+    "pivot": [
+      55,
+      55
+    ]
+  },
+  "speaker_excursion_17": {
+    "file": "assets/speaker_excursion_17.png",
+    "width": 110,
+    "height": 1870,
+    "frames": 17,
+    "frame_height": 110,
+    "layout": "vertical",
+    "role": "speaker excursion filmstrip",
+    "binding": "low-frequency excursion",
+    "pivot": [
+      55,
+      55
+    ]
+  },
+  "device_patefon": {
+    "file": "assets/device_patefon.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_radio40": {
+    "file": "assets/device_radio40.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_vinyl": {
+    "file": "assets/device_vinyl.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_radio60": {
+    "file": "assets/device_radio60.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_boombox": {
+    "file": "assets/device_boombox.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_guitar": {
+    "file": "assets/device_guitar.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_hifi": {
+    "file": "assets/device_hifi.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_studio": {
+    "file": "assets/device_studio.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "device_neutral": {
+    "file": "assets/device_neutral.png",
+    "width": 460,
+    "height": 220,
+    "frames": 1,
+    "frame_height": 220,
+    "layout": "vertical",
+    "role": "original device panel illustration",
+    "binding": null,
+    "pivot": null
+  },
+  "vinyl_disc": {
+    "file": "assets/vinyl_disc.png",
+    "width": 170,
+    "height": 170,
+    "frames": 1,
+    "frame_height": 170,
+    "layout": "vertical",
+    "role": "rotating vinyl platter",
+    "binding": "record phase",
+    "pivot": [
+      85,
+      85
+    ]
+  },
+  "vinyl_48": {
+    "file": "assets/vinyl_48.png",
+    "width": 170,
+    "height": 8160,
+    "frames": 48,
+    "frame_height": 170,
+    "layout": "vertical",
+    "role": "vinyl filmstrip",
+    "binding": "record phase",
+    "pivot": [
+      85.0,
+      85.0
+    ]
+  },
+  "stylus": {
+    "file": "assets/stylus.png",
+    "width": 170,
+    "height": 160,
+    "frames": 1,
+    "frame_height": 160,
+    "layout": "vertical",
+    "role": "static tonearm overlay",
+    "binding": null,
+    "pivot": [
+      131,
+      16
+    ]
+  },
+  "radio_needle": {
+    "file": "assets/radio_needle.png",
+    "width": 6,
+    "height": 42,
+    "frames": 1,
+    "frame_height": 42,
+    "layout": "vertical",
+    "role": "radio tuning indicator",
+    "binding": "tuning position",
+    "pivot": [
+      3,
+      21
+    ]
+  },
+  "head_state": {
+    "file": "assets/head_state.png",
+    "width": 76,
+    "height": 150,
+    "frames": 2,
+    "frame_height": 75,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  },
+  "pad_states": {
+    "file": "assets/pad_states.png",
+    "width": 112,
+    "height": 180,
+    "frames": 3,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  },
+  "switch_state": {
+    "file": "assets/switch_state.png",
+    "width": 112,
+    "height": 120,
+    "frames": 2,
+    "frame_height": 60,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  },
+  "led_amber_state": {
+    "file": "assets/led_amber_state.png",
+    "width": 30,
+    "height": 60,
+    "frames": 2,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  },
+  "led_green_state": {
+    "file": "assets/led_green_state.png",
+    "width": 30,
+    "height": 60,
+    "frames": 2,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  },
+  "led_red_state": {
+    "file": "assets/led_red_state.png",
+    "width": 30,
+    "height": 60,
+    "frames": 2,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  },
+  "led_blue_state": {
+    "file": "assets/led_blue_state.png",
+    "width": 30,
+    "height": 60,
+    "frames": 2,
+    "frame_height": 30,
+    "layout": "vertical",
+    "role": "discrete state filmstrip",
+    "binding": "state",
+    "pivot": null
+  }
+}
