@@ -40,6 +40,7 @@ rm -rf "build/Plugin Skins"
 python3 "$SDK/tools/gen_ui.py" --params build/params.json --ui plugins/MagneticTapeMachine/ui.json --assets-dir plugins/MagneticTapeMachine/assets --out 'build/Plugin Skins' --kit-cache build | tee build/ui-generator.log
 cp plugins/MagneticTapeMachine/assets/knob_128.png 'build/Plugin Skins/'
 python3 scripts/organize_native_skin.py 'build/Plugin Skins' "$SDK"
+python3 scripts/check_native_entries.py 'build/Plugin Skins/TUI.json' | tee build/entry-schema-validation.log
 rm -rf build/native-preview
 python3 "$SDK/tools/preview_ui.py" build --params build/params.json --out build/native-preview | tee build/preview.log
 python3 - "$SDK" <<'PY' | tee build/skin-validation.log

@@ -88,7 +88,7 @@ for i,dev in enumerate(devs):
  devices.paste(im,(0,i*104))
 devices.save(path/'live-device.png')
 def comp(children,name,kind,data,rect,focus='No'):
- children.append({'version':2,'componentData':{'version':1,'name':name,'type':kind,'data':data},'bounds':{'version':1,'acceptsHWFocus':focus,'showWhenDataModelInvalid':'Hide','whenVisible':'Always','boundsType':'Absolute','bounds':' '.join(map(str,rect))}})
+ children.append({'version':2,'componentData':{'version':1,'name':name,'type':kind,'data':data},'handle remapping':{'version':1,'map':[]},'bounds':{'version':1,'acceptsHWFocus':focus,'showWhenDataModelInvalid':'Hide','whenVisible':'Always','boundsType':'Absolute','bounds':' '.join(map(str,rect))}})
 def strip(children,name,param,fn,n,rect):
  comp(children,name,'Image',{'version':2,'imageType':'FilmStrip','colour':'0','image':fn,'numFrames':n,'handleName':f'Parameter {indices[param]}'},rect)
 def label(draw,xy,string,font_=subfont,fill='#d4c9ad'):
