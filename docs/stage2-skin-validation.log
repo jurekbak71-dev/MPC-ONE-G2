@@ -1,0 +1,25 @@
+OK     TUI.json: Q-Link group rectangles enclose their controls evenly
+OK     TUI.json: 12 text styles complete (font name, style, height)
+OK     TUI.json: pictures take 16 MB decoded in all (3 files)
+OK     TUI.json: all parameter handles are within 0..105
+OK     TUI.json: image fader_h_bi.png present
+OK     TUI.json: image fader_h_uni.png present
+OK     TUI.json: image knob_128.png present
+OK     TUI.json: image panel-1-1.png present
+OK     TUI.json: image panel-2-1.png present
+OK     TUI.json: image panel-2-2.png present
+OK     TUI.json: image panel-3-1.png present
+OK     TUI.json: image panel-3-2.png present
+OK     TUI.json: image panel-4-1.png present
+OK     TUI.json: image panel-4-2.png present
+OK     TUI.json: image panel-4-3.png present
+OK     TUI.json: image panel-4-4.png present
+OK     TUI.json: image panel-5-1.png present
+OK     TUI.json: image panel-5-2.png present
+OK     TUI.json: image panel-6-1.png present
+OK     TUI.json: image panel-6-2.png present
+OK     TUI.json: image toggle_off.png present
+OK     TUI.json: image toggle_on.png present
+OK     TUI.json: 13 tabs
+OK     Q-Links.json: 13 tab maps, all values in range
+PASS: SDK skin validation: zero warnings and errors

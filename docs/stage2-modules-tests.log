@@ -1,0 +1,5 @@
+PASS distinct models, tape controls, relative lag, flange, playback profiles and exact bypass at 44100 Hz
+PASS distinct models, tape controls, relative lag, flange, playback profiles and exact bypass at 48000 Hz
+PASS distinct models, tape controls, relative lag, flange, playback profiles and exact bypass at 96000 Hz
+PASS all three modules combined, extreme automation 447045 samples, peak 0.946639
+PASS exact block partition invariance (all new modules)

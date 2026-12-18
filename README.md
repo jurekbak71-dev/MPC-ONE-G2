@@ -1,14 +1,21 @@
 # Magnetic Tape Machine — Jerzy Audio / MPC One Gen 2
 
-**Development milestone 0.1.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
+**Development milestone 0.2.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
 
 Original stereo insert project: TAPE (magnetic record/reproduce), four-head ECHO, DOUBLETRACK (DECO-style stereo doubletracking, not a copy of Strymon's product), LO-FI playback devices, and PERFORMANCE (Q-Link, touch XY, scene and pad control).
 
 ![Five reference GUI screens](gui/Magnetic_GUI_Boards.png)
 
+## Stage 2 — four-module development chain
+All four DSP modules now run in one stereo chain with 106 actual parameters and eight programs. Native developer UI uses six MPC function keys and 13 subpages, with all controls in the safe area left of the Q-Link sidebar. The original GUI design kit is still the target for the final animated visual implementation.
+
+![Native SDK-rendered MAIN screen](docs/stage2-main.png)
+
+See [all UI pages](docs/stage2-ui-overview.jpg) and [full stage-2 technical report](docs/STAGE2_STATUS.md) for functionality, verified tests, limits and remaining work. The original 45 parameter indices are unchanged; new modules are off by default. Through-zero is relative lag without implemented PDC; profiles are musical approximations, not measured hardware. Performance XY/pads, IR, reorderable routing, hardware tests and production install remain outstanding.
+
 ## Repository structure
 - `gui/`: complete GUI Design Kit 0.1, original art assets, clean static layers, 50 PNG resources, 116 proposed parameter IDs and 23 proposed Q-Link banks, offline HTML prototype. The five design boards are visual specifications, not native screenshots.
-- `plugins/MagneticTapeMachine/`: native MPC SDK development project, stage 1: genuine four-head echo, adapter, manifest and temporary themed touch UI with six pages and the original 128-frame knob asset. The other three DSP modules and Performance layer are not yet exposed in the native plugin.
+- `plugins/MagneticTapeMachine/`: native MPC SDK development project: four real DSP modules, adapter, manifest, 13 ergonomic native developer subpages and the original 128-frame knob asset; Performance XY/pads still pending.
 - `tests/`: independent desktop DSP tests.
 - `scripts/`: adapter generation and repeatable native test.
 - `docs/`: status, source audit and actual DSP parameter-index map.
@@ -23,7 +30,7 @@ Original stereo insert project: TAPE (magnetic record/reproduce), four-head ECHO
 Motor is an approximation using modulated fractional reads and fixed-time buffer writes; not an actual stop-and-resume tape-position integrator. Effective read delay is capped at 20s, so extreme BPM/head-position/speed combinations saturate at the limit. No claim of measured hardware emulation, lossless freeze, full oversampling, perfectly click-free mode transitions, phase-accurate physical transport, or CPU on MPC yet.
 
 ## Reproduce tests on Linux
-Use the official inMusic MPC Plugin Builder SDK revision `0e1866d2bb7d7527b4a1bde532aa754516bd0544`. No SDK library or earlier proprietary DSP source is copied into this repository.
+Use the official inMusic MPC Plugin Builder SDK revision `0e1866d2bb7d7527b4a1bde532aa754516bd0544`. No SDK library or earlier proprietary DSP source is copied verbatim into this repository. Stage 2 adapts the owner’s TapeDrive compression / biased saturation concept. See STAGE2_STATUS.md.
 ```bash
 git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk.git ../mpc-sdk
 git -C ../mpc-sdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
@@ -31,7 +38,13 @@ git -C ../mpc-sdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
 ```
 Requirements: C++17 GCC, Python 3, Pillow. The native test produces an x86-64 simulator library and PNG skin previews in ignored `build/`.
 
-## Target / next stages
+For ARM32 and ARM64, run the official SDK build with the generated skin (requires both cross compilers):
+```bash
+./scripts/build-mpc.sh ../mpc-sdk all gcc
+```
+The Actions ARM job attempts the same; its result must be verified before an installer is supplied.
+
+## Original roadmap (stage 1 snapshot; see STAGE2_STATUS.md for current status)
 1. Test ARM64 via the real SDK cross compiler, then physical MPC One Gen 2. ARM32 optional for collection compatibility.
 2. Implement the TAPE module with actual model-dependent magnetics using Jerzy's own inspected previous source and retaining regression coverage; verify third-party dependencies separately.
 3. Implement independent dual deck and relative lag, measured PDC for through-zero; implement LO-FI playback devices and authorized IR assets.

@@ -1,7 +1,7 @@
 {
   "name": "Magnetic Tape Machine",
   "manufacturer": "Jerzy Audio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "format": "vst2",
   "kind": "effect",
   "uid": "JMT1",
@@ -39,6 +39,6 @@
   ],
   "file32": "VST/magnetic-tape-machine-arm32.so",
   "file64": "VST/magnetic-tape-machine-arm64.so",
-  "description": "Development milestone: four-head stereo tape echo. Not a complete or hardware-validated release.",
+  "description": "Development milestone: four DSP modules, ergonomic developer pages; not hardware validated.",
   "license": "All rights reserved; no source license selected yet."
 }

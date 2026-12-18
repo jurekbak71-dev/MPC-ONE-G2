@@ -17,3 +17,17 @@ jobs:
             build/*.log
             build/description.json
             build/native-preview/
+  arm:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk.git ../mpc-sdk && git -C ../mpc-sdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+      - run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu g++-arm-linux-gnueabihf
+      - run: python3 -m pip install Pillow
+      - run: ./scripts/build-mpc.sh ../mpc-sdk all gcc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magnetic-tape-machine-development-0.2.0
+          path: |
+            plugins/MagneticTapeMachine/build/Jerzy Audio - VST - Magnetic Tape Machine/
+            build/mpc-build.log

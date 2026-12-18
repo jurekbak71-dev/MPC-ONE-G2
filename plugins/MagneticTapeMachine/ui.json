@@ -10,6 +10,164 @@
   },
   "pages": [
     {
+      "name": "MAIN",
+      "controls": [
+        {
+          "param": "Tape Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Delay Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Lag Time",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Bandwidth",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape On",
+          "widget": "switch"
+        },
+        {
+          "param": "Echo enabled",
+          "widget": "switch"
+        },
+        {
+          "param": "Double On",
+          "widget": "switch"
+        },
+        {
+          "param": "Lo-Fi On",
+          "widget": "switch"
+        },
+        {
+          "param": "Tape Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Double Blend",
+          "widget": "fader"
+        },
+        {
+          "param": "Lo-Fi Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Master In",
+          "widget": "fader"
+        },
+        {
+          "param": "Global Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Master Out",
+          "widget": "fader"
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "TAPE",
+      "controls": [
+        {
+          "param": "Machine",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Tape Formula",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Tape Speed",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Tape Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Bias",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Tape Memory",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Comp",
+          "widget": "knob"
+        },
+        {
+          "param": "Head Bump",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Input",
+          "widget": "fader"
+        },
+        {
+          "param": "Tape Output",
+          "widget": "fader"
+        },
+        {
+          "param": "Tape Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Tape On",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "TAPE FX",
+      "controls": [
+        {
+          "param": "Tape Wow",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Flutter",
+          "widget": "knob"
+        },
+        {
+          "param": "Reel Age",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Dropout",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape HF Loss",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Hiss",
+          "widget": "knob"
+        },
+        {
+          "param": "Crosstalk",
+          "widget": "knob"
+        },
+        "empty"
+      ]
+    },
+    {
       "name": "ECHO",
       "controls": [
         {
@@ -21,12 +179,12 @@
           "widget": "knob"
         },
         {
-          "param": "Mechanics",
+          "param": "Repeat loss",
           "widget": "knob"
         },
         {
           "param": "Mix",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "Motor Speed",
@@ -37,41 +195,12 @@
           "widget": "knob"
         },
         {
-          "param": "Wow",
-          "widget": "knob"
-        },
-        {
-          "param": "Flutter",
+          "param": "Mechanics",
           "widget": "knob"
         },
         {
           "param": "Echo enabled",
           "widget": "switch"
-        },
-        {
-          "param": "Master Out",
-          "widget": "knob"
-        }
-      ]
-    },
-    {
-      "name": "LOOP",
-      "controls": [
-        {
-          "param": "Tape Age",
-          "widget": "knob"
-        },
-        {
-          "param": "Splice",
-          "widget": "knob"
-        },
-        {
-          "param": "Slip",
-          "widget": "knob"
-        },
-        {
-          "param": "Repeat loss",
-          "widget": "knob"
         },
         {
           "param": "Clock",
@@ -84,11 +213,37 @@
           "overlay": "menu"
         },
         {
-          "param": "Noise",
+          "param": "Output",
+          "widget": "fader"
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "MOTOR",
+      "controls": [
+        {
+          "param": "Wow",
           "widget": "knob"
         },
         {
-          "param": "Output",
+          "param": "Flutter",
+          "widget": "knob"
+        },
+        {
+          "param": "Slip",
+          "widget": "knob"
+        },
+        {
+          "param": "Splice",
+          "widget": "knob"
+        },
+        {
+          "param": "Tape Age",
+          "widget": "knob"
+        },
+        {
+          "param": "Noise",
           "widget": "knob"
         },
         {
@@ -102,7 +257,10 @@
         {
           "param": "Oscillate",
           "widget": "switch"
-        }
+        },
+        "empty",
+        "empty",
+        "empty"
       ]
     },
     {
@@ -110,11 +268,12 @@
       "controls": [
         {
           "param": "H1 Level",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H1 Pan",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "H1 Position",
@@ -122,7 +281,7 @@
         },
         {
           "param": "H1 Send",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H1 On",
@@ -139,11 +298,12 @@
       "controls": [
         {
           "param": "H2 Level",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H2 Pan",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "H2 Position",
@@ -151,7 +311,7 @@
         },
         {
           "param": "H2 Send",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H2 On",
@@ -168,11 +328,12 @@
       "controls": [
         {
           "param": "H3 Level",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H3 Pan",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "H3 Position",
@@ -180,7 +341,7 @@
         },
         {
           "param": "H3 Send",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H3 On",
@@ -197,11 +358,12 @@
       "controls": [
         {
           "param": "H4 Level",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H4 Pan",
-          "widget": "knob"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "H4 Position",
@@ -209,7 +371,7 @@
         },
         {
           "param": "H4 Send",
-          "widget": "knob"
+          "widget": "fader"
         },
         {
           "param": "H4 On",
@@ -219,6 +381,198 @@
           "param": "H4 Invert",
           "widget": "switch"
         }
+      ]
+    },
+    {
+      "name": "DOUBLE",
+      "controls": [
+        {
+          "param": "Double Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Lag Time",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Double Width",
+          "widget": "knob"
+        },
+        {
+          "param": "Double Blend",
+          "widget": "fader"
+        },
+        {
+          "param": "Double Wobble",
+          "widget": "knob"
+        },
+        {
+          "param": "Double Drift",
+          "widget": "knob"
+        },
+        {
+          "param": "Double Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "Double Depth",
+          "widget": "knob"
+        },
+        {
+          "param": "Double Deck A Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Double Deck B Level",
+          "widget": "fader"
+        },
+        {
+          "param": "Double Output",
+          "widget": "fader"
+        },
+        {
+          "param": "Double On",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "FLANGE",
+      "controls": [
+        {
+          "param": "Double Sweep",
+          "widget": "knob"
+        },
+        {
+          "param": "Sweep Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Double Feedback",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Double Crossfeed",
+          "widget": "knob"
+        },
+        {
+          "param": "Mix Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Through Zero",
+          "widget": "switch"
+        },
+        {
+          "param": "Auto Flange",
+          "widget": "switch"
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "LO-FI",
+      "controls": [
+        {
+          "param": "Device",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Bandwidth",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Distortion",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Speaker Size",
+          "widget": "knob"
+        },
+        {
+          "param": "Cab Resonance",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Amp Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi On",
+          "widget": "switch"
+        },
+        {
+          "param": "Cabinet",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Amp Type",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Playback",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Lo-Fi Stereo Width",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "LOFI FX",
+      "controls": [
+        {
+          "param": "Lo-Fi Age",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Noise",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Crackle",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Hum",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Low Cut",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi High Cut",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Rumble",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Speed Drift",
+          "widget": "knob"
+        },
+        {
+          "param": "Lo-Fi Output",
+          "widget": "fader"
+        },
+        "empty",
+        "empty",
+        "empty"
       ]
     }
   ]
