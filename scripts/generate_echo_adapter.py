@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate stage-2 native adapter and ergonomic control pages; keep stage-1 IDs stable."""
+"""Generate stage-3 native adapter and ergonomic control pages; keep stage-1 IDs stable."""
 import json,pathlib
 R=pathlib.Path(__file__).resolve().parents[1]
 P=R/'plugins/MagneticTapeMachine'
@@ -16,6 +16,22 @@ for v in d['parameters']:
    p=dict(v)
    if id in ('t_enabled','d_enabled','l_enabled'):p['default']=0
    params.append(p)
+# Append controls and audio-thread telemetry. Never change stage-2 indices.
+def new(id,label,lo,hi,default,unit='',kind='knob',options=None,telemetry=False):
+ p=dict(id=id,label=label,min=lo,max=hi,default=default,unit=unit,kind=kind)
+ if options:p['options']=options
+ if telemetry:p['telemetry']=True
+ params.append(p)
+targets=['None','Tape Drive','Echo Time','Echo Feedback','Echo Mix','Double Lag','Double Width','Double Blend','Lo-Fi Bandwidth','Lo-Fi Drive']
+new('m_x','Macro X',0,100,50,'%')
+new('m_y','Macro Y',0,100,50,'%')
+new('m_amount','XY Amount',0,100,100,'%')
+new('m_smooth','XY Glide',0,250,35,'ms')
+new('m_target_x','X Target',0,9,1,kind='select',options=targets)
+new('m_target_y','Y Target',0,9,4,kind='select',options=targets)
+new('m_xy_on','XY On',0,1,0,kind='toggle')
+for id,label in [('v_in','Input Peak'),('v_out','Output Peak'),('v_phase','Tape Phase'),('v_roller','Roller Phase')]:
+ new(id,label,0,1,0,telemetry=True)
 def f(x): return f'{float(x):.6f}f'
 def q(x):return json.dumps(x,ensure_ascii=True)
 decl=[];mapping={}
@@ -35,7 +51,8 @@ for i,p in enumerate(params):
   exp='mpc::choiceParam('+q(id)+','+q(label)+',{'+','.join(q(x) for x in p['options'])+'},'+str(p['default'])+')'
  elif p['kind']=='toggle':exp='mpc::boolParam('+q(id)+','+q(label)+','+('true' if p['default'] else 'false')+')'
  else:exp='mpc::floatParam('+q(id)+','+q(label)+','+','.join(f(p[k]) for k in ('min','max','default'))+','+q(p['unit'])+','+str(2 if id=='d_rate' else 1 if id=='d_sweep' else 0)+')'
- decl.append('        addParam('+exp+');')
+ if p.get('telemetry'):decl.append('        { auto p='+exp+'; p.automatable=false; addParam(p); }')
+ else:decl.append('        addParam('+exp+');')
 # Full-state, reproducible built-in programs. First retains 0.1 sound.
 patches=[
  ('Echo Init',{}),
@@ -55,38 +72,54 @@ for name,overrides in patches:
  decl.append('        addProgram('+q(name)+',{'+','.join(f(overrides.get(p['id'],p['default'])) for p in params)+'});')
 
 values={
- 'timeMs':'get(k_e_time)','feedback':'pct(k_e_fb)','mechanics':'pct(k_e_mech)','mix':'pct(k_e_mix)',
+ 'timeMs':'read(k_e_time)','feedback':'read(k_e_fb)','mechanics':'pct(k_e_mech)','mix':'pct(k_e_mix)',
  'speed':'pct(k_e_speed)','inertia':'pct(k_e_inertia)','wow':'pct(k_e_wow)','flutter':'pct(k_e_flutter)',
  'age':'pct(k_e_age)','splice':'pct(k_e_splice)','slip':'pct(k_e_slip)','hfLoss':'pct(k_e_hf)','noise':'pct(k_e_noise)',
  'outputDb':'get(k_e_output)','sync':'getInt(k_e_sync)!=0','division':'getInt(k_e_div)','stop':'getBool(k_e_stop)',
  'freeze':'getBool(k_e_freeze)','oscillate':'getBool(k_e_osc)','enabled':'getBool(k_e_enabled)'}
-s='''// Stage 2: four genuine DSP modules; no unimplemented controls exposed.
+s='''// Stage 3: preserved signal path, assignable XY and audio-derived telemetry.
 #include "mpc_plugin.h"
 #include "magnetic_modules.h"
+#include "performance.h"
 class MagneticTapeMachine final : public mpc::Plugin {
 public:
     enum Index { '''+','.join('k_'+p['id']+'='+str(i) for i,p in enumerate(params))+''' };
     static mpc::PluginInfo info() {
         mpc::PluginInfo i; i.name="Magnetic Tape Machine"; i.vendor="Jerzy Audio";
-        i.uniqueId=MPC_FOURCC('J','M','T','1'); i.version=200; i.isInstrument=false;
+        i.uniqueId=MPC_FOURCC('J','M','T','1'); i.version=300; i.isInstrument=false;
         i.numInputs=2;i.numOutputs=2;i.tailSamples=0;return i;
     }
     MagneticTapeMachine() : mpc::Plugin(info()) {
 '''+ '\n'.join(decl)+'''
     }
-    void prepare(double sr,int maxBlock) override { echo_.prepare(sr);tape_.prepare(float(sr)); double_.prepare(float(sr)); lofi_.prepare(float(sr)); capacity_=std::max(1,maxBlock);left_.resize(capacity_);right_.resize(capacity_);dryL_.resize(capacity_);dryR_.resize(capacity_);masterCoeff_=magnetic::smoothCoeff(.016f,echo_.sampleRate()); resetMix(); }
-    void reset() override { echo_.reset();tape_.reset();double_.reset();lofi_.reset();resetMix(); }
+    void prepare(double sr,int maxBlock) override { echo_.prepare(sr);tape_.prepare(float(sr)); double_.prepare(float(sr)); lofi_.prepare(float(sr)); capacity_=std::max(1,maxBlock);left_.resize(capacity_);right_.resize(capacity_);dryL_.resize(capacity_);dryR_.resize(capacity_);masterCoeff_=magnetic::smoothCoeff(.016f,echo_.sampleRate()); resetMix(); perf_.reset(); meter_.reset(); }
+    void reset() override { echo_.reset();tape_.reset();double_.reset();lofi_.reset();resetMix(); perf_.reset(); meter_.reset(); }
     void process(mpc::ProcessContext& ctx) override {
         if (ctx.numFrames<=0 || ctx.numOutputs<1 || !ctx.outputs || !ctx.outputs[0]) return;
         magnetic::EchoParameters p;
-        auto pct=[this](int i){return get(i)*.01f;};
+        perf_.advance(getBool(k_m_xy_on),get(k_m_x),get(k_m_y),get(k_m_amount),get(k_m_smooth),getInt(k_m_target_x),getInt(k_m_target_y),ctx.numFrames,echo_.sampleRate());
+        auto read=[this](int i) {
+            switch(i) {
+                case k_t_drive:return perf_.apply(1,get(i),0,24,12);
+                case k_e_time:return perf_.apply(2,get(i),20,1200,300);
+                case k_e_fb:return perf_.feedback(get(i));
+                case k_e_mix:return perf_.apply(4,get(i),0,100,50);
+                case k_d_lag:return perf_.apply(5,get(i),-40,300,50);
+                case k_d_width:return perf_.apply(6,get(i),0,200,75);
+                case k_d_blend:return perf_.apply(7,get(i),0,100,50);
+                case k_l_band:return perf_.apply(8,get(i),0,100,50);
+                case k_l_drive:return perf_.apply(9,get(i),0,100,50);
+                default:return get(i);
+            }
+        };
+        auto pct=[&read](int i){return read(i)*.01f;};
 '''+ '\n'.join(f'        p.{k}={v};' for k,v in values.items())+'\n'
 for i in range(1,5):
  s+=f'        p.heads[{i-1}]={{pct(k_e_h{i}_level),pct(k_e_h{i}_pan),pct(k_e_h{i}_pos),pct(k_e_h{i}_fb),getBool(k_e_h{i}_on),getBool(k_e_h{i}_pol)}};\n'
 # Native mappings from GUI IDs, with explicit plain/unit conversions.
 maps=[
- ('TapeParameters','t','tape_',{'model':'getInt(k_t_model)','formula':'getInt(k_t_tape)','speed':'getInt(k_t_speed)','drive':'get(k_t_drive)','bias':'pct(k_t_bias)','mix':'pct(k_t_mix)','hyst':'pct(k_t_hyst)','comp':'pct(k_t_comp)','bump':'pct(k_t_bump)','hf':'pct(k_t_hf)','wow':'pct(k_t_wow)','flutter':'pct(k_t_flutter)','age':'pct(k_t_age)','drop':'pct(k_t_drop)','inputDb':'get(k_t_in)','outputDb':'get(k_t_out)','noise':'pct(k_t_noise)','cross':'pct(k_t_cross)','enabled':'getBool(k_t_enabled)'}),
- ('DoubleParameters','d','double_',{'mode':'getInt(k_d_mode)','phase':'getInt(k_d_phase)','lag':'get(k_d_lag)','wob':'pct(k_d_wob)','width':'pct(k_d_width)','blend':'pct(k_d_blend)','drift':'pct(k_d_drift)','rate':'get(k_d_rate)','depth':'pct(k_d_depth)','feedback':'pct(k_d_feedback)','aDb':'get(k_d_a)','bDb':'get(k_d_b)','outDb':'get(k_d_out)','flange':'pct(k_d_flange)','sweep':'get(k_d_sweep)','cross':'pct(k_d_cross)','zero':'getBool(k_d_zero)','autoFlange':'getBool(k_d_auto)','enabled':'getBool(k_d_enabled)'}),
+ ('TapeParameters','t','tape_',{'model':'getInt(k_t_model)','formula':'getInt(k_t_tape)','speed':'getInt(k_t_speed)','drive':'read(k_t_drive)','bias':'pct(k_t_bias)','mix':'pct(k_t_mix)','hyst':'pct(k_t_hyst)','comp':'pct(k_t_comp)','bump':'pct(k_t_bump)','hf':'pct(k_t_hf)','wow':'pct(k_t_wow)','flutter':'pct(k_t_flutter)','age':'pct(k_t_age)','drop':'pct(k_t_drop)','inputDb':'get(k_t_in)','outputDb':'get(k_t_out)','noise':'pct(k_t_noise)','cross':'pct(k_t_cross)','enabled':'getBool(k_t_enabled)'}),
+ ('DoubleParameters','d','double_',{'mode':'getInt(k_d_mode)','phase':'getInt(k_d_phase)','lag':'read(k_d_lag)','wob':'pct(k_d_wob)','width':'pct(k_d_width)','blend':'pct(k_d_blend)','drift':'pct(k_d_drift)','rate':'get(k_d_rate)','depth':'pct(k_d_depth)','feedback':'pct(k_d_feedback)','aDb':'get(k_d_a)','bDb':'get(k_d_b)','outDb':'get(k_d_out)','flange':'pct(k_d_flange)','sweep':'get(k_d_sweep)','cross':'pct(k_d_cross)','zero':'getBool(k_d_zero)','autoFlange':'getBool(k_d_auto)','enabled':'getBool(k_d_enabled)'}),
  ('LofiParameters','l','lofi_',{'device':'getInt(k_l_device)','cab':'getInt(k_l_cab)','amp':'getInt(k_l_amp)','mono':'getBool(k_l_mono)','age':'pct(k_l_age)','dist':'pct(k_l_dist)','band':'pct(k_l_band)','mix':'pct(k_l_mix)','size':'pct(k_l_size)','res':'pct(k_l_res)','drive':'pct(k_l_drive)','width':'pct(k_l_width)','noise':'pct(k_l_noise)','crack':'pct(k_l_crack)','hum':'pct(k_l_hum)','rumble':'pct(k_l_rumble)','low':'get(k_l_low)','high':'get(k_l_high)','wow':'pct(k_l_wow)','outDb':'get(k_l_out)','enabled':'getBool(k_l_enabled)'})]
 for cls,var,engine,assign in maps:
  s+=f'        magnetic::{cls} {var}p;\n'+''.join(f'        {var}p.{key}={value};\n' for key,value in assign.items())
@@ -100,6 +133,7 @@ s+='''        if(capacity_<=0)return;
             int n=std::min(capacity_,ctx.numFrames-offset);
             for(int i=0;i<n;++i){
                 auto sample=magnetic::safeStereo(l?l[offset+i]:0,r?r[offset+i]:(l?l[offset+i]:0));
+                meter_.input(sample.l,sample.r);
                 input_+=masterCoeff_*(inputTarget-input_);
                 dryL_[i]=left_[i]=sample.l*input_;dryR_[i]=right_[i]=sample.r*input_;
             }
@@ -108,11 +142,18 @@ s+='''        if(capacity_<=0)return;
             double_.process(left_.data(),right_.data(),n,dp);lofi_.process(left_.data(),right_.data(),n,lp);
             for(int i=0;i<n;++i){master_+=masterCoeff_*(target-master_);mix_+=masterCoeff_*(mixTarget-mix_);
                 ol[offset+i]=magnetic::clean(magnetic::lerp(dryL_[i],left_[i],mix_)*master_);
-                if(orr&&orr!=ol)orr[offset+i]=magnetic::clean(magnetic::lerp(dryR_[i],right_[i],mix_)*master_);
+                const float outR=magnetic::clean(magnetic::lerp(dryR_[i],right_[i],mix_)*master_);
+                if(orr&&orr!=ol)orr[offset+i]=outR;
+                meter_.output(ol[offset+i],orr&&orr!=ol?outR:ol[offset+i]);
             }
+        }
+        if(meter_.advance(ctx.numFrames,echo_.sampleRate())){
+            set(k_v_in,meter_.inValue());set(k_v_out,meter_.outValue());
+            if(p.enabled){ const auto t=echo_.telemetry();set(k_v_phase,t.phase);set(k_v_roller,std::fmod(t.phase*5.f,1.f)); }
         }
     }
 private:
+    magnetic::Performance perf_;magnetic::PeakTelemetry meter_;
     void resetMix(){master_=magnetic::dbGain(get(k_m_out));input_=magnetic::dbGain(get(k_m_in));mix_=get(k_m_mix)*.01f;}
     magnetic::Echo echo_;magnetic::Tape tape_;magnetic::Doubletrack double_;magnetic::Lofi lofi_;
     std::vector<float> left_,right_,dryL_,dryR_;int capacity_=0;
@@ -138,10 +179,12 @@ pages=[]
 # First page = performance controls. Consistent rows of four, fine editing separate.
 def page(name,ids):pages.append({'name':name,'controls':[control(x) for x in ids]})
 page('MAIN',['t_drive','e_time','d_lag','l_band','t_enabled','e_enabled','d_enabled','l_enabled','t_mix','e_mix','d_blend','l_mix','m_in','m_mix','m_out',None])
+page('PERFORM',['m_x','m_y','m_amount','m_smooth','m_target_x','m_target_y','m_xy_on',None])
 page('TAPE',['t_model','t_tape','t_speed','t_drive','t_bias','t_hyst','t_comp','t_bump','t_in','t_out','t_mix','t_enabled'])
 page('TAPE FX',['t_wow','t_flutter','t_age','t_drop','t_hf','t_noise','t_cross',None])
 page('ECHO',['e_time','e_fb','e_hf','e_mix','e_speed','e_inertia','e_mech','e_enabled','e_sync','e_div','e_output',None])
 page('MOTOR',['e_wow','e_flutter','e_slip','e_splice','e_age','e_noise','e_stop','e_freeze','e_osc',None,None,None])
+page('MACHINE',['e_time','e_fb','e_mix','e_stop','e_h1_on','e_h2_on','e_h3_on','e_h4_on'])
 for i in range(1,5):
  page(f'HEAD {i}',[f'e_h{i}_{x}' for x in ['level','pan','pos','fb','on','pol']])
 page('DOUBLE',['d_mode','d_lag','d_width','d_blend','d_wob','d_drift','d_rate','d_depth','d_a','d_b','d_out','d_enabled'])
@@ -149,7 +192,7 @@ page('FLANGE',['d_flange','d_sweep','d_feedback','d_cross','d_phase','d_zero','d
 page('LO-FI',['l_device','l_band','l_dist','l_mix','l_size','l_res','l_drive','l_enabled','l_cab','l_amp','l_mono','l_width'])
 page('LOFI FX',['l_age','l_noise','l_crack','l_hum','l_low','l_high','l_rumble','l_wow','l_out',None,None,None])
 (P/'ui.json').write_text(json.dumps({'kit':'amber','qlinkGroups':'rows','knobImage':'knob_128.png','knobFrames':128,'style':{'background':'ff232a24','text':'ffe5eadc','muted':'ffadb9a9'},'pages':pages},indent=2,ensure_ascii=False)+'\n')
-manifest={'name':'Magnetic Tape Machine','manufacturer':'Jerzy Audio','version':'0.2.0','format':'vst2','kind':'effect','uid':'JMT1','numInputs':2,'numOutputs':2,'category':'Effect','shortName':'Magnetic','knobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_time','Time'),('e_fb','Feedback'),('e_mix','Mix')]],'shiftKnobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_mech','Mechanics'),('e_speed','Speed'),('m_out','Output')]],'file32':'VST/magnetic-tape-machine-arm32.so','file64':'VST/magnetic-tape-machine-arm64.so','description':'Development milestone: four DSP modules, ergonomic developer pages; not hardware validated.','license':'All rights reserved; no source license selected yet.'}
+manifest={'name':'Magnetic Tape Machine','manufacturer':'Jerzy Audio','version':'0.3.0','format':'vst2','kind':'effect','uid':'JMT1','numInputs':2,'numOutputs':2,'category':'Effect','shortName':'Magnetic','knobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_time','Time'),('e_fb','Feedback'),('e_mix','Mix')]],'shiftKnobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_mech','Mechanics'),('e_speed','Speed'),('m_out','Output')]],'file32':'VST/magnetic-tape-machine-arm32.so','file64':'VST/magnetic-tape-machine-arm64.so','description':'Development milestone: assignable XY, audio-derived visual telemetry, four DSP modules; version 0.3 hardware validation pending.','license':'All rights reserved; no source license selected yet.'}
 (P/'plugin.json').write_text(json.dumps(manifest,indent=2)+'\n')
-(R/'docs/native_parameter_map.json').write_text(json.dumps({'status':'stage 2 implemented parameter indices; first 45 unchanged; append only','params':params,'index':mapping},indent=2,ensure_ascii=False))
+(R/'docs/native_parameter_map.json').write_text(json.dumps({'status':'stage 3 implemented parameters; first 106 unchanged; telemetry not automatable','params':params,'index':mapping},indent=2,ensure_ascii=False))
 print(len(params),'implemented native parameters')

@@ -77,6 +77,42 @@
       ]
     },
     {
+      "name": "PERFORM",
+      "controls": [
+        {
+          "param": "Macro X",
+          "widget": "knob"
+        },
+        {
+          "param": "Macro Y",
+          "widget": "knob"
+        },
+        {
+          "param": "XY Amount",
+          "widget": "knob"
+        },
+        {
+          "param": "XY Glide",
+          "widget": "knob"
+        },
+        {
+          "param": "X Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Y Target",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "XY On",
+          "widget": "switch"
+        },
+        "empty"
+      ]
+    },
+    {
       "name": "TAPE",
       "controls": [
         {
@@ -261,6 +297,43 @@
         "empty",
         "empty",
         "empty"
+      ]
+    },
+    {
+      "name": "MACHINE",
+      "controls": [
+        {
+          "param": "Delay Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "Mix",
+          "widget": "fader"
+        },
+        {
+          "param": "Tape Stop",
+          "widget": "switch"
+        },
+        {
+          "param": "H1 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H2 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H3 On",
+          "widget": "switch"
+        },
+        {
+          "param": "H4 On",
+          "widget": "switch"
+        }
       ]
     },
     {

@@ -1,5 +1,5 @@
 {
-  "status": "stage 2 implemented parameter indices; first 45 unchanged; append only",
+  "status": "stage 3 implemented parameters; first 106 unchanged; telemetry not automatable",
   "params": [
     {
       "id": "m_out",
@@ -1347,6 +1347,144 @@
       "kind": "toggle",
       "index_candidate": 115,
       "native_label": "Lo-Fi On"
+    },
+    {
+      "id": "m_x",
+      "label": "Macro X",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Macro X"
+    },
+    {
+      "id": "m_y",
+      "label": "Macro Y",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "Macro Y"
+    },
+    {
+      "id": "m_amount",
+      "label": "XY Amount",
+      "min": 0,
+      "max": 100,
+      "default": 100,
+      "unit": "%",
+      "kind": "knob",
+      "native_label": "XY Amount"
+    },
+    {
+      "id": "m_smooth",
+      "label": "XY Glide",
+      "min": 0,
+      "max": 250,
+      "default": 35,
+      "unit": "ms",
+      "kind": "knob",
+      "native_label": "XY Glide"
+    },
+    {
+      "id": "m_target_x",
+      "label": "X Target",
+      "min": 0,
+      "max": 9,
+      "default": 1,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "X Target"
+    },
+    {
+      "id": "m_target_y",
+      "label": "Y Target",
+      "min": 0,
+      "max": 9,
+      "default": 4,
+      "unit": "",
+      "kind": "select",
+      "options": [
+        "None",
+        "Tape Drive",
+        "Echo Time",
+        "Echo Feedback",
+        "Echo Mix",
+        "Double Lag",
+        "Double Width",
+        "Double Blend",
+        "Lo-Fi Bandwidth",
+        "Lo-Fi Drive"
+      ],
+      "native_label": "Y Target"
+    },
+    {
+      "id": "m_xy_on",
+      "label": "XY On",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "kind": "toggle",
+      "native_label": "XY On"
+    },
+    {
+      "id": "v_in",
+      "label": "Input Peak",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "kind": "knob",
+      "telemetry": true,
+      "native_label": "Input Peak"
+    },
+    {
+      "id": "v_out",
+      "label": "Output Peak",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "kind": "knob",
+      "telemetry": true,
+      "native_label": "Output Peak"
+    },
+    {
+      "id": "v_phase",
+      "label": "Tape Phase",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "kind": "knob",
+      "telemetry": true,
+      "native_label": "Tape Phase"
+    },
+    {
+      "id": "v_roller",
+      "label": "Roller Phase",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": "",
+      "kind": "knob",
+      "telemetry": true,
+      "native_label": "Roller Phase"
     }
   ],
   "index": {
@@ -1455,6 +1593,17 @@
     "d_auto": 102,
     "t_enabled": 103,
     "d_enabled": 104,
-    "l_enabled": 105
+    "l_enabled": 105,
+    "m_x": 106,
+    "m_y": 107,
+    "m_amount": 108,
+    "m_smooth": 109,
+    "m_target_x": 110,
+    "m_target_y": 111,
+    "m_xy_on": 112,
+    "v_in": 113,
+    "v_out": 114,
+    "v_phase": 115,
+    "v_roller": 116
   }
 }

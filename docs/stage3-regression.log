@@ -1,0 +1,9 @@
+PASS stage 2 VST chunks reload all 106 parameters; stage 3 XY neutral/off
+PASS stage 2 vs 3 program 0 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 1 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 2 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 3 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 4 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 5 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 6 bit-identical rendered stereo WAV 24-bit
+PASS stage 2 vs 3 program 7 bit-identical rendered stereo WAV 24-bit
