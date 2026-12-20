@@ -1,7 +1,7 @@
 {
-  "name": "Magnetic Tape Machine",
+  "name": "Jerzy Magnetic Tape Machine 0.5.1",
   "manufacturer": "Jerzy Audio",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "format": "vst2",
   "kind": "effect",
   "uid": "JMT1",

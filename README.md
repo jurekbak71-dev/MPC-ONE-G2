@@ -1,6 +1,6 @@
 # Magnetic Tape Machine — Jerzy Audio / MPC One Gen 2
 
-**Development milestone 0.5.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
+**Development milestone 0.5.1. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
 
 Original stereo insert project: TAPE (magnetic record/reproduce), four-head ECHO, DOUBLETRACK (DECO-style stereo doubletracking, not a copy of Strymon's product), LO-FI playback devices, and PERFORMANCE (Q-Link, touch XY, scene and pad control).
 
