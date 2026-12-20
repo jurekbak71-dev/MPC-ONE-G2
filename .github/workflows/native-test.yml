@@ -29,5 +29,5 @@ jobs:
         with:
           name: magnetic-tape-machine-development-0.5.1
           path: |
-            plugins/MagneticTapeMachine/build/Jerzy Audio - VST - Jerzy Magnetic Tape Machine 0.5.1/
+            plugins/MagneticTapeMachine/build/Jerzy Audio - VST - Jerzy Magnetic Tape 0.5.1/
             build/mpc-build.log
