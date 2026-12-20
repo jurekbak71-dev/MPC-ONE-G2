@@ -1,19 +1,22 @@
 # Magnetic Tape Machine — Jerzy Audio / MPC One Gen 2
 
-**Development milestone 0.4.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
+**Development milestone 0.5.0. Not a finished MPC plugin. Do not install the host-test binary on hardware.**
 
 Original stereo insert project: TAPE (magnetic record/reproduce), four-head ECHO, DOUBLETRACK (DECO-style stereo doubletracking, not a copy of Strymon's product), LO-FI playback devices, and PERFORMANCE (Q-Link, touch XY, scene and pad control).
 
 ![Five reference GUI screens](gui/Magnetic_GUI_Boards.png)
 
+## Stage 5 — Tape response and navigation
+Tape DSP recalibrated for distinct machine/formula/speed, independent bias and memory, stronger compression, resonant head bump, hiss/crosstalk and wow/flutter. Tape power is visible on each Tape page and directly editable on TAPE and ROUTING. Default Echo Init and all parameter IDs/ranges/defaults remain unchanged; presets with Tape enabled intentionally sound different. See [Stage 5 test report](docs/STAGE5_STATUS.md). Physical button/pad remapping is not exposed by the documented effect SDK.
+
 ## Stage 4 — ergonomic native layout, serial routing, multi-target performance
 22 native pages, 132 editable controls with one explicit slot each, 160-pixel native knobs, 24 actual DSP orders with dry-transition switching, a larger momentary XYPad and four signed assignments per axis. The first 117 IDs and old preset sound are preserved. Meter telemetry now includes bounded host notification callbacks; hardware refresh and XY gesture-end remain unverified. See [Stage 4 status and validation](docs/STAGE4_STATUS.md).
 
 ## Stage 3 — assignable performance and live transport
-With 0.2.0 confirmed by the owner on MPC, 0.3.0 implements 15 native pages, 113 editable controls, four non-automatable telemetry parameters, two assignable XY axes and real audio-derived peak meters. F1 → PERFORM; F3 → MACHINE. Original 106 IDs and programs are preserved; eight old/new preset renders were bit-identical. See [stage 3 verification and known limits](docs/STAGE3_STATUS.md). Hardware rendering/refresh of new components is not verified.
+With 0.2.0 confirmed by the owner on MPC, 0.3.0 implements 15 native pages, 113 editable controls, four non-automatable telemetry parameters, two assignable XY axes and real audio-derived peak meters. Open the PERFORM and MACHINE host tabs. Original 106 IDs and programs are preserved; eight old/new preset renders were bit-identical. See [stage 3 verification and known limits](docs/STAGE3_STATUS.md). Hardware rendering/refresh of new components is not verified.
 
 ## Stage 2 — four-module development chain
-All four DSP modules now run in one stereo chain with 106 actual parameters and eight programs. Native developer UI uses six MPC function keys and 13 subpages, with all controls in the safe area left of the Q-Link sidebar. The original GUI design kit is still the target for the final animated visual implementation.
+All four DSP modules now run in one stereo chain with 106 actual parameters and eight programs. Native developer UI uses six host tab groups and 13 subpages, with all controls in the safe area left of the Q-Link sidebar. The original GUI design kit is still the target for the final animated visual implementation.
 
 ![Native SDK-rendered MAIN screen](docs/stage2-main.png)
 
@@ -21,7 +24,7 @@ See [all UI pages](docs/stage2-ui-overview.jpg) and [full stage-2 technical repo
 
 ## Repository structure
 - `gui/`: complete GUI Design Kit 0.1, original art assets, clean static layers, 50 PNG resources, 116 proposed parameter IDs and 23 proposed Q-Link banks, offline HTML prototype. The five design boards are visual specifications, not native screenshots.
-- `plugins/MagneticTapeMachine/`: native MPC SDK development project: four real DSP modules, adapter, manifest, 15 native developer subpages; original knob and transport assets, assignable XY; hardware pad/scene support pending.
+- `plugins/MagneticTapeMachine/`: native MPC SDK development project: four real DSP modules, adapter, manifest, 22 native developer subpages; original knob and transport assets, assignable XY; hardware pad/scene support pending.
 - `tests/`: independent desktop DSP tests.
 - `scripts/`: adapter generation and repeatable native test.
 - `docs/`: status, source audit and actual DSP parameter-index map.

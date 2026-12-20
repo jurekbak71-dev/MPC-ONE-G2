@@ -1,5 +1,5 @@
 {
-  "status": "stage 4 implemented parameters; first 117 unchanged; telemetry not automatable",
+  "status": "stage 5 implemented parameters; all 136 unchanged; telemetry not automatable",
   "params": [
     {
       "id": "m_out",

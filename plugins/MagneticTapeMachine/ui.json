@@ -194,6 +194,10 @@
       "name": "TAPE",
       "controls": [
         {
+          "param": "Tape On",
+          "widget": "switch"
+        },
+        {
           "param": "Machine",
           "widget": "knob",
           "overlay": "menu"
@@ -224,10 +228,6 @@
         {
           "param": "Tape Comp",
           "widget": "knob"
-        },
-        {
-          "param": "Head Bump",
-          "widget": "knob"
         }
       ]
     },
@@ -246,6 +246,10 @@
         },
         {
           "param": "Tape Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Head Bump",
           "widget": "knob"
         },
         {

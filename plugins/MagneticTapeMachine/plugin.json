@@ -1,7 +1,7 @@
 {
   "name": "Magnetic Tape Machine",
   "manufacturer": "Jerzy Audio",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "format": "vst2",
   "kind": "effect",
   "uid": "JMT1",
@@ -39,6 +39,6 @@
   ],
   "file32": "VST/magnetic-tape-machine-arm32.so",
   "file64": "VST/magnetic-tape-machine-arm64.so",
-  "description": "Development test: reorderable four-module chain, multi-target XY and enlarged native skin; hardware validation pending.",
+  "description": "Development test: rebuilt tape DSP and on-screen Tape power/status; hardware validation pending.",
   "license": "All rights reserved; no source license selected yet."
 }

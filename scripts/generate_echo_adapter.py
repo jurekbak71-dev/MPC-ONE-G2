@@ -87,7 +87,7 @@ values={
  'age':'pct(k_e_age)','splice':'pct(k_e_splice)','slip':'pct(k_e_slip)','hfLoss':'pct(k_e_hf)','noise':'pct(k_e_noise)',
  'outputDb':'get(k_e_output)','sync':'getInt(k_e_sync)!=0','division':'getInt(k_e_div)','stop':'getBool(k_e_stop)',
  'freeze':'getBool(k_e_freeze)','oscillate':'getBool(k_e_osc)','enabled':'getBool(k_e_enabled)'}
-s='''// Stage 4: reorderable serial path, multi-target momentary XY, bounded telemetry.
+s='''// Stage 5: rebuilt tape DSP; existing serial path, multi-target XY, bounded telemetry.
 #include "mpc_plugin.h"
 #include "magnetic_modules.h"
 #include "performance.h"
@@ -96,7 +96,7 @@ public:
     enum Index { '''+','.join('k_'+p['id']+'='+str(i) for i,p in enumerate(params))+''' };
     static mpc::PluginInfo info() {
         mpc::PluginInfo i; i.name="Magnetic Tape Machine"; i.vendor="Jerzy Audio";
-        i.uniqueId=MPC_FOURCC('J','M','T','1'); i.version=400; i.isInstrument=false;
+        i.uniqueId=MPC_FOURCC('J','M','T','1'); i.version=500; i.isInstrument=false;
         i.numInputs=2;i.numOutputs=2;i.tailSamples=0;return i;
     }
     MagneticTapeMachine() : mpc::Plugin(info()) {
@@ -215,8 +215,8 @@ page('PERFORM',['m_xy_on','m_amount','m_smooth','m_return'])
 page('XY X MAP',['m_target_x','m_depth_x1','m_target_x2','m_depth_x2','m_target_x3','m_depth_x3','m_target_x4','m_depth_x4'])
 page('XY Y MAP',['m_target_y','m_depth_y1','m_target_y2','m_depth_y2','m_target_y3','m_depth_y3','m_target_y4','m_depth_y4'])
 page('XY MAN',['m_x','m_y','m_pad_x','m_pad_y'])
-page('TAPE',['t_model','t_tape','t_speed','t_drive','t_bias','t_hyst','t_comp','t_bump'])
-page('T LEVEL',['t_in','t_out','t_mix','t_hf','t_noise','t_cross'])
+page('TAPE',['t_enabled','t_model','t_tape','t_speed','t_drive','t_bias','t_hyst','t_comp'])
+page('T LEVEL',['t_in','t_out','t_mix','t_bump','t_hf','t_noise','t_cross'])
 page('TAPE FX',['t_wow','t_flutter','t_age','t_drop'])
 page('ECHO',['e_time','e_fb','e_hf','e_mix','e_sync','e_div','e_output','e_mech'])
 page('MOTOR',['e_speed','e_inertia','e_wow','e_flutter','e_slip','e_splice','e_age','e_noise'])
@@ -230,7 +230,7 @@ page('LO-FI',['l_device','l_band','l_dist','l_mix','l_size','l_res','l_drive','l
 page('CABINET',['l_cab','l_amp','l_mono','l_out'])
 page('LOFI FX',['l_age','l_noise','l_crack','l_hum','l_low','l_high','l_rumble','l_wow'])
 (P/'ui.json').write_text(json.dumps({'kit':'amber','qlinkGroups':'rows','knobImage':'knob_128.png','knobFrames':128,'style':{'background':'ff232a24','text':'ffe5eadc','muted':'ffadb9a9'},'pages':pages},indent=2,ensure_ascii=False)+'\n')
-manifest={'name':'Magnetic Tape Machine','manufacturer':'Jerzy Audio','version':'0.4.0','format':'vst2','kind':'effect','uid':'JMT1','numInputs':2,'numOutputs':2,'category':'Effect','shortName':'Magnetic','knobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_time','Time'),('e_fb','Feedback'),('e_mix','Mix')]],'shiftKnobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_mech','Mech'),('e_speed','Speed'),('m_out','Output')]],'file32':'VST/magnetic-tape-machine-arm32.so','file64':'VST/magnetic-tape-machine-arm64.so','description':'Development test: reorderable four-module chain, multi-target XY and enlarged native skin; hardware validation pending.','license':'All rights reserved; no source license selected yet.'}
+manifest={'name':'Magnetic Tape Machine','manufacturer':'Jerzy Audio','version':'0.5.0','format':'vst2','kind':'effect','uid':'JMT1','numInputs':2,'numOutputs':2,'category':'Effect','shortName':'Magnetic','knobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_time','Time'),('e_fb','Feedback'),('e_mix','Mix')]],'shiftKnobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_mech','Mech'),('e_speed','Speed'),('m_out','Output')]],'file32':'VST/magnetic-tape-machine-arm32.so','file64':'VST/magnetic-tape-machine-arm64.so','description':'Development test: rebuilt tape DSP and on-screen Tape power/status; hardware validation pending.','license':'All rights reserved; no source license selected yet.'}
 (P/'plugin.json').write_text(json.dumps(manifest,indent=2)+'\n')
-(R/'docs/native_parameter_map.json').write_text(json.dumps({'status':'stage 4 implemented parameters; first 117 unchanged; telemetry not automatable','params':params,'index':mapping},indent=2,ensure_ascii=False))
+(R/'docs/native_parameter_map.json').write_text(json.dumps({'status':'stage 5 implemented parameters; all 136 unchanged; telemetry not automatable','params':params,'index':mapping},indent=2,ensure_ascii=False))
 print(len(params),'implemented native parameters')

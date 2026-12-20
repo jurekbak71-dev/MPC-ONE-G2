@@ -12,6 +12,8 @@ build/echo_tests | tee build/echo-tests.log
 build/modules_tests | tee build/modules-tests.log
 "$CXX" -std=c++17 -O2 -I"$SDK/framework" -I"$SRC" tests/performance_tests.cpp -o build/performance_tests
 build/performance_tests | tee build/performance-tests.log
+"$CXX" -std=c++17 -O2 -I"$SDK/framework" -I"$SRC" tests/tape_response_tests.cpp -o build/tape_response_tests
+build/tape_response_tests | tee build/tape-response-tests.log
 "$CXX" -std=c++17 -O2 -fPIC -shared -fvisibility=hidden -Wall -Wextra -I"$SDK/framework" -I"$SRC" "$SRC/MagneticTapeMachine.cpp" -Wl,--version-script="$SDK/tools/exports.map" -o build/magnetic-tape-machine.so
 "$CXX" -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host_sim
 build/host_sim build/magnetic-tape-machine.so test | tee build/host-sim.log
@@ -42,10 +44,10 @@ assert a[:106]==baseline
 assert a[:117]==json.load(open('docs/stage3_native_parameter_map.json'))['params']
 from collections import Counter
 counts=Counter(c['param'] for page in ui['pages'] for c in page['controls'] if isinstance(c,dict))
-assert set(counts.values())=={1},counts
+assert counts['Tape On']==2 and all(v==1 for k,v in counts.items() if k!='Tape On'),counts
 assert len({p['native_label'] for p in a})==len(a)
 assert len(json.load(open('build/description.json'))['programs'])==8
-print('PASS: 136 native IDs / indices / ranges / defaults; 132 editable parameters each appear exactly once, 4 display-only telemetry values, original 117 indices preserved, eight programs')
+print('PASS: 136 native IDs / indices / ranges / defaults; 132 editable parameters, Tape On intentionally repeated on TAPE and ROUTING, 4 display-only telemetry values, original 117 indices preserved, eight programs')
 PY
 rm -rf "build/Plugin Skins"
 python3 "$SDK/tools/gen_ui.py" --params build/params.json --ui plugins/MagneticTapeMachine/ui.json --assets-dir plugins/MagneticTapeMachine/assets --out 'build/Plugin Skins' --kit-cache build | tee build/ui-generator.log

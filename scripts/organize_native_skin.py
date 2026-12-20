@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a native, large-control skin from the SDK-generated slot definitions.
-Every editable parameter appears in exactly one explicit control slot.
+Every editable parameter has one explicit slot; Tape power is intentionally shared with Routing.
 """
 import json,pathlib,sys,copy,itertools,math
 from PIL import Image,ImageDraw,ImageFont
@@ -79,6 +79,12 @@ for size,name in [((144,68),'large'),((76,48),'compact')]:
   r=h//2-6;cx=w-h//2 if on else h//2
   d.ellipse((cx-r,h//2-r,cx+r,h//2+r),fill='#b9db9c' if on else '#8a9698')
   im.save(path/f'switch-{name}-{"on" if on else "off"}.png')
+# Non-interactive real state badge, not a fictional LED.
+status=Image.new('RGB',(153,78),'#263536')
+for i,(label,bg,fg) in enumerate([('TAPE OFF','#442e2a','#ffb8a2'),('TAPE ON','#314b38','#d4f5b5')]):
+ d=ImageDraw.Draw(status);d.rounded_rectangle((1,i*39+1,151,i*39+37),radius=6,fill=bg)
+ txt(d,(76,i*39+19),label,23,fg,'mm')
+status.save(path/'tape-status.png')
 def labelfont(e,height):
  data=e['componentData']['data']
  data['textStyle']['font']['height']=float(height)
@@ -163,7 +169,7 @@ for t,entry in zip(tabs,qm):
  draw.rounded_rectangle((4,4,997,622),radius=10,fill='#151f20',outline='#586866',width=2)
  draw.rectangle((8,8,993,52),fill='#263536')
  draw.rectangle((8,51,993,54),fill=accent)
- txt(draw,(20,8),titles[name],30,'#f0ebdc');txt(draw,(980,12),f'{sub+1}/{len(groups[key])}  F{key+1}',26,accent,'ra')
+ txt(draw,(20,8),titles[name],30,'#f0ebdc');txt(draw,(980,12),f'{sub+1}/{len(groups[key])}',26,accent,'ra')
  compact=name=='PERFORM'
  for e in children:
   x,y,w,h=map(int,e['bounds']['bounds'].split())
@@ -199,6 +205,11 @@ for t,entry in zip(tabs,qm):
   strip(children,'Requested chain','m_route','route-order.png',24,(258,123,718,124))
   txt(draw,(266,82),'SERIAL SIGNAL PATH',25,accent)
   txt(draw,(266,274),'Select order  •  all 24 permutations',24,'#a8bab1')
+ elif name in ('TAPE','T LEVEL','TAPE FX'):
+  strip(children,'Tape power status','t_enabled','tape-status.png',2,(720,10,153,39))
+  if name=='TAPE FX':
+   txt(draw,(22,360),'TAPE POWER: switch on from TAPE or ROUTING',28,accent)
+   txt(draw,(22,405),'WOW: slow pitch motion  •  FLUTTER: fast pitch motion',24,'#c6d3ca')
  elif name=='MAIN':
   draw.rounded_rectangle((12,338,988,611),radius=10,fill='#111b1b',outline='#52665f',width=2)
   levels(draw,children,75,355)
@@ -233,7 +244,7 @@ for t,entry in zip(tabs,qm):
  for i,(g,label) in enumerate(zip(groups,('LIVE / ROUTE / XY','TAPE','ECHO','HEADS','DOUBLE','LO-FI'))):
   yy=204+i*53
   if i==key:draw.rounded_rectangle((1014,yy-5,1266,yy+33),radius=6,fill='#354844',outline=accent,width=1)
-  txt(draw,(1028,yy),f'F{i+1}  {label}',21,accent if key==i else '#9eb1ab')
+  txt(draw,(1028,yy),label,21,accent if key==i else '#9eb1ab')
  fn=f'panel-{key+1}-{sub+1}.png';im.save(path/fn,optimize=True)
  bg=t['componentDefinition']['backgroundData']
  for key_ in ['focussed','unfocussed']:bg[key_]['image']=fn
@@ -249,4 +260,4 @@ for t,e in zip(tabs,qm):
   x,y,w,h=map(int,c['bounds']['bounds'].split());assert x>=0 and y>=0 and x+w<=1000 and y+h<=628
 (path/'TUI.json').write_text(json.dumps(tui,indent=2,ensure_ascii=False)+'\n')
 (path/'Q-Links.json').write_text(json.dumps(q,indent=2,ensure_ascii=False)+'\n')
-print(f'PASS {len(tabs)} pages, exact-size native artwork and six hardware key groups')
+print(f'PASS {len(tabs)} pages, exact-size native artwork and six host tab groups')

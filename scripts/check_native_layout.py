@@ -45,5 +45,7 @@ for tab,qt in zip(t['pageData']['tabs'],q['Screen Mode Q-Links']['map']):
    assert w>=900 and h>=380
    assert d['xPositionHandle']=='ResetOnGestureEnd/X' and d['yPositionHandle']=='ResetOnGestureEnd/Y'
  assert actual=={v for v in qt['Q-Links'].values() if v!=-1},(tab['tabName'],actual,qt['Q-Links'])
-assert seen==Counter(i for i,v in enumerate(params) if not v.get('telemetry')),seen
-print(f'PASS: {count} matched native-size widget definitions, each of {sum(seen.values())} editable parameters one explicit slot; no slot overlap; exact Q-Link maps and filmstrip dimensions.')
+expected=Counter(i for i,v in enumerate(params) if not v.get('telemetry'))
+expected[next(i for i,v in enumerate(params) if v['id']=='t_enabled')]+=1
+assert seen==expected,seen
+print(f'PASS: {count} matched native-size widget definitions, each of {len(seen)} editable parameters, {sum(seen.values())} slots (Tape On shared with ROUTING); no slot overlap; exact Q-Link maps and filmstrip dimensions.')

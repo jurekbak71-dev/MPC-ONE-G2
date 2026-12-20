@@ -47,70 +47,102 @@ struct TapeParameters {
     float drive=8,bias=0,mix=1,hyst=.5f,comp=.5f,bump=.5f,hf=.12f,wow=.12f,flutter=.08f,age=.1f,drop=0,inputDb=0,outputDb=0,noise=0,cross=.04f;
     bool enabled=false;
 };
-// Profiles are intentional musical starting points, not measurements of branded machines.
-// Drive sensitivity, nominal HF, bump frequency/amount, transport and asymmetry.
-struct TapeProfile{float drive,hf,bumpHz,bump,mechanics,bias;};
+// Musical profiles, not measured hardware emulations. Each changes the
+// recording sensitivity, replay bandwidth, head resonance and transport.
+struct TapeProfile{float drive,hf,bumpHz,bumpDb,mechanics,bias,compression;};
 inline constexpr TapeProfile machines[]={
-    {1.00f,19500,65,.09f,.7f,.015f},{.83f,20500,45,.05f,.35f,0},
-    {1.23f,14200,105,.17f,1.35f,.04f},{1.08f,17100,78,.13f,.8f,.025f},
-    {1.4f,11800,135,.20f,1.7f,.045f},{1.65f,9000,155,.24f,2.f,.055f},
-    {1.2f,15000,90,.18f,1.1f,.12f},{1.f,20000,85,.12f,1.f,0}
+    {1.00f,18000,65,6.f,.85f,.015f,1.f},{.68f,22500,48,3.8f,.55f, .0f,.65f},
+    {1.40f,10600,105,8.f,1.25f,.055f,1.10f},{.93f,14500,76,6.8f,.9f,.035f,.85f},
+    {1.75f,7800,135,9.f,1.45f,.085f,1.3f},{2.15f,5200,155,8.f,1.6f,.12f,1.45f},
+    {1.35f,12200,92,7.5f,1.15f,.23f,1.2f},{.80f,20000,85,5.f,1.f,0,.92f}
 };
-struct Formula {float drive,hf,noise,comp;};
-inline constexpr Formula formulas[]={{1,1,1,1},{.93f,1.08f,.65f,.92f},{.79f,1.12f,.8f,.83f},{1.12f,1.15f,.7f,1.02f},{.72f,1.22f,.55f,.76f},{1.25f,.72f,1.7f,1.25f}};
+struct Formula {float drive,hf,noise,comp,bias;};
+inline constexpr Formula formulas[]={
+    {1,1,1,1,0},{.85f,1.12f,.62f,.85f,-.04f},{.65f,1.25f,.75f,.66f,.035f},
+    {1.25f,1.3f,.70f,1.1f,-.07f},{.48f,1.4f,.48f,.5f,.08f},{1.6f,.60f,1.5f,1.35f,.13f}
+};
 class Tape {
-    float sr_=48000,a_=.001f,atk_=.001f,rel_=.001f,dcA_=.001f;
-    Stereo env_{},memory_{},dc_{},lp_{},lp2_{},low_{};
-    Delay transport_; RNG rng_; Ramp wet_,drive_,bias_,comp_,hyst_,hf_,bump_,bumpA_,cross_,ig_,og_,motion_;
+    float sr_=48000,a_=.001f,atk_=.001f,rel_=.001f,dcA_=.001f,noiseA_=.001f,driftA_=.001f;
+    Stereo env_{},memory_{},dc_{},lp_{},lp2_{},lowFast_{},lowSlow_{},noiseLP_{};
+    Delay transport_; RNG rng_;
+    Ramp wet_,drive_,bias_,comp_,hyst_,memoryA_,hf_,hfMix_,bump_,bumpFast_,bumpSlow_,cross_,ig_,og_,wowDepth_,flutterDepth_,noise_;
     float phase_=0,flutterPhase_=0,drift_=0,dropEnv_=0; int dropLeft_=0;
 public:
-    void prepare(float sr){sr_=bounded(sr,8000,192000,48000);a_=smoothCoeff(.016f,sr_);atk_=smoothCoeff(.006f,sr_);rel_=smoothCoeff(.09f,sr_);dcA_=onePole(18,sr_);transport_.prepare(sr_,14);reset();}
-    void reset(){env_=memory_=dc_=lp_=lp2_=low_={};transport_.reset();rng_={};wet_=drive_=bias_=comp_=hyst_=hf_=bump_=bumpA_=cross_=ig_=og_=motion_={};phase_=flutterPhase_=drift_=dropEnv_=0;dropLeft_=0;}
+    void prepare(float sr){
+        sr_=bounded(sr,8000,192000,48000);a_=smoothCoeff(.016f,sr_);
+        atk_=smoothCoeff(.004f,sr_);rel_=smoothCoeff(.085f,sr_);dcA_=onePole(12,sr_);
+        noiseA_=onePole(1800,sr_);driftA_=onePole(3,sr_);
+        transport_.prepare(sr_,32);reset();
+    }
+    void reset(){
+        env_=memory_=dc_=lp_=lp2_=lowFast_=lowSlow_=noiseLP_={};
+        transport_.reset();rng_={};
+        wet_=drive_=bias_=comp_=hyst_=memoryA_=hf_=hfMix_=bump_=bumpFast_=bumpSlow_=cross_=ig_=og_=wowDepth_=flutterDepth_=noise_={};
+        phase_=flutterPhase_=drift_=dropEnv_=0;dropLeft_=0;
+    }
     void process(float* l,float* r,size_t n,const TapeParameters& p){
         if(!p.enabled && (!wet_.ready || wet_.v<.0001f)){if(wet_.ready)reset();return;}
         const auto m=machines[std::clamp(p.model,0,7)];const auto f=formulas[std::clamp(p.formula,0,5)];
-        const float speed=std::array<float,4>{.50f,.73f,1.f,1.19f}[std::clamp(p.speed,0,3)];
-        const float age=norm(p.age),wow=norm(p.wow),flutter=norm(p.flutter);
-        const float hfTarget=onePole(m.hf*f.hf*speed*(1-.79f*norm(p.hf))*(1-.48f*age),sr_);
-        const float driveTarget=m.drive*f.drive*dbGain(p.drive);
-        const float biasTarget=bounded(p.bias,-1,1)*.38f+m.bias;
-        const float compTarget=norm(p.comp)*f.comp, hystTarget=norm(p.hyst);
-        const float bumpTarget=m.bump*norm(p.bump)/speed, bumpCoeff=onePole(m.bumpHz*speed,sr_);
+        const int speedIndex=std::clamp(p.speed,0,3);
+        const float speed=std::array<float,4>{.28f,.55f,1.f,1.40f}[speedIndex];
+        const float speedDrive=std::array<float,4>{1.30f,1.12f,1.f,.78f}[speedIndex];
+        const float age=norm(p.age);
+        const float hfTarget=onePole(m.hf*f.hf*speed*(1-.83f*norm(p.hf))*(1-.60f*age),sr_);
+        const float driveTarget=m.drive*f.drive*speedDrive*dbGain(p.drive);
+        const float biasTarget=bounded(p.bias,-1,1)*.86f+m.bias+f.bias;
+        const float compTarget=norm(p.comp)*f.comp*m.compression;
+        const float hystTarget=norm(p.hyst);
+        // Hysteresis: lagging magnetisation feeds the nonlinearity and is mixed
+        // with the instantaneous curve. Sample-rate invariant relaxation.
+        const float memoryCoeff=onePole(lerp(15000.f,420.f,hystTarget*hystTarget),sr_);
+        // Stable resonant band (difference of two one-pole filters). The
+        // peak follows tape speed, and boost is specified in musical dB.
+        const float bumpHz=m.bumpHz*speed;
+        const float bumpTarget=(dbGain(m.bumpDb*norm(p.bump))-1.f)/.60f;
+        const float fastCoeff=onePole(bumpHz*2.f,sr_),slowCoeff=onePole(bumpHz*.5f,sr_);
         const float inputTarget=dbGain(p.inputDb), outputTarget=dbGain(p.outputDb);
         const float dropChance=norm(p.drop)*norm(p.drop)*12.f/sr_;
         const float dropRelease=smoothCoeff(.035f,sr_);
-        const float noiseAmp=.013f*norm(p.noise)*f.noise*(.3f+.7f*age);
-        const float motionTarget=std::min(1.f,m.mechanics*(wow+flutter+age*.10f));
+        const float noiseAmp=.050f*norm(p.noise)*f.noise*(.75f+.25f*age);
+        // Independent, linearly-scaled depth in milliseconds (no second
+        // multiplication by the knob). Positive moving read delay, 0 at rest.
+        const float wowTarget=4.8f*m.mechanics*norm(p.wow);
+        const float flutterTarget=.85f*m.mechanics*norm(p.flutter);
         for(size_t i=0;i<n;++i){
             const auto dry=safeStereo(l[i],r[i]);float mix=wet_.next(p.enabled?norm(p.mix):0,a_);
             float drive=drive_.next(driveTarget,a_), bias=bias_.next(biasTarget,a_), cm=comp_.next(compTarget,a_),hy=hyst_.next(hystTarget,a_);
-            float hg=hf_.next(hfTarget,a_), bg=bump_.next(bumpTarget,a_), ba=bumpA_.next(bumpCoeff,a_);
-            float cross=cross_.next(norm(p.cross)*.18f,a_), in=ig_.next(inputTarget,a_), out=og_.next(outputTarget,a_);
-            auto channel=[&](float x,float& en,float& mem,float& dc,float& lp,float& lp2,float& low){
+            float ma=memoryA_.next(memoryCoeff,a_),hg=hf_.next(hfTarget,a_),hm=hfMix_.next(.28f+.50f*norm(p.hf)+.22f*age,a_);
+            float bg=bump_.next(bumpTarget,a_), bf=bumpFast_.next(fastCoeff,a_),bs=bumpSlow_.next(slowCoeff,a_);
+            float cross=cross_.next(norm(p.cross)*.5f,a_), in=ig_.next(inputTarget,a_), out=og_.next(outputTarget,a_);
+            auto channel=[&](float x,float& en,float& mem,float& dc,float& lp,float& lp2,float& fast,float& slow){
                 x*=in;float absx=std::abs(x);en+=(absx-en)*(absx>en?atk_:rel_);
-                // TapeDrive's program-dependent compression + biased saturation,
-                // now separate compression, drive, bias and magnetic-memory controls.
-                const float z=x*drive/(1.f+en*cm*3.5f);
-                const float ideal=sat(z+bias+hy*.22f*mem)-sat(bias);
-                mem+=std::clamp(.015f+.26f*(1.f-hy)+.13f*std::abs(z),.015f,.8f)*(ideal-mem);
-                float y=ideal+.065f*hy*sat(z*std::abs(z));
-                y/=std::max(1.f,.67f*drive); dc+=dcA_*(y-dc);y-=dc;
+                // Compression is level dependent, not a second Drive knob.
+                float reduction=1.f+cm*9.f*std::max(0.f,en-.045f);
+                const float z=x*drive/reduction;
+                const float ideal=sat(z+bias+hy*.38f*mem)-sat(bias);
+                mem+=ma*(ideal-mem);
+                float y=lerp(ideal,mem,.48f*hy);
+                // Modest drive compensation; retains audible headroom/profile variation.
+                y/=std::max(1.f,.50f*drive); dc+=dcA_*(y-dc);y-=dc;
                 lp+=hg*(y-lp);lp2+=hg*(lp-lp2);
-                y=lerp(lp,lp2,.4f*norm(p.hf)+.35f*age);
-                low+=ba*(y-low);return y+bg*low;
+                y=lerp(lp,lp2,hm);
+                fast+=bf*(y-fast);slow+=bs*(y-slow);
+                return y+bg*(fast-slow);
             };
-            Stereo wet{channel(dry.l,env_.l,memory_.l,dc_.l,lp_.l,lp2_.l,low_.l),
-                       channel(dry.r,env_.r,memory_.r,dc_.r,lp_.r,lp2_.r,low_.r)};
+            Stereo wet{channel(dry.l,env_.l,memory_.l,dc_.l,lp_.l,lp2_.l,lowFast_.l,lowSlow_.l),
+                       channel(dry.r,env_.r,memory_.r,dc_.r,lp_.r,lp2_.r,lowFast_.r,lowSlow_.r)};
             wet={lerp(wet.l,wet.r,cross),lerp(wet.r,wet.l,cross)};
-            advance(phase_,(.26f+.17f*speed)/sr_);advance(flutterPhase_,(5.2f+1.9f*speed)/sr_);
-            float rnd=rng_.bipolar();drift_+=.0006f*(rnd-drift_);
-            float motion=motion_.next(motionTarget,a_);
-            float delayMs=motion*(3.3f+wow*m.mechanics*(.62f*tri(phase_)+1.2f*drift_)+flutter*m.mechanics*.14f*tri(flutterPhase_));
+            advance(phase_,(.35f+.16f*speed)/sr_);advance(flutterPhase_,(5.5f+2.f*speed)/sr_);
+            float rnd=rng_.bipolar();drift_+=driftA_*(rnd-drift_);
+            float wd=wowDepth_.next(wowTarget,a_),fd=flutterDepth_.next(flutterTarget,a_);
+            float delayMs=wd*(1.15f+tri(phase_)+.15f*drift_)+fd*(1.f+tri(flutterPhase_));
             transport_.write(wet);wet=transport_.read(delayMs*.001f*sr_);transport_.next();
             if(dropLeft_>0)--dropLeft_;else if(rng_.unit()<dropChance)dropLeft_=int((.012f+.1f*rng_.unit())*sr_);
             dropEnv_+=(float(dropLeft_>0)-dropEnv_)*(dropLeft_>0?atk_:dropRelease);
             float atten=1.f-.86f*norm(p.drop)*dropEnv_;
-            wet.l=(wet.l*atten+noiseAmp*rnd)*out;wet.r=(wet.r*atten+noiseAmp*rng_.bipolar())*out;
+            float nl=rng_.bipolar(),nr=rng_.bipolar(),gain=noise_.next(noiseAmp,a_);
+            noiseLP_.l+=noiseA_*(nl-noiseLP_.l);noiseLP_.r+=noiseA_*(nr-noiseLP_.r);
+            wet.l=(wet.l*atten+gain*(nl-noiseLP_.l))*out;wet.r=(wet.r*atten+gain*(nr-noiseLP_.r))*out;
             l[i]=lerp(dry.l,wet.l,mix);r[i]=lerp(dry.r,wet.r,mix);
         }
     }
