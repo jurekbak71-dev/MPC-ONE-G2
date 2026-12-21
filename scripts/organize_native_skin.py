@@ -224,9 +224,9 @@ for t,entry in zip(tabs,qm):
    yy=y0+n*h//5;draw.line((x0+1,yy,x0+w-1,yy),fill='#304746',width=1)
   # Separate readouts remain visible even when the host clips the puck at zero.
   txt(draw,(26,184),'RELEASE TO 0,0    /    4 targets per axis',22,accent)
-  for axis,x in [('X',610),('Y',790)]:
-   txt(draw,(x,183),axis,24,'#ffcc78')
-   value(children,axis+' position','m_pad_'+axis.lower(),(x+26,181,125,33))
+  for axis,x in [('X',540),('Y',725)]:
+   txt(draw,(x,10),axis,24,'#ffcc78')
+   value(children,axis+' position','m_pad_'+axis.lower(),(x+26,9,125,36))
   draw.line((x0+1,y0+h-2,x0+w-1,y0+h-2),fill='#ffcc78',width=4)
   draw.line((x0+2,y0,x0+2,y0+h-2),fill='#98e6db',width=4)
   txt(draw,(x0+w-30,y0+h-39),'X',26,'#ffcc78')
