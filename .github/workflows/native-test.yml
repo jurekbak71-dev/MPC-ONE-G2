@@ -27,7 +27,7 @@ jobs:
       - run: ./scripts/build-mpc.sh ../mpc-sdk all gcc
       - uses: actions/upload-artifact@v4
         with:
-          name: magnetic-tape-machine-development-0.5.1
+          name: magnetic-tape-machine-development-0.5.2
           path: |
-            plugins/MagneticTapeMachine/build/Jerzy Audio - VST - Jerzy Magnetic Tape 0.5.1/
+            plugins/MagneticTapeMachine/build/Jerzy Audio - VST - Jerzy Magnetic Tape 0.5.2/
             build/mpc-build.log

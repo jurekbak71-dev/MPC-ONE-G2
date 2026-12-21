@@ -41,7 +41,11 @@ shown={c['param'] for page in ui['pages'] for c in page['controls'] if isinstanc
 assert shown=={p['native_label'] for p in a if not p.get('telemetry')}
 baseline=json.load(open('docs/stage2_native_parameter_map.json'))['params']
 assert a[:106]==baseline
-assert a[:117]==json.load(open('docs/stage3_native_parameter_map.json'))['params']
+stage3=json.load(open('docs/stage3_native_parameter_map.json'))['params']
+for p in stage3:
+ if p['id']=='m_target_x':p['default']=2
+ if p['id']=='m_xy_on':p['default']=1
+assert a[:117]==stage3
 from collections import Counter
 counts=Counter(c['param'] for page in ui['pages'] for c in page['controls'] if isinstance(c,dict))
 assert counts['Tape On']==2 and all(v==1 for k,v in counts.items() if k!='Tape On'),counts

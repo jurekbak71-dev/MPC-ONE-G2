@@ -53,7 +53,7 @@ public:
         std::fill(l_.begin(),l_.end(),0.f); std::fill(r_.begin(),r_.end(),0.f);
         write_=0; lp_={}; dc_={}; phaseWow_=phaseFlutter_=phaseLoop_=0; random_=0x4a4d5431u;
         flutterY_=0; slipState_=0; initialized_=false; telemetry_={};
-        motor_=1; control_={}; headState_={};
+        freezeLength_=0; oscActive_=false; oscDc_={}; burst_=0; motor_=1; control_={}; headState_={};
     }
     EchoTelemetry telemetry() const noexcept {return telemetry_;} // audio-thread-only; snapshot externally
     float sampleRate() const noexcept {return sr_;}
@@ -72,7 +72,15 @@ public:
         const float wetOut=dbGain(p.outputDb);
         const float desiredMix=p.enabled?p.mix:0.f;
         const float sendInput=p.enabled&&!p.freeze?1.f:0.f;
-        const float feedbackTarget=p.freeze?1.f:(p.oscillate?std::max(1.05f,p.feedback):p.feedback);
+        const bool hold=p.enabled && p.freeze;
+        // Copy one integer transport period, without re-filtering or gain loss.
+        if(!hold)freezeLength_=0;
+        else if(!freezeLength_)freezeLength_=std::size_t(std::clamp(
+            std::round(base*.001f*sr_/p.speed),1.f,float(l_.size()-3)));
+        const bool osc=p.enabled && p.oscillate && !hold && !p.stop;
+        if(osc && !oscActive_){burst_=int(.035f*sr_);oscDc_={};}
+        oscActive_=osc;
+        const float feedbackTarget=p.feedback;
         std::array<float,4> targetDelay{}, targetAmplitude{}, targetPan{}, targetSend{};
         for(std::size_t h=0;h<4;++h) {
             targetDelay[h]=base*.001f*sr_*p.heads[h].position;
@@ -135,8 +143,28 @@ public:
             // Degradation is applied on each new recording pass; DC blocker is in feedback only.
             fL=lp_.l-dc_.l;fR=lp_.r-dc_.r;
             const float noiseAmp=.008f*p.noise*(.1f+.9f*p.age)*moving*control_[2];
-            const float recL=a*control_[2]*moving+softLimit(fL*(1.f+.25f*p.age))*control_[1]*moving+noiseAmp*rnd;
-            const float recR=b*control_[2]*moving+softLimit(fR*(1.f+.25f*p.age))*control_[1]*moving+noiseAmp*randomBipolar();
+            float recL=a*control_[2]*moving+softLimit(fL*(1.f+.25f*p.age))*control_[1]*moving+noiseAmp*rnd;
+            float recR=b*control_[2]*moving+softLimit(fR*(1.f+.25f*p.age))*control_[1]*moving+noiseAmp*randomBipolar();
+            if(hold){
+                const auto loop=read(float(freezeLength_));
+                recL=loop.l; recR=loop.r;
+            }else if(osc){
+                // Positive feedback from the transport, independent of attenuated head sends.
+                // A short, tapered excitation starts the loop even from silence.
+                float seed=0.f;
+                if(burst_>0){
+                    const float t=float(--burst_)/sr_;
+                    seed=.08f*std::sin(2*pi*440*t)*std::sin(pi*t/.035f);
+                }
+                const auto loop=read(base*.001f*sr_/motorDiv*(1.f+mod));
+                auto sustain=[&](float v,float& dc){
+                    dc+=dcCoeff*(v-dc);
+                    float z=1.48f*(v-dc)+seed;
+                    return moving*z/(1.f+1.6f*std::abs(z));
+                };
+                recL=a*control_[2]*moving+sustain(loop.l,oscDc_.l);
+                recR=b*control_[2]*moving+sustain(loop.r,oscDc_.r);
+            }
             l_[write_]=std::clamp(recL,-4.f,4.f);r_[write_]=std::clamp(recR,-4.f,4.f);
             if(++write_==l_.size())write_=0;
             const float ml=control_[0]; const float ol=a*(1.f-ml)+wet.l*ml*control_[3];
@@ -153,10 +181,13 @@ private:
     std::uint32_t random_=0x4a4d5431u;
     std::vector<float> l_,r_;
     std::size_t write_=0;
+    std::size_t freezeLength_=0;
+    int burst_=0;
+    bool oscActive_=false;
     bool initialized_=false;
     std::array<float,4> control_{};
     std::array<std::array<float,4>,4> headState_{};
-    Stereo lp_{},dc_{};EchoTelemetry telemetry_{};
+    Stereo oscDc_{},lp_{},dc_{};EchoTelemetry telemetry_{};
     static float triangle(float phase) noexcept {return 1.f-4.f*std::abs(phase-.5f);}
     float randomUnit() noexcept {random_^=random_<<13;random_^=random_>>17;random_^=random_<<5;return float(random_>>8)*(1.f/16777216.f);}
     float randomBipolar() noexcept {return 2.f*randomUnit()-1.f;}

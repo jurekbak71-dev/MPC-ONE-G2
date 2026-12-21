@@ -26,8 +26,38 @@ struct Render {
     }
 };
 int main(){
+    for(int id:{P::k_m_pad_x,P::k_m_pad_y}){
+        Render ref,mod;
+        mod.p.set(id,90);
+        double delta=0;
+        for(int k=0;k<200;k++){
+            ref.run();mod.run();
+            for(int i=0;i<N;i++)delta+=std::abs(ref.ol[i]-mod.ol[i]);
+        }
+        assert(delta>1);
+        std::cout<<"PASS default pad "<<id<<" audio delta "<<delta<<"\n";
+    }
+    for(int id:{P::k_e_freeze,P::k_e_osc}){
+        Render r;
+        for(int k=0;k<240;k++)r.run(id==P::k_e_freeze?.25f:0.f);
+        r.p.set(id,1);
+        auto tail=[&](){
+            float peak=0;
+            for(int k=0;k<900;k++){
+                r.run(0);
+                if(k>=720)for(float v:r.ol)peak=std::max(peak,std::abs(v));
+            }
+            return peak;
+        };
+        float on=tail();
+        r.p.set(id,0);
+        float off=tail();
+        std::cout<<"Machine "<<id<<" sustained peak "<<on<<" released "<<off<<std::endl;
+        assert(on>.005f && on<1.f && off<.002f);
+    }
     // With XY disabled, all XY inputs must be inaudible, including extreme assignments.
     Render a,b;a.allModules();b.allModules();
+    a.p.set(P::k_m_xy_on,0);b.p.set(P::k_m_xy_on,0);
     b.p.set(P::k_m_x,100);b.p.set(P::k_m_y,0);b.p.set(P::k_m_target_x,3);
     for(int k=0;k<200;k++){a.run();b.run();assert(a.ol==b.ol&&a.orr==b.orr);}
     b.p.set(P::k_m_x,50);b.p.set(P::k_m_y,50);b.p.set(P::k_m_xy_on,1);

@@ -27,9 +27,9 @@ new('m_x','Macro X',0,100,50,'%')
 new('m_y','Macro Y',0,100,50,'%')
 new('m_amount','XY Amount',0,100,100,'%')
 new('m_smooth','XY Glide',0,250,35,'ms')
-new('m_target_x','X Target',0,9,1,kind='select',options=targets)
+new('m_target_x','X Target',0,9,2,kind='select',options=targets)
 new('m_target_y','Y Target',0,9,4,kind='select',options=targets)
-new('m_xy_on','XY On',0,1,0,kind='toggle')
+new('m_xy_on','XY On',0,1,1,kind='toggle')
 for id,label in [('v_in','Input Peak'),('v_out','Output Peak'),('v_phase','Tape Phase'),('v_roller','Roller Phase')]:
  new(id,label,0,1,0,telemetry=True)
 # Stage 4: append only. Legacy centered axes and targets remain for old states.
@@ -95,8 +95,8 @@ class MagneticTapeMachine final : public mpc::Plugin {
 public:
     enum Index { '''+','.join('k_'+p['id']+'='+str(i) for i,p in enumerate(params))+''' };
     static mpc::PluginInfo info() {
-        mpc::PluginInfo i; i.name="Jerzy Magnetic Tape 0.5.1"; i.vendor="Jerzy Audio";
-        i.uniqueId=MPC_FOURCC('J','M','T','1'); i.version=501; i.isInstrument=false;
+        mpc::PluginInfo i; i.name="Jerzy Magnetic Tape 0.5.2"; i.vendor="Jerzy Audio";
+        i.uniqueId=MPC_FOURCC('J','M','T','1'); i.version=502; i.isInstrument=false;
         i.numInputs=2;i.numOutputs=2;i.tailSamples=0;return i;
     }
     MagneticTapeMachine() : mpc::Plugin(info()) {
@@ -230,7 +230,7 @@ page('LO-FI',['l_device','l_band','l_dist','l_mix','l_size','l_res','l_drive','l
 page('CABINET',['l_cab','l_amp','l_mono','l_out'])
 page('LOFI FX',['l_age','l_noise','l_crack','l_hum','l_low','l_high','l_rumble','l_wow'])
 (P/'ui.json').write_text(json.dumps({'kit':'amber','qlinkGroups':'rows','knobImage':'knob_128.png','knobFrames':128,'style':{'background':'ff232a24','text':'ffe5eadc','muted':'ffadb9a9'},'pages':pages},indent=2,ensure_ascii=False)+'\n')
-manifest={'name':'Jerzy Magnetic Tape 0.5.1','manufacturer':'Jerzy Audio','version':'0.5.1','format':'vst2','kind':'effect','uid':'JMT1','numInputs':2,'numOutputs':2,'category':'Effect','shortName':'Magnetic','knobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_time','Time'),('e_fb','Feedback'),('e_mix','Mix')]],'shiftKnobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_mech','Mech'),('e_speed','Speed'),('m_out','Output')]],'file32':'VST/magnetic-tape-machine-arm32.so','file64':'VST/magnetic-tape-machine-arm64.so','description':'Development test: rebuilt tape DSP and on-screen Tape power/status; hardware validation pending.','license':'All rights reserved; no source license selected yet.'}
+manifest={'name':'Jerzy Magnetic Tape 0.5.2','manufacturer':'Jerzy Audio','version':'0.5.2','format':'vst2','kind':'effect','uid':'JMT1','numInputs':2,'numOutputs':2,'category':'Effect','shortName':'Magnetic','knobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_time','Time'),('e_fb','Feedback'),('e_mix','Mix')]],'shiftKnobs':[{'parameter':mapping[x],'label':n} for x,n in [('e_mech','Mech'),('e_speed','Speed'),('m_out','Output')]],'file32':'VST/magnetic-tape-machine-arm32.so','file64':'VST/magnetic-tape-machine-arm64.so','description':'Development test: rebuilt tape DSP and on-screen Tape power/status; hardware validation pending.','license':'All rights reserved; no source license selected yet.'}
 (P/'plugin.json').write_text(json.dumps(manifest,indent=2)+'\n')
 (R/'docs/native_parameter_map.json').write_text(json.dumps({'status':'stage 5 implemented parameters; all 136 unchanged; telemetry not automatable','params':params,'index':mapping},indent=2,ensure_ascii=False))
 print(len(params),'implemented native parameters')

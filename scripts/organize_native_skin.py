@@ -222,8 +222,23 @@ for t,entry in zip(tabs,qm):
    xx=x0+n*w//10;draw.line((xx,y0+1,xx,y0+h-1),fill='#304746',width=1)
   for n in range(1,5):
    yy=y0+n*h//5;draw.line((x0+1,yy,x0+w-1,yy),fill='#304746',width=1)
-  txt(draw,(x0+8,188),'RELEASE TO 0,0   •   4 targets per axis',23,accent)
-  comp(children,'Momentary XY','XYPad',{'version':1,'xPositionHandle':'ResetOnGestureEnd/X','yPositionHandle':'ResetOnGestureEnd/Y','image':'xy-puck.png'},(x0,y0,w,h),'Yes',[('X',f'Parameter {indices["m_pad_x"]}'),('Y',f'Parameter {indices["m_pad_y"]}')])
+  # Separate readouts remain visible even when the host clips the puck at zero.
+  txt(draw,(26,184),'RELEASE TO 0,0    /    4 targets per axis',22,accent)
+  for axis,x in [('X',610),('Y',790)]:
+   txt(draw,(x,183),axis,24,'#ffcc78')
+   value(children,axis+' position','m_pad_'+axis.lower(),(x+26,181,125,33))
+  draw.line((x0+1,y0+h-2,x0+w-1,y0+h-2),fill='#ffcc78',width=4)
+  draw.line((x0+2,y0,x0+2,y0+h-2),fill='#98e6db',width=4)
+  txt(draw,(x0+w-30,y0+h-39),'X',26,'#ffcc78')
+  txt(draw,(x0+14,y0+6),'Y',26,'#98e6db')
+  puck=Image.new('RGBA',(58,58))
+  marker=ImageDraw.Draw(puck)
+  marker.ellipse((2,2,55,55),fill='#132829',outline='#fff2c2',width=4)
+  marker.ellipse((11,11,46,46),fill='#ffb449')
+  marker.line((29,0,29,57),fill='#ffffff',width=3)
+  marker.line((0,29,57,29),fill='#ffffff',width=3)
+  puck.save(path/'xy-puck.png')
+  comp(children,'Momentary XY','XYPad',{'version':1,'xPositionHandle':f'ResetOnGestureEnd/Parameter {indices["m_pad_x"]}','yPositionHandle':f'ResetOnGestureEnd/Parameter {indices["m_pad_y"]}','image':'xy-puck.png'},(x0,y0,w,h),'Yes')
  elif name=='MACHINE':
   draw.rounded_rectangle((12,336,988,610),radius=10,fill='#101b1a',outline='#55716a',width=2)
   draw.line((146,492,831,492),fill='#a47b57',width=7)

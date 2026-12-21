@@ -1393,7 +1393,7 @@
       "label": "X Target",
       "min": 0,
       "max": 9,
-      "default": 1,
+      "default": 2,
       "unit": "",
       "kind": "select",
       "options": [
@@ -1437,7 +1437,7 @@
       "label": "XY On",
       "min": 0,
       "max": 1,
-      "default": 0,
+      "default": 1,
       "unit": "",
       "kind": "toggle",
       "native_label": "XY On"

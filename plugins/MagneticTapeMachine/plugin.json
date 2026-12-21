@@ -1,7 +1,7 @@
 {
-  "name": "Jerzy Magnetic Tape 0.5.1",
+  "name": "Jerzy Magnetic Tape 0.5.2",
   "manufacturer": "Jerzy Audio",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "format": "vst2",
   "kind": "effect",
   "uid": "JMT1",
