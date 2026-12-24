@@ -1,0 +1,33 @@
+name: Jerzy MPC Installer Windows
+on:
+  push:
+    branches: [feature/jerzy-installer-020]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify WinForms
+        shell: powershell
+        working-directory: installer
+        run: .\build.ps1
+      - name: SMB loopback test
+        shell: powershell
+        working-directory: installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = Join-Path $env:RUNNER_TEMP 'JerzySMB'
+          New-Item -ItemType Directory -Force $path | Out-Null
+          $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+          New-SmbShare -Name JerzyTest -Path $path -FullAccess $account | Out-Null
+          try {
+            & .\bin\Tests.exe '\\localhost\JerzyTest'
+            if ($LASTEXITCODE -ne 0) { throw 'SMB test failed' }
+          } finally {
+            Remove-SmbShare -Name JerzyTest -Force -Confirm:$false
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jerzy-installer-windows
+          path: installer/bin/Jerzy-MPC-Installer.exe
+          if-no-files-found: error
