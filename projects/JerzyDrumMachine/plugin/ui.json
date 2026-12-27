@@ -1,0 +1,111 @@
+{
+  "kit": "amber",
+  "pages": [
+    {
+      "name": "MIX A",
+      "controls": [
+        {
+          "param": "Master",
+          "widget": "fader"
+        },
+        {
+          "param": "Pattern",
+          "widget": "switch"
+        },
+        {
+          "param": "Kick Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Kick Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Snare Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Snare Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Low Tom Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Low Tom Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "High Tom Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "High Tom Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Closed Hat Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Closed Hat Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Open Hat Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Open Hat Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Rim Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Rim Pan",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "MIX B",
+      "controls": [
+        {
+          "param": "Clap Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Clap Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Sample 1 Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Sample 1 Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Sample 2 Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Sample 2 Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Multi Gain",
+          "widget": "fader"
+        },
+        {
+          "param": "Multi Pan",
+          "widget": "knob"
+        }
+      ]
+    }
+  ]
+}
