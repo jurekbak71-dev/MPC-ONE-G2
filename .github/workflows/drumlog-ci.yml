@@ -1,0 +1,30 @@
+name: Jerzy Drumlog core CI
+on:
+  push:
+    branches: [jerzy-drum-machine]
+    paths:
+      - 'projects/JerzyDrumMachine/**'
+      - '.github/workflows/drumlog-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/voice_test.cpp -o voice_test
+          ./voice_test
+  arm64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user
+      - run: |
+          aarch64-linux-gnu-g++ -std=c++17 -Wall -Wextra -Werror -O2 -static projects/JerzyDrumMachine/tests/voice_test.cpp -o voice_test-arm64
+          qemu-aarch64 ./voice_test-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drumlog-arm64-core-test-NOT-INSTALLABLE
+          path: voice_test-arm64
