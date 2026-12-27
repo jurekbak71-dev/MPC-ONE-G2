@@ -1,4 +1,5 @@
 #include "../core/Voice.hpp"
+#include "../core/Engine.hpp"
 #include "../core/Sequencer.hpp"
 #include <iostream>
 #include <cmath>
@@ -36,6 +37,31 @@ int main() {
   s.process([&](unsigned,unsigned step,float){if(step!=0) bad=true; ++first;});
   if(bad||first!=2) return 5;
  }
+ for(int sr: {44100,48000,96000}){
+  jerzy::Engine e; e.prepare(sr);
+  const float pcm[]={.5f,.25f,-.5f,0.f};
+  if(!e.bindSample(0,pcm,4,sr)||!e.bindSample(1,pcm,4,sr)) return 6;
+  for(unsigned t=0;t<11;++t){
+   e.stop(); e.channel[t].pan=-1; e.trigger(t,.8f);
+   double energy=0;
+   for(int i=0;i<sr/10;++i){
+    auto f=e.process();
+    if(!std::isfinite(f.left)||f.right!=0||std::abs(f.left)>1) return 7;
+    energy+=f.left*f.left;
+   }
+   if(energy<.001) return 8;
+   e.channel[t].pan=0;
+  }
+  e.stop(); e.channel[8].mute=true; e.trigger(8,1);
+  if(e.process().left!=0) return 9;
+  e.stop(); e.channel[8].mute=false; e.channel[8].solo=true;
+  e.trigger(0,1); if(e.process().left!=0) return 10;
+  e.stop(); e.channel[8].solo=false;
+  e.sequencer.track[8].pattern[0].on=true; e.sequencer.start();
+  if(e.process().left<=0) return 11;
+  e.stop(); if(e.process().left!=0) return 12;
+ }
+ std::cout<<"3 engine cases passed\n";
  std::cout<<"3 sequencer cases passed\n";
  std::cout<<passed<<" voice cases passed\n";
 }
