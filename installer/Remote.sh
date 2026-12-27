@@ -2,7 +2,18 @@
 set -eu
 export LC_ALL=C
 die() { printf '%s\n' "$*" >&2; exit 1; }
-enc() { printf '%s' "$1" | base64 | tr -d '\n'; }
+encode_stream() {
+  if command -v base64 >/dev/null 2>&1; then
+    value=$(base64) || return 1
+    printf 'b:%s' "$(printf '%s' "$value" | tr -d '
+')"
+  else
+    value=$(od -An -v -tx1) || return 1
+    printf 'h:%s' "$(printf '%s' "$value" | tr -d ' 
+')"
+  fi
+}
+enc() { printf '%s' "$1" | encode_stream; }
 exists() { [ -e "$1" ] || [ -L "$1" ]; }
 safe_dir() { [ ! -L "$1" ] && [ -d "$1" ] || die "Unsafe or missing directory: $1"; }
 ensure_dir() { if exists "$1"; then safe_dir "$1"; else mkdir "$1"; fi; }
@@ -17,10 +28,20 @@ archive_original() {
   printf '%s' "$original"
 }
 stage_name() { case "$1" in Jerzy-stage-*) is_guid "${1#Jerzy-stage-}";; *) false;; esac; }
+read_model() {
+  model=
+  for file in /sys/firmware/devicetree/base/model /proc/device-tree/model; do
+    if [ -r "$file" ]; then model=$(tr '\000' ' ' <"$file" 2>/dev/null) || model=; [ -z "$model" ] || break; fi
+  done
+  arch=$(uname -m 2>/dev/null) || arch=
+}
+is_mpc() {
+  case "$(printf '%s' "$model" | tr '[:upper:]' '[:lower:]')" in *mpc*|*akai*|*inmusic*) ;; *) return 1;; esac
+  case "$arch" in aarch64|arm64) return 0;; *) return 1;; esac
+}
 check_model() {
-  model=$(tr '\000' ' ' </sys/firmware/devicetree/base/model 2>/dev/null) || die "Not an MPC (model unavailable)"
-  case "$(printf '%s' "$model" | tr '[:upper:]' '[:lower:]')" in *mpc*|*akai*|*inmusic*) ;; *) die "Not a confirmed MPC: $model";; esac
-  [ "$(uname -m)" = aarch64 ] || die "This installer expects ARM64 MPC"
+  read_model
+  is_mpc || die "Not a confirmed ARM64 MPC (model=$model, arch=$arch)"
 }
 list_drives() {
   while read -r dev raw fs opts rest; do
@@ -28,7 +49,8 @@ list_drives() {
     case "$mount" in /storage|/nvme|/media/*) ;; *) continue;; esac
     case "$fs" in tmpfs|proc|sysfs|devtmpfs|devpts|overlay) continue;; esac
     [ -d "$mount" ] && [ ! -L "$mount" ] || continue
-    printf 'DRIVE\t%s\t%s\t%s\n' "$(enc "$mount")" "$fs" "$opts"
+    # /proc/mounts uses octal escaping, so these fields never contain literal tabs.
+    printf 'MOUNT\t%s\t%s\t%s\n' "$raw" "$fs" "$opts"
   done </proc/mounts
 }
 check_root() {
@@ -81,8 +103,8 @@ inspect() {
     manifest=; files=
   else
     [ -f "$path/plugin.json" ] && [ "$(wc -c <"$path/plugin.json")" -le 1048576 ] || return 1
-    manifest=$(base64 <"$path/plugin.json" | tr -d '\n')
-    files=$(cd "$path" && find . -type f -print | base64 | tr -d '\n')
+    manifest=$(encode_stream <"$path/plugin.json") || return 1
+    files=$(cd "$path" && find . -type f -print | encode_stream) || return 1
   fi
   printf 'ITEM\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$area" "$(enc "$folder")" "$(enc "$original")" "$bytes" "$mt" "$fp" "$manifest" "$files"
 }
@@ -166,13 +188,18 @@ install() {
 }
 main() {
   op=$1; shift
-  check_model
   if [ "$op" = identify ]; then
-    printf 'MODEL\t%s\n' "$(enc "$model")"
-    list_drives
+    read_model
+    printf 'JERZY_MPC_PROBE_V2\n'
+    printf 'MODEL_RAW\t%s\n' "$model"
+    printf 'ARCH\t%s\n' "$arch"
+    if is_mpc; then list_drives; fi
+    printf 'JERZY_MPC_PROBE_END\n'
     return
   fi
-  for util in sha256sum stat find base64 tar wc awk sort cut; do command -v "$util" >/dev/null || die "MPC missing tool: $util"; done
+  check_model
+  for util in sha256sum stat find tar wc awk sort cut; do command -v "$util" >/dev/null || die "MPC missing tool: $util"; done
+  if [ "$op" != install ]; then command -v base64 >/dev/null 2>&1 || command -v od >/dev/null 2>&1 || die "MPC missing base64 and od"; fi
   root=$1; shift; check_root
   case "$op" in scan) scan;; manage) manage "$@";; install) install "$@";; *) die "Unknown operation";; esac
 }

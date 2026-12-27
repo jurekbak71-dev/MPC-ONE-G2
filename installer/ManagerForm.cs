@@ -19,7 +19,7 @@ namespace Jerzy {
    StorageReport report;bool busy;int sortColumn=3;bool descending;
    public ManagerForm(string target,SshRemote remote=null) {
      this.target=target;this.remote=remote;
-     Text="Jerzy MPC Installer 0.4.0 • Menedżer wtyczek i dysku";
+     Text="Jerzy MPC Installer 0.4.1 • Menedżer wtyczek i dysku";
      ClientSize=new Size(1110,740);MinimumSize=new Size(870,620);BackColor=bg;ForeColor=white;Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
      var lay=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=8};
      foreach(int n in new[]{40,30,45,43})lay.RowStyles.Add(new RowStyle(SizeType.Absolute,n));

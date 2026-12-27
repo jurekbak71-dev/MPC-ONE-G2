@@ -49,13 +49,13 @@ namespace Jerzy {
    List<Button> actions=new List<Button>();
    bool busy;
    public MainForm(){
-     Text="Jerzy MPC Installer 0.4.0";ClientSize=new Size(960,710);MinimumSize=new Size(850,650);BackColor=bg;ForeColor=white;Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+     Text="Jerzy MPC Installer 0.4.1";ClientSize=new Size(960,710);MinimumSize=new Size(850,650);BackColor=bg;ForeColor=white;Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
      var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(24),ColumnCount=3,RowCount=11,BackColor=bg};
      layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,138));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,155));
      foreach(int size in new[]{47,34,41,41,41,41,41,38,34})layout.RowStyles.Add(new RowStyle(SizeType.Absolute,size));
      layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,32));Controls.Add(layout);
      var heading=new Label{Text="Jerzy MPC Installer",Font=new Font("Segoe UI",23,FontStyle.Bold),ForeColor=accent,Dock=DockStyle.Fill};layout.Controls.Add(heading,0,0);layout.SetColumnSpan(heading,3);
-     var intro=new Label{Text="0.4.0  •  SSH bez wpisywania hasła / SMB / SD-USB   •   MPC One G2",Dock=DockStyle.Fill,ForeColor=Color.LightGray};layout.Controls.Add(intro,0,1);layout.SetColumnSpan(intro,3);
+     var intro=new Label{Text="0.4.1  •  SSH bez wpisywania hasła / SMB / SD-USB   •   MPC One G2",Dock=DockStyle.Fill,ForeColor=Color.LightGray};layout.Controls.Add(intro,0,1);layout.SetColumnSpan(intro,3);
      AddLabel(layout,"Połączenie",2);mode.DropDownStyle=ComboBoxStyle.DropDownList;Field(mode);
      mode.Items.AddRange(new object[]{"SSH (domyślne)","SMB (opcjonalne)","Karta SD / USB"});mode.SelectedIndex=0;
      layout.Controls.Add(mode,1,2);
@@ -76,7 +76,7 @@ namespace Jerzy {
      log.Multiline=true;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;log.Dock=DockStyle.Fill;log.BackColor=Color.FromArgb(12,18,23);log.ForeColor=white;log.Font=new Font("Consolas",10);log.BorderStyle=BorderStyle.FixedSingle;layout.Controls.Add(log,0,9);layout.SetColumnSpan(log,3);
      var footer=new Label{Text="Po instalacji zapisz projekt i uruchom MPC ponownie.",ForeColor=Color.LightGray,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};layout.Controls.Add(footer,0,10);layout.SetColumnSpan(footer,3);
      string bundled=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Jerzy-FLstoodio-0.14.0-SD.zip");
-     if(File.Exists(bundled))zip.Text=bundled;
+     if(File.Exists(bundled))zip.Text=bundled;else Write("Pakiet domyślny nie jest obok EXE. Rozpakuj cały ZIP instalatora lub użyj Wybierz ZIP.");
      mode.SelectedIndexChanged+=(s,e)=>{connectedHost=null;target.Items.Clear();target.Text="";ApplyMode();};
      ip.TextChanged+=(s,e)=>{if(connectedHost!=null&&ip.Text.Trim()!=connectedHost){connectedHost=null;if(IsSsh){target.Items.Clear();target.Text="";}}};
      ApplyMode();
@@ -106,7 +106,7 @@ namespace Jerzy {
      string[] hosts=null;
      Run("Wyszukiwanie SSH w lokalnej sieci (port 22, maks. 1024 adresy, zakres /24)",()=>{hosts=SshDiscovery.Find();foreach(string h in hosts)Write("SSH: "+h);},()=>{
        ip.Items.Clear();ip.Items.AddRange(hosts);
-       if(hosts.Length==1)ip.Text=hosts[0];
+       if(hosts.Length>0){string old=ip.Text.Trim();ip.SelectedIndex=Array.IndexOf(hosts,old)>=0?Array.IndexOf(hosts,old):0;}
        if(hosts.Length==0)Write("Nie znaleziono SSH. Sprawdź Developer Mode, sieć lub wpisz IP ręcznie.");
        else Write("Znaleziono "+hosts.Length+" adresów z otwartym portem 22. Wybierz IP MPC i kliknij Połącz SSH, aby potwierdzić model.");
      });
@@ -114,7 +114,7 @@ namespace Jerzy {
    void ConnectSsh(){
      string host=Shares.Server(ip.Text).Substring(2);
      RemoteInfo result=null;connectedHost=null;target.Items.Clear();target.Text="";
-     Run("Połączenie SSH "+host,()=>{result=new SshRemote(host).Identify();Write("Potwierdzono: "+result.Model);foreach(var d in result.Drives)Write(d.ToString());},()=>{
+     Run("Połączenie SSH "+host,()=>{result=new SshRemote(host).Identify();Write("Potwierdzono: "+result.Model+" | "+result.Architecture);if(!String.IsNullOrWhiteSpace(result.Warning))Write("SSH: "+result.Warning);foreach(var d in result.Drives)Write(d.ToString());},()=>{
        connectedHost=host;
        foreach(var d in result.Drives)if(d.Writable)target.Items.Add(d.Path);
        var preferred=result.Drives.FirstOrDefault(d=>d.Writable&&!d.NoExec);

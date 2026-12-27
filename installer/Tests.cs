@@ -96,9 +96,24 @@ namespace Jerzy {
     Assert(hosts.Length==13&&hosts.Contains("192.168.10.18")&&!hosts.Contains("192.168.10.17")&&!hosts.Contains("192.168.10.32"),"SSH discovery bounds /28");
     hosts=SshDiscovery.Network(IPAddress.Parse("10.2.3.15"),IPAddress.Parse("255.255.0.0"));
     Assert(hosts.Length==253&&hosts.All(x=>x.StartsWith("10.2.3.")),"SSH discovery caps large networks to local /24");
-    var info=SshRemote.ParseInfo("MODEL\t"+B64("Akai MPC One G2")+"\nDRIVE\t"+B64("/media/SD")+"\texfat\trw,noexec\nDRIVE\t"+B64("/storage")+"\texfat\trw\n");
-    Assert(info.Drives.Count==2&&info.Drives[0].Path=="/storage"&&info.Drives[1].NoExec,"SSH model and internal storage priority");
-    Reject(()=>SshRemote.ParseInfo("MODEL\t"+B64("Generic server")),"reject non-MPC model");
+    var info=SshRemote.ParseInfo("JERZY_MPC_PROBE_V2\nMODEL_RAW\tAkai MPC One G2\nARCH\taarch64\nMOUNT\t/media/SD\\040Card\texfat\trw,noexec\nMOUNT\t/storage\texfat\trw\nJERZY_MPC_PROBE_END\n");
+    Assert(info.Drives.Count==2&&info.Drives[0].Path=="/storage"&&info.Drives[1].NoExec&&info.Drives[1].Path=="/media/SD Card","SSH model and internal storage priority");
+    Reject(()=>SshRemote.ParseInfo("JERZY_MPC_PROBE_V2\nMODEL_RAW\tGeneric server\nARCH\taarch64\nJERZY_MPC_PROBE_END\n"),"reject non-MPC model");
+    Reject(()=>SshRemote.ParseInfo("JERZY_MPC_PROBE_V2\nMODEL_RAW\tAkai MPC\nARCH\tx86_64\nJERZY_MPC_PROBE_END\n"),"reject wrong architecture");
+    Reject(()=>SshRemote.ParseInfo("JERZY_MPC_PROBE_V2\nMODEL_RAW\tAkai MPC\nARCH\taarch64\n"),"reject truncated reply");
+    try{SshRemote.ParseInfo("","ssh diagnostic fixture");throw new Exception("expected rejection");}catch(IOException e){Assert(e.Message.Contains("ssh diagnostic fixture")&&e.Message.Contains("pusta odpowiedź"),"empty response explicitly reports stderr");}
+    string gitSh=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Git","bin","sh.exe");
+    Assert(File.Exists(gitSh),"Windows Git shell available for stdin transport test");
+    string command=SshRemote.StreamCommand(new[]{"identify","/media/O'Name With Space"});
+    string script="printf '%s|%s\\n' \"$1\" \"$2\"\n";
+    using(var stdin=new MemoryStream(new UTF8Encoding(false).GetBytes(script))){
+      var res=SshRemote.ExecuteProcess(new ProcessStartInfo(gitSh,"-c "+SshRemote.WinArg(command)),stdin,30000);
+      Assert(res.Output.Trim()=="identify|/media/O'Name With Space","Windows actual subprocess stdin and remote shell quoting");
+    }
+    using(var stdin=new MemoryStream(SshRemote.ScriptBytes(),false)){
+      var res=SshRemote.ExecuteProcess(new ProcessStartInfo(gitSh,"-c "+SshRemote.WinArg(SshRemote.StreamCommand(new[]{"identify"}))),stdin,30000);
+      Assert(res.Output.Contains("JERZY_MPC_PROBE_V2")&&res.Output.Contains("JERZY_MPC_PROBE_END"),"Windows actual embedded probe sent via stdin");
+    }
     string manifest="{\"name\":\"Test\",\"version\":\"1\",\"uid\":\"JTest\",\"file64\":\"VST/test.so\"}";
     string fp=new string('a',64),stage="Jerzy-stage-"+new string('1',32);
     string row="ITEM\t0\t"+B64("Test Plugin")+"\t"+B64("Test Plugin")+"\t32\t100000\t"+fp+"\t"+B64(manifest)+"\t"+B64("./plugin.json\n./VST/test.so\n");
@@ -108,6 +123,9 @@ namespace Jerzy {
     Assert(report.Items[0].Allowed&&report.Items[0].Library=="VST/test.so"&&report.Items[1].Allowed&&!report.Items[2].Allowed,"SSH report safe plugin and old stage");
     var malformed=SshRemote.ParseScan("/storage",row.Replace(B64("./plugin.json\n./VST/test.so\n"),B64("./plugin.json\n")));
     Assert(!malformed.Items.Single().Allowed,"SSH report missing library protected");
+    Func<string,string> hex=value=>"h:"+BitConverter.ToString(Encoding.UTF8.GetBytes(value)).Replace("-","").ToLowerInvariant();
+    string hexRow="ITEM\t0\t"+hex("Test Plugin")+"\t"+hex("Test Plugin")+"\t32\t100000\t"+fp+"\t"+hex(manifest)+"\t"+hex("./plugin.json\n./VST/test.so\n");
+    Assert(SshRemote.ParseScan("/storage",hexRow).Items.Single().Allowed,"SSH report HEX fallback without base64");
     Assert(SshRemote.ShellQuote("a'b")=="'a'\"'\"'b'","remote shell apostrophe quoting");
     string tar=Path.Combine(temp,"remote.tar"),outDir=Path.Combine(temp,"remote-unpacked");
     Directory.CreateDirectory(outDir);using(var p=Core.Read(pkg))using(var o=File.Create(tar))RemoteTar.Write(o,p);
@@ -153,7 +171,7 @@ namespace Jerzy {
       Reject(()=>Shares.Server("8.8.8.8"),"public IP rejected");
       Manage(dst,args.Length==0);
       if(args.Length==0)RemoteChecks(temp,one);
-      if(args.Length==0){using(var form=new MainForm())Assert(form.Text.Contains("0.4.0"),"WinForms startup construction");using(var manager=new ManagerForm(dst))Assert(manager.Text.Contains("Menedżer"),"Manager WinForms construction");}
+      if(args.Length==0){using(var form=new MainForm())Assert(form.Text.Contains("0.4.1"),"WinForms startup construction");using(var manager=new ManagerForm(dst))Assert(manager.Text.Contains("Menedżer"),"Manager WinForms construction");}
       Console.WriteLine("TOTAL "+checks+" PASS");
     } finally {Directory.Delete(temp,true);}
   }

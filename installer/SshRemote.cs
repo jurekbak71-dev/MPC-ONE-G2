@@ -22,7 +22,7 @@ namespace Jerzy {
    public override string ToString(){return Path+" ("+Fs+(Writable?"":", tylko odczyt")+(NoExec?", noexec":"")+")";}
  }
  sealed class RemoteInfo {
-   public string Model;
+   public string Model, Architecture, Warning;
    public List<RemoteDrive> Drives=new List<RemoteDrive>();
  }
  static class SshDiscovery {
@@ -87,17 +87,15 @@ namespace Jerzy {
      using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Jerzy.Remote.sh"))
      using(var reader=new StreamReader(stream,Encoding.UTF8))return reader.ReadToEnd().Replace("\r\n","\n")+"\nmain \"$@\"\n";
    }
-   public string Run(string[] args,Stream input=null,int timeout=60000) {
-     // Only private IPv4 addresses, SSH host key verification, no password prompt.
-     string legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"JerzyAudio","MPCInstaller","known_hosts");
-     var options=new List<string>{"-T","-o","BatchMode=yes","-o","StrictHostKeyChecking=accept-new","-o","ConnectTimeout=5","-o","ServerAliveInterval=10","-o","ServerAliveCountMax=3","-o","PasswordAuthentication=no","-o","KbdInteractiveAuthentication=no","-o","LogLevel=ERROR"};
-     if(File.Exists(legacy)){options.Add("-o");options.Add("UserKnownHostsFile="+legacy.Replace('\\','/'));}
-     options.Add("root@"+host);
-     string command="sh -c "+ShellQuote(Script())+" sh "+String.Join(" ",args.Select(ShellQuote));
-     options.Add(command);
-     var pi=new ProcessStartInfo(Tool(),String.Join(" ",options.Select(WinArg))){
-       UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
-       StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+   public sealed class SshResponse {
+     public string Output, Error;
+   }
+   public static string StreamCommand(string[] args) {
+     return "sh -s -- "+String.Join(" ",args.Select(ShellQuote));
+   }
+   internal static SshResponse ExecuteProcess(ProcessStartInfo pi,Stream input,int timeout) {
+     pi.UseShellExecute=false;pi.CreateNoWindow=true;pi.RedirectStandardInput=true;pi.RedirectStandardOutput=true;pi.RedirectStandardError=true;
+     pi.StandardOutputEncoding=Encoding.UTF8;pi.StandardErrorEncoding=Encoding.UTF8;
      pi.EnvironmentVariables.Remove("SSH_ASKPASS");
      using(var p=Process.Start(pi)){
        var stdout=p.StandardOutput.ReadToEndAsync();var stderr=p.StandardError.ReadToEndAsync();
@@ -107,27 +105,78 @@ namespace Jerzy {
          throw new IOException("Przekroczono czas SSH. Sprawdź połączenie z MPC.");
        }
        string output=stdout.GetAwaiter().GetResult(),err=stderr.GetAwaiter().GetResult().Trim();
-       if(p.ExitCode!=0){try{write.Wait(1000);}catch{};throw new IOException("SSH ("+p.ExitCode+"): "+(err.Length>0?err:output.Trim())+"\nSprawdź Developer Mode, IP i dotychczasowe klucze SSH, jeśli połączenie zostało odrzucone.");}
-       write.GetAwaiter().GetResult();return output;
+       if(p.ExitCode!=0){try{write.Wait(1000);}catch{};throw new IOException("SSH ("+p.ExitCode+"): "+(err.Length>0?err:Preview(output))+"\nSprawdź Developer Mode, IP i dotychczasowe klucze SSH, jeśli połączenie zostało odrzucone.");}
+       write.GetAwaiter().GetResult();return new SshResponse{Output=output,Error=err};
      }
    }
-   static string Decode(string s){return Encoding.UTF8.GetString(Convert.FromBase64String(s));}
+   static string Preview(string s){
+     if(String.IsNullOrWhiteSpace(s))return "(pusta odpowiedź)";
+     s=s.Trim();return s.Length>1000?s.Substring(0,1000)+"…":s;
+   }
+   SshResponse Exec(string command,Stream input,int timeout) {
+     // Only private IPv4 addresses, SSH host key verification, no password prompt.
+     string legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"JerzyAudio","MPCInstaller","known_hosts");
+     var options=new List<string>{"-T","-o","BatchMode=yes","-o","StrictHostKeyChecking=accept-new","-o","ConnectTimeout=5","-o","ServerAliveInterval=10","-o","ServerAliveCountMax=3","-o","PasswordAuthentication=no","-o","KbdInteractiveAuthentication=no","-o","LogLevel=ERROR"};
+     if(File.Exists(legacy)){options.Add("-o");options.Add("UserKnownHostsFile="+legacy.Replace('\\','/'));}
+     options.Add("root@"+host);options.Add(command);
+     return ExecuteProcess(new ProcessStartInfo(Tool(),String.Join(" ",options.Select(WinArg))),input,timeout);
+   }
+   internal static byte[] ScriptBytes(){return new UTF8Encoding(false).GetBytes(Script());}
+   SshResponse StreamScript(string[] args,int timeout) {
+     using(var input=new MemoryStream(ScriptBytes(),false))return Exec(StreamCommand(args),input,timeout);
+   }
+   public string Run(string[] args,Stream input=null,int timeout=60000) {
+     if(input==null)return StreamScript(args,timeout).Output;
+     // Binary transfer: identify the target with read-only stdin first. Use a unique
+     // private /tmp helper, verifying its bytes before running TAR through stdin.
+     Identify();
+     string id=Guid.NewGuid().ToString("N"),dir="/tmp/jerzy-installer-"+id,path=dir+"/remote.sh";
+     byte[] script=ScriptBytes();string expected;
+     using(var sha=SHA256.Create())expected=BitConverter.ToString(sha.ComputeHash(script)).Replace("-","").ToLowerInvariant();
+     bool owned=false;
+     try{
+       string upload="umask 077; mkdir "+dir+" || exit 1; trap "+ShellQuote("rm -f "+path+"; rmdir "+dir)+" EXIT; cat > "+path+" || exit 1; sha256sum "+path+" || exit 1; trap - EXIT";
+       SshResponse stage;
+       using(var content=new MemoryStream(script,false))stage=Exec("sh -c "+ShellQuote(upload),content,20000);
+       owned=true;
+       if(!Lines(stage.Output).Any(x=>x.Trim().StartsWith(expected+" ",StringComparison.OrdinalIgnoreCase)))throw new IOException("Weryfikacja zdalnego pomocnika SHA-256 nie powiodła się: "+Preview(stage.Output)+" "+Preview(stage.Error));
+       string remote="sh "+path+" "+String.Join(" ",args.Select(ShellQuote));
+       return Exec(remote,input,timeout).Output;
+     }finally{
+       if(owned){
+         try{Exec("rm -f "+path+"; rmdir "+dir,null,10000);}catch(Exception e){System.Diagnostics.Trace.WriteLine("Nie usunięto "+dir+": "+e.Message);}
+       }
+     }
+   }
+   static string Decode(string s){
+     if(s.StartsWith("h:",StringComparison.Ordinal)){
+       string hex=s.Substring(2);if(hex.Length%2!=0||!Regex.IsMatch(hex,"^[0-9a-fA-F]*$"))throw new FormatException("Nieprawidłowy HEX");
+       var bytes=new byte[hex.Length/2];for(int n=0;n<bytes.Length;n++)bytes[n]=Convert.ToByte(hex.Substring(n*2,2),16);return Encoding.UTF8.GetString(bytes);
+     }
+     if(s.StartsWith("b:",StringComparison.Ordinal))s=s.Substring(2);
+     return Encoding.UTF8.GetString(Convert.FromBase64String(s));
+   }
    static string[] Lines(string s){return s.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);}
-   public static RemoteInfo ParseInfo(string s) {
-     var i=new RemoteInfo();
-     foreach(string line in Lines(s)){
+   static string MountPath(string s){return Regex.Replace(s,@"\\([0-7]{3})",m=>((char)Convert.ToInt32(m.Groups[1].Value,8)).ToString());}
+   public static RemoteInfo ParseInfo(string s,string stderr="") {
+     var i=new RemoteInfo{Warning=stderr};
+     var lines=Lines(s);
+     if(!lines.Contains("JERZY_MPC_PROBE_V2")||!lines.Contains("JERZY_MPC_PROBE_END"))throw new IOException("SSH połączone, ale nie otrzymano pełnej odpowiedzi MPC. Wyjście: "+Preview(s)+" | stderr: "+Preview(stderr));
+     foreach(string line in lines){
        string[] f=line.Split('\t');
-       if(f.Length==2&&f[0]=="MODEL")i.Model=Decode(f[1]).Trim();
-       if(f.Length==4&&f[0]=="DRIVE"){
-         string path=Decode(f[1]);
+       if(f.Length==2&&f[0]=="MODEL_RAW")i.Model=f[1].Trim();
+       if(f.Length==2&&f[0]=="ARCH")i.Architecture=f[1].Trim();
+       if(f.Length==4&&f[0]=="MOUNT"){
+         string path=MountPath(f[1]);
          if(path=="/storage"||path=="/nvme"||path.StartsWith("/media/",StringComparison.Ordinal))i.Drives.Add(new RemoteDrive{Path=path,Fs=f[2],Options=f[3]});
        }
      }
-     if(String.IsNullOrWhiteSpace(i.Model)||!Regex.IsMatch(i.Model,"mpc|akai|inmusic",RegexOptions.IgnoreCase))throw new IOException("Nie potwierdzono urządzenia MPC.");
+     if(String.IsNullOrWhiteSpace(i.Model)||!Regex.IsMatch(i.Model,"mpc|akai|inmusic",RegexOptions.IgnoreCase)||!(i.Architecture=="aarch64"||i.Architecture=="arm64"))
+       throw new IOException("SSH odpowiada, lecz model/architektura nie potwierdzają MPC ARM64. Model: "+Preview(i.Model??"")+" | arch: "+Preview(i.Architecture??"")+" | stderr: "+Preview(stderr));
      i.Drives=i.Drives.OrderBy(x=>x.Path=="/storage"?0:x.Path=="/nvme"?1:x.Path.StartsWith("/media/az01-internal-sd")?2:3).ThenBy(x=>x.Path).ToList();
      return i;
    }
-   public RemoteInfo Identify(){return ParseInfo(Run(new[]{"identify"},null,15000));}
+   public RemoteInfo Identify(){var r=StreamScript(new[]{"identify"},15000);return ParseInfo(r.Output,r.Error);}
    static string Field(Dictionary<string,object> d,string name){object o;return d.TryGetValue(name,out o)&&o is string?(string)o:"";}
    static bool Archive(string s,string original){Guid id;return s.Length>35&&s.Substring(32,3)==" - "&&Guid.TryParseExact(s.Substring(0,32),"N",out id)&&s.Substring(35)==original;}
    static bool ValidStage(string s){Guid id;return s.StartsWith("Jerzy-stage-",StringComparison.Ordinal)&&Guid.TryParseExact(s.Substring(12),"N",out id);}

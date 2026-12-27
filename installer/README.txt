@@ -1,4 +1,4 @@
-JERZY MPC INSTALLER 0.4.0 — Windows 10/11, MPC One G2 / OS 3.11
+JERZY MPC INSTALLER 0.4.1 — Windows 10/11, MPC One G2 / OS 3.11
 
 Domyślnie: SSH, tak jak w oryginalnym instalatorze 0.1. Bez haseł w GUI.
 1. Rozpakuj cały ZIP. Uruchom Jerzy-MPC-Installer.exe.
@@ -10,7 +10,8 @@ Domyślnie: SSH, tak jak w oryginalnym instalatorze 0.1. Bez haseł w GUI.
 3. Kliknij Szukaj SSH. Program sprawdza wyłącznie TCP 22 w aktywnych,
    prywatnych podsieciach IPv4 (do 1024 adresów, na każdej najwyżej /24).
    Wyniki to kandydaci SSH, nie wszystkie muszą być MPC. Wybierz IP
-   lub wpisz ręcznie, kliknij Połącz SSH. Weryfikujemy model i ARM64.
+   lub wpisz ręcznie, kliknij Połącz SSH. Weryfikujemy model i ARM64 za pomocą skryptu przesłanego standardowym
+   wejściem SSH. W razie błędu pokazujemy odpowiedź model/arch i stderr.
    Zachowujemy weryfikację klucza hosta; używamy dotychczasowej bazy
    znanych hostów wersji 0.1, jeśli istnieje, albo standardowej Windows.
 4. Wybierz dysk, preferowana pamięć /storage (jeśli wykryta i zapisywalna,
@@ -30,7 +31,8 @@ pojemność (jeśli df dostępne), filtr, sortowanie, kosz, przywracanie i
 trwałe usuwanie tylko rozpoznanych kopii/kosza lub etapów starszych niż
 24 godziny. Kosz nie zwalnia miejsca. Nie usuwa sampli/projektów.
 Operacje zdalne wymagają dostępnych na MPC narzędzi POSIX/BusyBox:
-sha256sum, stat, find, base64, tar, wc, awk, sort, cut, df i date.
+sha256sum, stat, find, tar, wc, awk, sort, cut, df i date; do
+metadanych base64 lub od. Identyfikacja modelu nie wymaga base64.
 Przerwana operacja może pozostawić .jerzy-installer-lock lub etap;
 nie usuwaj blokady, dopóki nie zweryfikujesz, że nie trwa inna operacja.
 Niepotwierdzone lub niedostępne urządzenie nie jest modyfikowane.
