@@ -1,0 +1,39 @@
+name: Jerzy Drumlog plugin package
+on:
+  push:
+    branches: [jerzy-drum-machine]
+    paths:
+      - 'projects/JerzyDrumMachine/**'
+      - '.github/workflows/drumlog-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: inmusic-software/mpc-plugin-builder-sdk
+          ref: 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+          path: sdk
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install ziglang==0.15.2 pillow
+          .venv/bin/python sdk/tools/build.py projects/JerzyDrumMachine/plugin --target all --toolchain zig
+      - name: Check actual package contents
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.1.0')
+          m=json.loads((root/'plugin.json').read_text())
+          for key in ('file32','file64'):
+              p=root/m[key]
+              assert p.is_file() and p.read_bytes()[:4]==b'\x7fELF',p
+          assert (root/'Plugin Skins/TUI.json').is_file()
+          assert (root/'Plugin Skins/Q-Links.json').is_file()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jerzy-Drumlog-Plugin-v0.1.0-HARDWARE-UNTESTED
+          path: projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.1.0/
