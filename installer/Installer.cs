@@ -44,13 +44,13 @@ namespace Jerzy {
    List<Button> actions=new List<Button>();
    bool busy;
    public MainForm(){
-     Text="Jerzy MPC Installer 0.2.0";ClientSize=new Size(880,650);MinimumSize=new Size(810,600);BackColor=bg;ForeColor=white;Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
+     Text="Jerzy MPC Installer 0.3.0";ClientSize=new Size(880,650);MinimumSize=new Size(810,600);BackColor=bg;ForeColor=white;Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterScreen;
      var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(24),ColumnCount=3,RowCount=10,BackColor=bg};
      layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,138));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,155));
      foreach(int size in new[]{47,34,41,41,41,41,38,34})layout.RowStyles.Add(new RowStyle(SizeType.Absolute,size));
      layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,32));Controls.Add(layout);
      var heading=new Label{Text="Jerzy MPC Installer",Font=new Font("Segoe UI",23,FontStyle.Bold),ForeColor=accent,Dock=DockStyle.Fill};layout.Controls.Add(heading,0,0);layout.SetColumnSpan(heading,3);
-     var intro=new Label{Text="0.2.0  •  Wi-Fi / SMB oraz karta SD / USB   •   MPC One G2 / OS 3.11",Dock=DockStyle.Fill,ForeColor=Color.LightGray};layout.Controls.Add(intro,0,1);layout.SetColumnSpan(intro,3);
+     var intro=new Label{Text="0.3.0  •  Wi-Fi / SMB oraz karta SD / USB   •   MPC One G2 / OS 3.11",Dock=DockStyle.Fill,ForeColor=Color.LightGray};layout.Controls.Add(intro,0,1);layout.SetColumnSpan(intro,3);
      AddLabel(layout,"Adres IP MPC",2);Field(ip);layout.Controls.Add(ip,1,2);
      AddButton(layout,"Otwórz MPC",2,2,()=>OpenMpc());
      AddLabel(layout,"Nośnik MPC",3);target.DropDownStyle=ComboBoxStyle.DropDown;target.Dock=DockStyle.Fill;target.Margin=new Padding(0,6,8,6);target.Font=Font;layout.Controls.Add(target,1,3);
@@ -59,14 +59,14 @@ namespace Jerzy {
      AddButton(layout,"Wybierz ZIP",2,4,()=>PickZip());
      var bar=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,WrapContents=false,Margin=new Padding(0)};
      layout.Controls.Add(bar,0,5);layout.SetColumnSpan(bar,3);
-     foreach(var pair in new[]{new KeyValuePair<string,Action>("Wybierz folder",PickFolder),new KeyValuePair<string,Action>("Sprawdź / lista",ListPlugins),new KeyValuePair<string,Action>("Zainstaluj",()=>Install(false)),new KeyValuePair<string,Action>("Aktualizuj",()=>Install(true))}) {
+     foreach(var pair in new[]{new KeyValuePair<string,Action>("Wybierz folder",PickFolder),new KeyValuePair<string,Action>("Wtyczki i dysk",OpenManager),new KeyValuePair<string,Action>("Zainstaluj",()=>Install(false)),new KeyValuePair<string,Action>("Aktualizuj",()=>Install(true))}) {
        Button b=MakeButton(pair.Key,pair.Value);b.AutoSize=true;b.MinimumSize=new Size(145,32);bar.Controls.Add(b);
      }
      var hint=new Label{Text="Włącz Network SMB File Share na MPC. Logowanie odbywa się w Eksploratorze Windows.",ForeColor=Color.LightGray,Dock=DockStyle.Fill};layout.Controls.Add(hint,0,6);layout.SetColumnSpan(hint,3);
      status.Text="Gotowy. Wpisz IP lub wybierz folder nośnika.";status.ForeColor=accent;status.Dock=DockStyle.Fill;layout.Controls.Add(status,0,7);layout.SetColumnSpan(status,3);
      log.Multiline=true;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;log.Dock=DockStyle.Fill;log.BackColor=Color.FromArgb(12,18,23);log.ForeColor=white;log.Font=new Font("Consolas",10);log.BorderStyle=BorderStyle.FixedSingle;layout.Controls.Add(log,0,8);layout.SetColumnSpan(log,3);
      var footer=new Label{Text="Po instalacji zapisz projekt i uruchom MPC ponownie. Nie jest wymagany SSH.",ForeColor=Color.LightGray,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft};layout.Controls.Add(footer,0,9);layout.SetColumnSpan(footer,3);
-     string bundled=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Jerzy-FLstoodio-0.6.0-SD.zip");
+     string bundled=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Jerzy-FLstoodio-0.13.0-SD.zip");
      if(File.Exists(bundled))zip.Text=bundled;
      FormClosing+=(s,e)=>{if(busy){e.Cancel=true;MessageBox.Show("Trwa kopiowanie. Poczekaj na zakończenie.",Text);}};
    }
@@ -89,7 +89,7 @@ namespace Jerzy {
    });}
    void PickFolder(){using(var d=new FolderBrowserDialog()){d.Description="Wybierz katalog główny karty SD / USB albo folder udziału MPC";d.ShowNewFolderButton=false;if(d.ShowDialog(this)==DialogResult.OK)target.Text=d.SelectedPath;}}
    void PickZip(){using(var d=new OpenFileDialog()){d.Filter="Pakiet MPC (*.zip)|*.zip";if(d.ShowDialog(this)==DialogResult.OK)zip.Text=d.FileName;}}
-   void ListPlugins(){string dst=target.Text.Trim();Run("Sprawdzam nośnik",()=>{Write("Nośnik: "+Core.Root(dst));var list=Core.List(dst);Write("Wtyczki: "+list.Length);foreach(var x in list)Write("  "+x);});}
+   void OpenManager(){string dst=target.Text.Trim();if(String.IsNullOrWhiteSpace(dst))throw new IOException("Wybierz nośnik MPC.");using(var manager=new ManagerForm(dst))manager.ShowDialog(this);}
    void Install(bool replace){
      string dst=target.Text.Trim(),path=zip.Text.Trim();
      if(!File.Exists(path))throw new IOException("Wybierz istniejący ZIP.");

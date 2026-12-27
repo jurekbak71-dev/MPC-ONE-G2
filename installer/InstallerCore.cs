@@ -15,7 +15,7 @@ namespace Jerzy {
    public Dictionary<string,ZipArchiveEntry> Files = new Dictionary<string,ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
    public void Dispose(){ if(Zip!=null) Zip.Dispose(); }
  }
- public static class Core {
+ public static partial class Core {
    const long MaxBytes=1024L*1024*1024;
    public static string SafePart(string s) {
      if(String.IsNullOrWhiteSpace(s)||s=="."||s==".."||s.Length>180||s.EndsWith(".")||s.EndsWith(" ")||
