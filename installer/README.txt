@@ -37,7 +37,8 @@ instrukcją. To oddzielny program (wymaga Pythona i SSH).
 MENEDŻER WTYCZEK I DYSKU — 0.3.0
 1. Wskaż główny katalog nośnika (SMB, SD/USB) i kliknij Wtyczki i dysk.
    Zobaczysz pojemność/wolne miejsce (jeżeli Windows/SMB udostępnia dane),
-   nazwy, wersje, UID, typy, rozmiary i katalogi. Użyj filtra i wyszukiwarki.
+   nazwy, wersje, UID, typy, rozmiary i katalogi. Użyj filtra i wyszukiwarki. Kliknij nagłówek
+   kolumny Rozmiar, aby posortować od największych pozycji.
 2. Zapisz projekt i zamknij wtyczki na MPC. Ctrl/Shift pozwala zaznaczyć
    kilka pozycji tego samego rodzaju. Usuń do kosza przenosi rozpoznane
    pluginy poza VST2 Plugins, do Jerzy Trash na TYM SAMYM nośniku.

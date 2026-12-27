@@ -31,6 +31,7 @@ namespace Jerzy {
     string plugins=Path.Combine(dst,"VST2 Plugins"),installed=Path.Combine(plugins,"Test Plugin");
     string unknown=Path.Combine(plugins,"Unknown");Directory.CreateDirectory(unknown);File.WriteAllText(Path.Combine(unknown,"data.txt"),"unknown");
     var report=Core.Scan(dst);
+    Assert(report.CapacityKnown&&report.Total>0&&report.Free<=report.Total,"disk capacity and free space");
     var first=report.Items.Single(x=>x.Area==Area.Installed&&x.Folder=="Test Plugin");
     Assert(first.Allowed&&first.Name=="Test"&&first.Version=="2"&&first.Uid=="JTest"&&first.Bytes>32,"manager reads name version UID and size");
     Assert(report.Items.All(x=>x.Folder!="Projects"&&x.Folder!="Samples"),"projects and samples outside cleanup scope");

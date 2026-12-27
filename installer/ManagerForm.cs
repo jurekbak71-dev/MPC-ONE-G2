@@ -15,7 +15,7 @@ namespace Jerzy {
    readonly TextBox filter=new TextBox(), log=new TextBox();
    readonly ComboBox area=new ComboBox();
    readonly Button refresh=new Button(),trash=new Button(),restore=new Button(),purge=new Button();
-   StorageReport report;bool busy;
+   StorageReport report;bool busy;int sortColumn=3;bool descending;
    public ManagerForm(string target) {
      this.target=target;
      Text="Jerzy MPC Installer 0.3.0 • Menedżer wtyczek i dysku";
@@ -45,6 +45,7 @@ namespace Jerzy {
      selected.AutoSize=true;selected.Margin=new Padding(8,10,0,0);bar.Controls.Add(selected);lay.Controls.Add(bar,0,5);
      log.Dock=DockStyle.Fill;log.Multiline=true;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;log.BackColor=surface;log.ForeColor=white;lay.Controls.Add(log,0,6);
      status.Dock=DockStyle.Fill;status.AutoEllipsis=true;status.ForeColor=accent;status.Text="Kosz nie zwalnia miejsca. Trwałe usunięcie wymaga potwierdzenia.";lay.Controls.Add(status,0,7);
+     list.ColumnClick+=(s,e)=>{descending=sortColumn==e.Column?!descending:e.Column==4;sortColumn=e.Column;ShowRows();};
      list.SelectedIndexChanged+=(s,e)=>EnableActions();area.SelectedIndexChanged+=(s,e)=>ShowRows();filter.TextChanged+=(s,e)=>ShowRows();
      Shown+=(s,e)=>RefreshDisk();
      FormClosing+=(s,e)=>{if(busy){e.Cancel=true;MessageBox.Show(this,"Poczekaj na zakończenie operacji.",Text);}};
@@ -62,11 +63,25 @@ namespace Jerzy {
    static string AreaText(Area a) {
      switch(a){case Area.Installed:return "Wtyczki";case Area.Trash:return "Kosz";case Area.Backup:return "Kopie";default:return "Tymczasowe";}
    }
+   IEnumerable<StorageItem> Sorted() {
+     var items=report.Items.AsEnumerable();
+     IOrderedEnumerable<StorageItem> sorted;
+     var cmp=StringComparer.CurrentCultureIgnoreCase;
+     switch(sortColumn){
+       case 0:sorted=descending?items.OrderByDescending(x=>x.Name,cmp):items.OrderBy(x=>x.Name,cmp);break;
+       case 1:sorted=descending?items.OrderByDescending(x=>x.Version,cmp):items.OrderBy(x=>x.Version,cmp);break;
+       case 2:sorted=descending?items.OrderByDescending(x=>x.Uid,cmp):items.OrderBy(x=>x.Uid,cmp);break;
+       case 4:sorted=descending?items.OrderByDescending(x=>x.Bytes):items.OrderBy(x=>x.Bytes);break;
+       case 5:sorted=descending?items.OrderByDescending(x=>x.Folder,cmp):items.OrderBy(x=>x.Folder,cmp);break;
+       default:sorted=descending?items.OrderByDescending(x=>x.Area):items.OrderBy(x=>x.Area);break;
+     }
+     return sorted.ThenBy(x=>x.Name,cmp).ThenBy(x=>x.Folder,cmp);
+   }
    void ShowRows() {
      list.BeginUpdate();list.Items.Clear();
      if(report!=null) {
        string q=filter.Text.Trim();
-       foreach(var i in report.Items.OrderBy(x=>x.Area).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ThenBy(x=>x.Version)) {
+       foreach(var i in Sorted()) {
          if(area.SelectedIndex>0&&(int)i.Area!=area.SelectedIndex-1)continue;
          if(q.Length>0&&(i.Name+" "+i.Version+" "+i.Uid+" "+i.Folder).IndexOf(q,StringComparison.CurrentCultureIgnoreCase)<0)continue;
          var row=new ListViewItem(i.Name);row.Tag=i;row.SubItems.Add(i.Version);row.SubItems.Add(i.Uid+" "+i.Kind);row.SubItems.Add(AreaText(i.Area));
