@@ -28,8 +28,8 @@ public:
   if(run&&!playing)engine.sequencer.start();
   if(!run&&playing)engine.stop();
   playing=run;
-  for(unsigned n=0;n<11;++n){engine.channel[n].gain=getPlain(2+2*n);engine.channel[n].pan=getPlain(3+2*n);}
-  float master=getPlain(0);int event=0;
+  for(unsigned n=0;n<11;++n){engine.channel[n].gain=get(2+2*n);engine.channel[n].pan=get(3+2*n);}
+  float master=get(0);int event=0;
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
