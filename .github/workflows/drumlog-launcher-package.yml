@@ -1,0 +1,39 @@
+name: Jerzy Drumlog launcher package
+on:
+  push:
+    branches: [jerzy-drum-machine]
+    paths:
+      - 'projects/JerzyDrumMachine/**'
+      - '.github/workflows/drumlog-launcher-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libasound2-dev python3-pil
+      - run: |
+          P=projects/JerzyDrumMachine/launcher
+          D=dist/jerzy-drumlog
+          mkdir -p "$D"
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror "$P/screen.cpp" -lSDL2 -lasound -o "$D/drumlog-screen"
+          cp "$P/launcher.json" "$P/start.sh" "$D/"
+          chmod +x "$D/start.sh"
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw
+          im=Image.new('RGB',(128,128),(18,22,28))
+          d=ImageDraw.Draw(im)
+          for y in range(4):
+              for x in range(4):
+                  d.rectangle((12+x*27,12+y*27,32+x*27,32+y*27),fill=(220,145,45) if (x+y)%3==0 else (60,70,80))
+          im.save('dist/jerzy-drumlog/button.png')
+          PY
+          readelf -h "$D/drumlog-screen"
+          ldd "$D/drumlog-screen"
+          sh -n "$D/start.sh"
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.1.0-EXPERIMENTAL.zip jerzy-drumlog)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jerzy-Drumlog-Launcher-v0.1.0-HARDWARE-UNTESTED
+          path: dist/*.zip
