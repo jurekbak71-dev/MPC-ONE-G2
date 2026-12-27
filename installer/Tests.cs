@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
+using System.Diagnostics;
 using System.Text;
 using System.Windows.Forms;
 
@@ -88,6 +90,36 @@ namespace Jerzy {
     Assert(File.ReadAllText(Path.Combine(projects,"Do not delete.xpj"))=="project"&&File.ReadAllText(Path.Combine(samples,"sample.wav"))=="sample"&&File.Exists(Path.Combine(unknown,"data.txt")),"user data unchanged");
     Console.WriteLine("MANAGER PASS "+(local?"local":"SMB"));
   }
+  static string B64(string s){return Convert.ToBase64String(Encoding.UTF8.GetBytes(s));}
+  static void RemoteChecks(string temp,string pkg){
+    var hosts=SshDiscovery.Network(IPAddress.Parse("192.168.10.17"),IPAddress.Parse("255.255.255.240"));
+    Assert(hosts.Length==13&&hosts.Contains("192.168.10.18")&&!hosts.Contains("192.168.10.17")&&!hosts.Contains("192.168.10.32"),"SSH discovery bounds /28");
+    hosts=SshDiscovery.Network(IPAddress.Parse("10.2.3.15"),IPAddress.Parse("255.255.0.0"));
+    Assert(hosts.Length==253&&hosts.All(x=>x.StartsWith("10.2.3.")),"SSH discovery caps large networks to local /24");
+    var info=SshRemote.ParseInfo("MODEL\t"+B64("Akai MPC One G2")+"\nDRIVE\t"+B64("/media/SD")+"\texfat\trw,noexec\nDRIVE\t"+B64("/storage")+"\texfat\trw\n");
+    Assert(info.Drives.Count==2&&info.Drives[0].Path=="/storage"&&info.Drives[1].NoExec,"SSH model and internal storage priority");
+    Reject(()=>SshRemote.ParseInfo("MODEL\t"+B64("Generic server")),"reject non-MPC model");
+    string manifest="{\"name\":\"Test\",\"version\":\"1\",\"uid\":\"JTest\",\"file64\":\"VST/test.so\"}";
+    string fp=new string('a',64),stage="Jerzy-stage-"+new string('1',32);
+    string row="ITEM\t0\t"+B64("Test Plugin")+"\t"+B64("Test Plugin")+"\t32\t100000\t"+fp+"\t"+B64(manifest)+"\t"+B64("./plugin.json\n./VST/test.so\n");
+    string old="ITEM\t3\t"+B64(stage)+"\t"+B64(stage)+"\t2\t100000\t"+fp+"\t\t";
+    var report=SshRemote.ParseScan("/storage","CAP\t1024\t512\nNOW\t200000\n"+row+"\n"+old+"\nBAD\t0\t"+B64("Unknown")+"\n");
+    Assert(report.CapacityKnown&&report.Total==1048576&&report.Free==524288&&report.Items.Count==3,"SSH report capacity and items");
+    Assert(report.Items[0].Allowed&&report.Items[0].Library=="VST/test.so"&&report.Items[1].Allowed&&!report.Items[2].Allowed,"SSH report safe plugin and old stage");
+    var malformed=SshRemote.ParseScan("/storage",row.Replace(B64("./plugin.json\n./VST/test.so\n"),B64("./plugin.json\n")));
+    Assert(!malformed.Items.Single().Allowed,"SSH report missing library protected");
+    Assert(SshRemote.ShellQuote("a'b")=="'a'\"'\"'b'","remote shell apostrophe quoting");
+    string tar=Path.Combine(temp,"remote.tar"),outDir=Path.Combine(temp,"remote-unpacked");
+    Directory.CreateDirectory(outDir);using(var p=Core.Read(pkg))using(var o=File.Create(tar))RemoteTar.Write(o,p);
+    var pi=new ProcessStartInfo("tar.exe","-xf "+SshRemote.WinArg(tar)+" -C "+SshRemote.WinArg(outDir)){UseShellExecute=false,CreateNoWindow=true};
+    using(var proc=Process.Start(pi)){proc.WaitForExit();Assert(proc.ExitCode==0,"SSH TAR readable by Windows tar");}
+    Assert(File.ReadAllText(Path.Combine(outDir,"payload","Plugin Skins","TUI.json"))=="1"&&File.Exists(Path.Combine(outDir,"payload","VST","test.so")),"SSH TAR file content and paths");
+    string[] lines=File.ReadAllLines(Path.Combine(outDir,"SHA256SUMS"));
+    Assert(lines.Length==3&&lines.All(line=>{
+      int cut=line.IndexOf("  ",StringComparison.Ordinal);if(cut<0)return false;
+      using(var sha=System.Security.Cryptography.SHA256.Create())using(var file=File.OpenRead(Path.Combine(outDir,line.Substring(cut+2).Replace('/',Path.DirectorySeparatorChar))))return BitConverter.ToString(sha.ComputeHash(file)).Replace("-","").ToLowerInvariant()==line.Substring(0,cut);
+    }),"SSH TAR hashes match all three files");
+  }
   [STAThread] static void Main(string[] args){
     string temp=Path.Combine(Path.GetTempPath(),"JerzyTests-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(temp);
     try {
@@ -120,7 +152,8 @@ namespace Jerzy {
       Assert(Shares.Server("192.168.1.50")==@"\\192.168.1.50","private IP");
       Reject(()=>Shares.Server("8.8.8.8"),"public IP rejected");
       Manage(dst,args.Length==0);
-      if(args.Length==0){using(var form=new MainForm())Assert(form.Text.Contains("0.3.0"),"WinForms startup construction");using(var manager=new ManagerForm(dst))Assert(manager.Text.Contains("Menedżer"),"Manager WinForms construction");}
+      if(args.Length==0)RemoteChecks(temp,one);
+      if(args.Length==0){using(var form=new MainForm())Assert(form.Text.Contains("0.4.0"),"WinForms startup construction");using(var manager=new ManagerForm(dst))Assert(manager.Text.Contains("Menedżer"),"Manager WinForms construction");}
       Console.WriteLine("TOTAL "+checks+" PASS");
     } finally {Directory.Delete(temp,true);}
   }

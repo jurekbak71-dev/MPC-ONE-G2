@@ -10,7 +10,7 @@ namespace Jerzy {
  public enum Area { Installed, Trash, Backup, Stage }
  public sealed class StorageItem {
    public Area Area;
-   public string Folder, Original, Name, Version, Uid, Kind, Note, Fingerprint;
+   public string Folder, Original, Name, Version, Uid, Kind, Note, Fingerprint, Library;
    public long Bytes=-1;
    public DateTime LatestUtc;
    public bool Allowed;

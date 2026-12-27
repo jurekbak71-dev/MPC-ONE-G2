@@ -9,6 +9,7 @@ using System.Windows.Forms;
 namespace Jerzy {
  sealed class ManagerForm:Form {
    readonly string target;
+   readonly SshRemote remote;
    readonly Color bg=Color.FromArgb(21,27,34),surface=Color.FromArgb(31,40,49),accent=Color.FromArgb(99,215,196),white=Color.FromArgb(235,241,245);
    readonly ListView list=new ListView();
    readonly Label summary=new Label(),status=new Label(),selected=new Label();
@@ -16,9 +17,9 @@ namespace Jerzy {
    readonly ComboBox area=new ComboBox();
    readonly Button refresh=new Button(),trash=new Button(),restore=new Button(),purge=new Button();
    StorageReport report;bool busy;int sortColumn=3;bool descending;
-   public ManagerForm(string target) {
-     this.target=target;
-     Text="Jerzy MPC Installer 0.3.0 • Menedżer wtyczek i dysku";
+   public ManagerForm(string target,SshRemote remote=null) {
+     this.target=target;this.remote=remote;
+     Text="Jerzy MPC Installer 0.4.0 • Menedżer wtyczek i dysku";
      ClientSize=new Size(1110,740);MinimumSize=new Size(870,620);BackColor=bg;ForeColor=white;Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
      var lay=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=8};
      foreach(int n in new[]{40,30,45,43})lay.RowStyles.Add(new RowStyle(SizeType.Absolute,n));
@@ -113,7 +114,7 @@ namespace Jerzy {
    }
    async void RefreshDisk() {
      if(busy)return;busy=true;EnableActions();status.Text="Odczyt nośnika…";
-     try{ShowReport(await Task.Run(()=>Core.Scan(target)));status.Text="Zaznacz pozycje, aby nimi zarządzać.";}
+     try{ShowReport(await Task.Run(()=>(remote==null?Core.Scan(target):remote.Scan(target))));status.Text="Zaznacz pozycje, aby nimi zarządzać.";}
      catch(Exception e){report=null;ShowRows();Write("BŁĄD: "+e.Message);status.Text="Nie udało się odczytać nośnika.";}
      finally{busy=false;EnableActions();}
    }
@@ -132,7 +133,8 @@ namespace Jerzy {
        await Task.Run(()=>{
          foreach(var item in items) {
            try {
-             if(mode==0)messages.Add("KOSZ: "+Core.Trash(root,item));
+             if(remote!=null)messages.Add("SSH OK: "+remote.Manage(root,item,mode));
+             else if(mode==0)messages.Add("KOSZ: "+Core.Trash(root,item));
              else if(mode==1)messages.Add("PRZYWRÓCONO: "+Core.Restore(root,item));
              else {Core.Purge(root,item);messages.Add("USUNIĘTO: "+item.Folder);}
              success++;
@@ -140,7 +142,7 @@ namespace Jerzy {
          }
        });
        foreach(string m in messages)Write(m);
-       ShowReport(await Task.Run(()=>Core.Scan(root)));
+       ShowReport(await Task.Run(()=>(remote==null?Core.Scan(root):remote.Scan(root))));
        status.Text="Wykonano: "+success+" | błędy: "+failed+(mode==2?"":" | Uruchom MPC ponownie po zapisaniu projektu.");
      }catch(Exception e){report=null;ShowRows();Write("BŁĄD ODCZYTU: "+e.Message);status.Text="Wykonano: "+success+" | błędy: "+failed+" | odśwież listę.";}
      finally{busy=false;EnableActions();}

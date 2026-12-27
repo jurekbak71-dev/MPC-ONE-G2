@@ -1,57 +1,46 @@
-JERZY MPC INSTALLER 0.3.0 — Windows 10/11, MPC One G2 / OS 3.11
+JERZY MPC INSTALLER 0.4.0 — Windows 10/11, MPC One G2 / OS 3.11
 
-1. Rozpakuj CAŁY ZIP do zwykłego folderu. Uruchom Jerzy-MPC-Installer.exe.
-   To niesygnowany program użytkownika, nie wymaga Pythona ani SSH.
-2. MPC: MENU > Preferences > Enhancements > Enable Enhancements;
-   włącz External Plugin Support i Network SMB File Share.
-   Ustaw hasło. Komputer i MPC muszą być w tej samej zaufanej sieci.
-3. Wpisz IP z ekranu MPC. Kliknij Otwórz MPC. Windows może poprosić
-   o dane logowania; użyj danych widocznych w ustawieniach MPC.
-   Program nie pobiera ani nie zapisuje hasła. Zamknij Eksplorator.
-4. Kliknij Znajdź udziały. Wybierz udział odpowiadający karcie SD/USB.
-   Jeżeli lista SMB nie działa, skopiuj z Eksploratora właściwą ścieżkę
-   udziału lub folderu (np. \\192.168.1.50\SD) do pola Nośnik MPC.
-   Nazwa SD jest tylko przykładem. Możesz także wybrać fizyczny nośnik.
-5. Domyślna paczka FLstoodio 0.13.0 jest dołączona. Możesz wybrać inny ZIP
-   z dokładnie jednym plugin.json i biblioteką ELF64 AArch64.
+Domyślnie: SSH, tak jak w oryginalnym instalatorze 0.1. Bez haseł w GUI.
+1. Rozpakuj cały ZIP. Uruchom Jerzy-MPC-Installer.exe.
+2. Na MPC: Preferences > Enhancements > Enable Enhancements i External
+   Plugin Support. Włącz Developer Mode (tak jak przy wcześniejszym SSH).
+   MPC i komputer w tej samej zaufanej sieci. SSH wymaga systemowego
+   Windows OpenSSH Client i już działającego dostępu root (bez hasła lub
+   dotychczasowy klucz). Nie konfigurujemy ani nie obchodzimy logowania.
+3. Kliknij Szukaj SSH. Program sprawdza wyłącznie TCP 22 w aktywnych,
+   prywatnych podsieciach IPv4 (do 1024 adresów, na każdej najwyżej /24).
+   Wyniki to kandydaci SSH, nie wszystkie muszą być MPC. Wybierz IP
+   lub wpisz ręcznie, kliknij Połącz SSH. Weryfikujemy model i ARM64.
+   Zachowujemy weryfikację klucza hosta; używamy dotychczasowej bazy
+   znanych hostów wersji 0.1, jeśli istnieje, albo standardowej Windows.
+4. Wybierz dysk, preferowana pamięć /storage (jeśli wykryta i zapisywalna,
+   nie noexec). Karty oznaczone noexec blokują instalację przez SSH.
+5. Domyślna paczka FLstoodio 0.14.0 jest dołączona. Wybierz ZIP pozwala
+   wybrać inny pakiet zawierający dokładnie jeden plugin.json i ELF64 AArch64.
 6. Zapisz projekt i zamknij wtyczkę na MPC. Kliknij Zainstaluj.
-   Program sprawdza pakiet, kopiuje do folderu tymczasowego, porównuje
-   SHA-256 każdego pliku i dopiero potem przenosi folder do VST2 Plugins.
-   Istniejącej paczki nie nadpisuje. Aktualizuj zastępuje wyłącznie folder
-   o identycznej nazwie i zachowuje poprzednią wersję w Jerzy Backups.
-   Różne wersje/nazwy pozostają obok siebie. Nie uruchamiaj dwóch instancji
-   FLstoodio naraz (identyczne porty MIDI).
-7. Po sukcesie zapisz projekt i uruchom MPC ponownie. Nie wykonujemy
-   automatycznego restartu, nie zmieniamy systemu MPC.
+   Program przesyła TAR przez SSH, rozpakowuje do unikalnego katalogu,
+   porównuje SHA-256 każdego pliku przed przeniesieniem do VST2 Plugins.
+   Aktualizuj zastępuje wyłącznie folder o identycznej nazwie i zachowuje
+   poprzednią wersję w Jerzy Backups. Bez automatycznego restartu.
+7. Po sukcesie uruchom MPC ponownie. Nie uruchamiaj dwóch wersji FLstoodio
+   jednocześnie (te same nazwy portów MIDI).
 
-Nie przeszukuje całej sieci. Wyszukuje udziały wskazanego adresu IP.
-Jeżeli serwer nie udostępnia właściwego nośnika lub nie ma zapisu,
-instalacja nie jest możliwa przez SMB. Użyj karty SD/USB.
-W razie utraty połączenia sprawdź komunikaty i folder Jerzy Backups.
-Program nie sprawdza, czy dana wtyczka jest zgodna z wersją firmware,
-nie potwierdza podpisu producenta; instaluj tylko zaufane paczki.
+Wtyczki i dysk: dostępne również w SSH. Lista, nazwy, wersje, rozmiary,
+pojemność (jeśli df dostępne), filtr, sortowanie, kosz, przywracanie i
+trwałe usuwanie tylko rozpoznanych kopii/kosza lub etapów starszych niż
+24 godziny. Kosz nie zwalnia miejsca. Nie usuwa sampli/projektów.
+Operacje zdalne wymagają dostępnych na MPC narzędzi POSIX/BusyBox:
+sha256sum, stat, find, base64, tar, wc, awk, sort, cut, df i date.
+Przerwana operacja może pozostawić .jerzy-installer-lock lub etap;
+nie usuwaj blokady, dopóki nie zweryfikujesz, że nie trwa inna operacja.
+Niepotwierdzone lub niedostępne urządzenie nie jest modyfikowane.
 
-W folderze Legacy-SSH znajduje się poprzednia wersja 0.1 z własną
-instrukcją. To oddzielny program (wymaga Pythona i SSH).
+SMB nadal dostępne jako opcja w polu Połączenie. Włącz Network SMB File
+Share na MPC, wpisz IP, Otwórz MPC, Znajdź udziały, wybierz nośnik.
+Jeśli Windows wymaga poświadczeń, podaj dane SMB. Nie dotyczy SSH.
+Możesz również wybrać Kartę SD / USB i Wybierz folder.
+W folderze Legacy-SSH pozostawiono stary instalator 0.1.
 
-MENEDŻER WTYCZEK I DYSKU — 0.3.0
-1. Wskaż główny katalog nośnika (SMB, SD/USB) i kliknij Wtyczki i dysk.
-   Zobaczysz pojemność/wolne miejsce (jeżeli Windows/SMB udostępnia dane),
-   nazwy, wersje, UID, typy, rozmiary i katalogi. Użyj filtra i wyszukiwarki. Kliknij nagłówek
-   kolumny Rozmiar, aby posortować od największych pozycji.
-2. Zapisz projekt i zamknij wtyczki na MPC. Ctrl/Shift pozwala zaznaczyć
-   kilka pozycji tego samego rodzaju. Usuń do kosza przenosi rozpoznane
-   pluginy poza VST2 Plugins, do Jerzy Trash na TYM SAMYM nośniku.
-   Nie usuwa ich bezpowrotnie i jeszcze nie zwalnia miejsca.
-3. Przywróć przenosi pozycję z kosza/kopii do pierwotnego folderu,
-   ale nie nadpisuje istniejącej wtyczki.
-4. Usuń trwale działa wyłącznie na zaznaczone kopie, kosz i rozpoznane
-   katalogi Jerzy-stage-<GUID> starsze niż 24 godziny. Operacja jest
-   nieodwracalna, wymaga potwierdzenia. Rozmiary to suma długości plików,
-   nie dokładna liczba odzyskanych bloków na dysku.
-5. Program nie usuwa projektów, sampli, innych katalogów nośnika ani
-   nierozpoznanych folderów wtyczek. Dowiązania i nieczytelne katalogi
-   są blokowane. Odśwież listę po zmianach; zamknij inne instalatory
-   podczas porządkowania. Po zmianach zrestartuj MPC ręcznie.
-   Usunięcie wtyczki może sprawić, że starszy projekt nie odtworzy jej
-   brzmienia — dlatego najpierw używaj kosza i zachowuj kopie.
+Instalator nie jest podpisany. Testy na Windows i lokalne testy poleceń
+powłoki nie zastępują próby z fizycznym Akai MPC. Po zakończeniu wyłącz
+Developer Mode, jeśli nie potrzebujesz SSH.
