@@ -95,7 +95,7 @@ namespace Jerzy {
    }
    internal static SshResponse ExecuteProcess(ProcessStartInfo pi,Stream input,int timeout) {
      pi.UseShellExecute=false;pi.CreateNoWindow=true;pi.RedirectStandardInput=true;pi.RedirectStandardOutput=true;pi.RedirectStandardError=true;
-     pi.StandardOutputEncoding=Encoding.UTF8;pi.StandardErrorEncoding=Encoding.UTF8;pi.StandardInputEncoding=new UTF8Encoding(false);
+     pi.StandardOutputEncoding=Encoding.UTF8;pi.StandardErrorEncoding=Encoding.UTF8;
      pi.EnvironmentVariables.Remove("SSH_ASKPASS");
      using(var p=Process.Start(pi)){
        var stdout=p.StandardOutput.ReadToEndAsync();var stderr=p.StandardError.ReadToEndAsync();
@@ -118,7 +118,7 @@ namespace Jerzy {
      string legacy=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"JerzyAudio","MPCInstaller","known_hosts");
      var options=new List<string>{"-T","-o","BatchMode=yes","-o","StrictHostKeyChecking=accept-new","-o","ConnectTimeout=5","-o","ServerAliveInterval=10","-o","ServerAliveCountMax=3","-o","PasswordAuthentication=no","-o","KbdInteractiveAuthentication=no","-o","LogLevel=ERROR"};
      if(File.Exists(legacy)){options.Add("-o");options.Add("UserKnownHostsFile="+legacy.Replace('\\','/'));}
-     options.Add("root@"+host);options.Add(command);
+     options.Add("root@"+host);options.Add(input==null?command:"tail -c +4 | "+command);
      return ExecuteProcess(new ProcessStartInfo(Tool(),String.Join(" ",options.Select(WinArg))),input,timeout);
    }
    internal static byte[] ScriptBytes(){return new UTF8Encoding(false).GetBytes(Script());}
