@@ -95,7 +95,7 @@ namespace Jerzy {
    }
    internal static SshResponse ExecuteProcess(ProcessStartInfo pi,Stream input,int timeout) {
      pi.UseShellExecute=false;pi.CreateNoWindow=true;pi.RedirectStandardInput=true;pi.RedirectStandardOutput=true;pi.RedirectStandardError=true;
-     pi.StandardOutputEncoding=Encoding.UTF8;pi.StandardErrorEncoding=Encoding.UTF8;
+     pi.StandardOutputEncoding=Encoding.UTF8;pi.StandardErrorEncoding=Encoding.UTF8;pi.StandardInputEncoding=new UTF8Encoding(false);
      pi.EnvironmentVariables.Remove("SSH_ASKPASS");
      using(var p=Process.Start(pi)){
        var stdout=p.StandardOutput.ReadToEndAsync();var stderr=p.StandardError.ReadToEndAsync();
