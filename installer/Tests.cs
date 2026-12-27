@@ -107,11 +107,11 @@ namespace Jerzy {
     string command=SshRemote.StreamCommand(new[]{"identify","/media/O'Name With Space"});
     string script="printf '%s|%s\\n' \"$1\" \"$2\"\n";
     using(var stdin=new MemoryStream(new UTF8Encoding(false).GetBytes(script))){
-      var res=SshRemote.ExecuteProcess(new ProcessStartInfo(gitSh,"-c "+SshRemote.WinArg(command)),stdin,30000);
+      var res=SshRemote.ExecuteProcess(new ProcessStartInfo(gitSh,"-c "+SshRemote.WinArg("tail -c +4 | "+command)),stdin,30000);
       Assert(res.Output.Trim()=="identify|/media/O'Name With Space","Windows actual subprocess stdin and remote shell quoting");
     }
     using(var stdin=new MemoryStream(SshRemote.ScriptBytes(),false)){
-      var res=SshRemote.ExecuteProcess(new ProcessStartInfo(gitSh,"-c "+SshRemote.WinArg(SshRemote.StreamCommand(new[]{"identify"}))),stdin,30000);
+      var res=SshRemote.ExecuteProcess(new ProcessStartInfo(gitSh,"-c "+SshRemote.WinArg("tail -c +4 | "+SshRemote.StreamCommand(new[]{"identify"}))),stdin,30000);
       Assert(res.Output.Contains("JERZY_MPC_PROBE_V2")&&res.Output.Contains("JERZY_MPC_PROBE_END"),"Windows actual embedded probe sent via stdin");
     }
     string manifest="{\"name\":\"Test\",\"version\":\"1\",\"uid\":\"JTest\",\"file64\":\"VST/test.so\"}";
