@@ -1,0 +1,39 @@
+name: Jerzy Drumlog adapters
+on:
+  push:
+    branches: [jerzy-drum-machine]
+    paths:
+      - 'projects/JerzyDrumMachine/**'
+      - '.github/workflows/drumlog-adapters.yml'
+permissions:
+  contents: read
+jobs:
+  adapters:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: inmusic-software/mpc-plugin-builder-sdk
+          ref: 0e1866d2bb7d7527b4a1bde532aa754516bd0544
+          path: sdk
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - name: Build and test ALSA launcher
+        run: |
+          mkdir -p out
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror projects/JerzyDrumMachine/launcher/main.cpp -lasound -o out/drumlog-launcher
+          out/drumlog-launcher null 1 | tee launcher.log
+          grep -q 'Rendered 44100 frames' launcher.log
+      - name: Build and test VST2 instrument
+        run: |
+          g++ -std=c++17 -O2 -fPIC -shared -fvisibility=hidden -I sdk/framework projects/JerzyDrumMachine/plugin/Drumlog.cpp -Wl,--version-script=sdk/tools/exports.map -o out/drumlog.so
+          g++ -std=c++17 -O2 -I sdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host_sim
+          ./host_sim out/drumlog.so test --notes 36,37,38,39,40,41,42,43,46 --wav out/midi-test.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drumlog-development-${{ matrix.runner }}-NOT-INSTALLABLE
+          path: out/
