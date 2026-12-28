@@ -8,8 +8,10 @@ int main(){
  assert(a.numParams()==252);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
+ a.setNormalised(72,.37f);a.setNormalised(75,.2f);
  auto chunk=a.internalSaveState();
  assert(b.internalLoadState(chunk.data(),chunk.size()));b.reset();
+ assert(b.internalSaveState()==chunk);
  std::vector<uint8_t> got;b.saveExtraState(got);assert(got==expected);
  b.set(75,1);b.process(c);got.clear();b.saveExtraState(got);assert(got[1]==0);
  for(int n:{44,45}){

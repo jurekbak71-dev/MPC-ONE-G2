@@ -1,3 +1,4 @@
+#include <fstream>
 #include "../launcher/Panel.hpp"
 #include <cassert>
 #include <cstdio>

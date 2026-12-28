@@ -23,6 +23,9 @@ jobs:
           P=projects/JerzyDrumMachine
           .venv/bin/python "$P/plugin/panel_assets.py"
           .venv/bin/python sdk/tools/build.py projects/JerzyDrumMachine/plugin --target all --toolchain zig --zig "$PWD/.venv/bin/python"
+          test -s "$P/plugin/build/params.json"
+          python3 "$P/content.py" "$P/plugin/build/native/Content"
+          sdk/.sdk-tools/host_sim "$P"/plugin/build/native/*.so test --playing --notes 36,44,45,46,60
           D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.0"
           .venv/bin/python "$P/content.py" "$D/Content"
           cp "$P/plugin/assets/"*.png "$D/Plugin Skins/"

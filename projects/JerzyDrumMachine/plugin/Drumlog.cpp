@@ -3,7 +3,7 @@
 class Drumlog final: public mpc::Plugin {
  jerzy::Engine engine;
  std::array<int,11> tuneId{},decayId{};
- bool playing=false,clearHeld=false;
+ bool playing=false,clearHeld=false,recordGuard=false;
  int firstStep=0;
  jerzy::Motion pending;
  std::atomic<bool> restore{false};
@@ -78,13 +78,15 @@ public:
  void loadExtraState(const uint8_t* src,size_t size) override {
   if(size!=pending.data.size()+1||src[0]!=1)return;
   // Never erase or overwrite a restored pattern because a command was left armed.
-  set(72,0);set(75,0);
+
   pending.load(src,size);restore.store(true);
  }
  void reset() override {
   engine.stop();playing=false;
-  if(restore.exchange(false))
+  if(restore.exchange(false)){
+   clearHeld=getBool(75);recordGuard=getBool(72);
    for(size_t i=0;i<pending.data.size();++i)engine.motion.data[i]=pending.data[i].load();
+  }
  }
  void process(mpc::ProcessContext& c) override {
   bool run=getBool(1)&&c.transport.valid&&c.transport.playing;
@@ -124,7 +126,8 @@ public:
   engine.fx.room=get(69);
   engine.fx.drive=get(70);
   engine.motion.enabled=getBool(71);
-  engine.motion.record=getBool(72);
+  if(!getBool(72))recordGuard=false;
+  engine.motion.record=getBool(72)&&!recordGuard;
   engine.motion.target=getInt(73);
   engine.motion.lane=getInt(74);
 
