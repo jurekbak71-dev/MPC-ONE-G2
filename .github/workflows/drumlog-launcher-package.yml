@@ -10,9 +10,14 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-24.04-arm
+    container: debian:bookworm
+    defaults:
+      run:
+        shell: bash
     steps:
+      - run: apt-get update && apt-get install -y ca-certificates git
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev libasound2-dev python3-pil
+      - run: apt-get update && apt-get install -y g++ binutils zip libsdl2-dev libasound2-dev python3-pil
       - run: |
           P=projects/JerzyDrumMachine/launcher
           D=dist/jerzy-drumlog
@@ -34,6 +39,9 @@ jobs:
           PY
           readelf -h "$D/drumlog-screen"
           ldd "$D/drumlog-screen"
+          max=$(readelf --version-info "$D/drumlog-screen" | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
+          echo "Launcher maximum: $max"
+          test "$(printf '%s\n' "$max" GLIBC_2.36 | sort -V | tail -1)" = GLIBC_2.36
           (cd "$D" && SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 timeout 10 ./drumlog-screen null)
           sh -n "$D/start.sh"
           (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.3.0-EXPERIMENTAL.zip jerzy-drumlog)

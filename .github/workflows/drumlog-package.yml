@@ -10,7 +10,12 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-24.04
+    container: debian:bookworm
+    defaults:
+      run:
+        shell: bash
     steps:
+      - run: apt-get update && apt-get install -y ca-certificates git
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
@@ -18,8 +23,8 @@ jobs:
           ref: 0e1866d2bb7d7527b4a1bde532aa754516bd0544
           path: sdk
       - run: |
-          sudo apt-get update
-          sudo apt-get install -y g++-arm-linux-gnueabihf g++-aarch64-linux-gnu qemu-user
+          apt-get update
+          apt-get install -y g++ python3-venv python3-pip g++-arm-linux-gnueabihf g++-aarch64-linux-gnu qemu-user
           python3 -m venv .venv
           .venv/bin/pip install pillow
           P=projects/JerzyDrumMachine
@@ -34,6 +39,11 @@ jobs:
           .venv/bin/python "$P/plugin/finish_skin.py" "$D/Plugin Skins"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -Isdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host64
           arm-linux-gnueabihf-g++ -std=c++17 -O2 -Isdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host32
+          for so in "$D"/VST/*.so; do
+            max=$(readelf --version-info "$so" | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
+            echo "$so maximum: $max"
+            test "$(printf '%s\n' "$max" GLIBC_2.36 | sort -V | tail -1)" = GLIBC_2.36
+          done
           qemu-aarch64 -L /usr/aarch64-linux-gnu ./host64 "$D"/VST/*-arm64.so dump > arm64.json
           qemu-arm -L /usr/arm-linux-gnueabihf ./host32 "$D"/VST/*-arm32.so dump > arm32.json
       - name: Check actual package contents
