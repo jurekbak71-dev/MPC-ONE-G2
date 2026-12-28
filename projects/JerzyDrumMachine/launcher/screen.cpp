@@ -24,7 +24,7 @@ static void label(SDL_Renderer* r,int x,int y,const char* str,int scale=4){
 int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0)return 1;
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.2.1",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.3.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -32,9 +32,9 @@ int main(int argc,char** argv){
  int rc=snd_pcm_open(&pcm,argv[1],SND_PCM_STREAM_PLAYBACK,0);
  if(rc>=0)rc=snd_pcm_set_params(pcm,SND_PCM_FORMAT_FLOAT_LE,SND_PCM_ACCESS_RW_INTERLEAVED,2,44100,1,40000);
  if(rc<0){std::fprintf(stderr,"%s\n",snd_strerror(rc));if(pcm)snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return 1;}
- jerzy::Engine e;e.prepare(44100);jerzy::factoryPattern(e);
+ jerzy::Engine e;e.prepare(44100);jerzy::factoryPattern(e);e.loadContent("Content");
  bool run=true,play=false;unsigned bank=0,part=0;
- const char* names[]={"KICK","SNARE","LO TOM","HI TOM","CL HAT","OP HAT","RIM","CLAP","EMPTY1","EMPTY2","MULTI"};
+ const char* names[]={"KICK","SNARE","LO TOM","HI TOM","CL HAT","OP HAT","RIM","CLAP",e.ready(0)?"SP1":"EMPTY1",e.ready(1)?"SP2":"EMPTY2","MULTI"};
  Panel panel(e,part,bank,play);
  SDL_Texture* texture=SDL_CreateTexture(r,SDL_PIXELFORMAT_RGB888,SDL_TEXTUREACCESS_STREAMING,1280,800);
  if(!texture){snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return 1;}
@@ -64,7 +64,7 @@ int main(int argc,char** argv){
   if(y>=120&&y<780){
    unsigned t=unsigned(y-120)/60;
    if(x<144){
-    if(t!=8&&t!=9){part=t;e.trigger(t,.85f);}
+    part=t;e.trigger(t,.85f);
     return;
    }
    unsigned s=bank*16+unsigned(x-144)/70;

@@ -3,10 +3,13 @@
 class Drumlog final: public mpc::Plugin {
  jerzy::Engine engine;
  std::array<int,11> tuneId{},decayId{};
- bool playing=false;
+ bool playing=false,clearHeld=false;
+ int firstStep=0;
+ jerzy::Motion pending;
+ std::atomic<bool> restore{false};
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.2.1";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=201;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.3.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=300;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -30,10 +33,59 @@ public:
   addParam(mpc::floatParam("snappy","SD Snappy",-1,1,0));
   addParam(mpc::floatParam("detuneLT","LT Detune",-1,1,0));
   addParam(mpc::floatParam("detuneHT","HT Detune",-1,1,0));
+  addParam(mpc::floatParam("sp1_attack","SP1 Attack",0,1,0));
+  addParam(mpc::floatParam("sp1_decay","SP1 Decay",25,400,100));
+  addParam(mpc::floatParam("sp1_tune","SP1 Tune",-12,12,0));
+  addParam(mpc::floatParam("sp2_attack","SP2 Attack",0,1,0));
+  addParam(mpc::floatParam("sp2_decay","SP2 Decay",25,400,100));
+  addParam(mpc::floatParam("sp2_tune","SP2 Tune",-12,12,0));
+  addParam(mpc::choiceParam("engine","Engine",{"VPM","Noise","User"}));
+  addParam(mpc::floatParam("note","Note",0,127,64));
+  addParam(mpc::floatParam("index","Index",0,1,.4f));
+  addParam(mpc::choiceParam("ratio","Ratio",{"1/4","1/2","3/4","1x","2x","3x","4x","5x","6x","7x","8x","9x","10x","11x","12x","13x","14x","15x","16x"},4));
+  addParam(mpc::floatParam("noise_mod","Noise Mod",0,1,0));
+  addParam(mpc::floatParam("index_eg","Index EG",-1,1,.3f));
+  addParam(mpc::choiceParam("envelope","Envelope",{"AR","ASR","Gate"}));
+  addParam(mpc::floatParam("attack","Attack",0,1,0));
+  addParam(mpc::floatParam("release","Release",.002f,3,.3f));
+  addParam(mpc::choiceParam("algorithm","Algorithm",{"LPF2","LPF4","BPF2","BPF4","HPF2","HPF4","Decim"}));
+  addParam(mpc::floatParam("color","Color",0,1,.5f));
+  addParam(mpc::floatParam("peak","Peak",0,1,.25f));
+  addParam(mpc::floatParam("user_morph","User Morph",0,1,.5f));
+  addParam(mpc::floatParam("delay","Delay",0,1,0));
+  addParam(mpc::floatParam("delay_time","Delay Time",.01f,1,.25f));
+  addParam(mpc::floatParam("feedback","Feedback",0,.92f,.35f));
+  addParam(mpc::floatParam("reverb","Reverb",0,1,0));
+  addParam(mpc::floatParam("room","Room",0,1,.55f));
+  addParam(mpc::floatParam("master_drive","Master Drive",0,1,0));
+  addParam(mpc::boolParam("motion","Motion",true));
+  addParam(mpc::boolParam("record","Record",false));
+  addParam(mpc::choiceParam("part","Part",{"BD","SD","LT","HT","CH","OH","RS","CP","SP1","SP2","MULTI"}));
+  addParam(mpc::choiceParam("lane","Lane",{"Tune","Decay","Gain","Pan"}));
+  addParam(mpc::boolParam("clear_lane","Clear Lane",false));
   jerzy::factoryPattern(engine);
+  engine.loadContent(mpc::contentFolder());
+  firstStep=numParams();
+  const char* shortNames[]={"BD","SD","LT","HT","CH","OH","RS","CP","SP1","SP2","MULTI"};
+  for(int t=0;t<11;t++)for(int k=0;k<16;k++){
+   auto id="step"+std::to_string(t)+"_"+std::to_string(k);
+   auto label=std::string(shortNames[t])+" "+std::to_string(k+1);
+   addParam(mpc::boolParam(id.c_str(),label.c_str(),engine.sequencer.track[t].pattern[k].on));
+  }
  }
  void prepare(double sr,int) override {engine.prepare(sr);playing=false;}
- void reset() override {engine.stop();playing=false;}
+ void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);}
+ void loadExtraState(const uint8_t* src,size_t size) override {
+  if(size!=pending.data.size()+1||src[0]!=1)return;
+  // Never erase or overwrite a restored pattern because a command was left armed.
+  set(72,0);set(75,0);
+  pending.load(src,size);restore.store(true);
+ }
+ void reset() override {
+  engine.stop();playing=false;
+  if(restore.exchange(false))
+   for(size_t i=0;i<pending.data.size();++i)engine.motion.data[i]=pending.data[i].load();
+ }
  void process(mpc::ProcessContext& c) override {
   bool run=getBool(1)&&c.transport.valid&&c.transport.playing;
   if(c.transport.tempoValid)engine.sequencer.tempo(c.transport.bpm);
@@ -46,11 +98,48 @@ public:
    engine.channel[n].decayPercent=get(decayId[n]);
   }
   for(int n=0;n<4;++n)engine.channel[n].character=get(42+n);
+  engine.channel[8].attack=get(46);
+  engine.channel[8].decayPercent=get(47);
+  engine.channel[8].tune=get(48);
+  engine.channel[9].attack=get(49);
+  engine.channel[9].decayPercent=get(50);
+  engine.channel[9].tune=get(51);
+  engine.multi.mode=getInt(52);
+  engine.multi.note=get(53);
+  engine.multi.index=get(54);
+  engine.multi.ratio=getInt(55);
+  engine.multi.noise=get(56);
+  engine.multi.mod=get(57);
+  engine.multi.eg=getInt(58);
+  engine.multi.attack=get(59);
+  engine.multi.release=get(60);
+  engine.multi.algo=getInt(61);
+  engine.multi.color=get(62);
+  engine.multi.peak=get(63);
+  engine.multi.morph=get(64);
+  engine.fx.delay=get(65);
+  engine.fx.time=get(66);
+  engine.fx.feedback=get(67);
+  engine.fx.reverb=get(68);
+  engine.fx.room=get(69);
+  engine.fx.drive=get(70);
+  engine.motion.enabled=getBool(71);
+  engine.motion.record=getBool(72);
+  engine.motion.target=getInt(73);
+  engine.motion.lane=getInt(74);
+
+  bool clear=getBool(firstStep-1);
+  if(clear&&!clearHeld)engine.motion.clear(engine.motion.target,engine.motion.lane);
+  clearHeld=clear;
+  for(int t=0;t<11;++t)for(int k=0;k<16;++k)
+   engine.sequencer.track[t].pattern[k].on=getBool(firstStep+16*t+k);
   float master=get(0);int event=0;
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
     if(m.isNoteOn()&&m.note()>=36&&m.note()<=46)engine.trigger(unsigned(m.note()-36),m.velocity()/127.f);
+    if(m.isNoteOn()&&m.note()>46)engine.trigger(10,m.velocity()/127.f,m.note());
+    if(m.isNoteOff()&&m.note()>46)engine.multi.off(m.note());
     if(m.isAllNotesOff()){engine.stop();playing=false;}
    }
    auto f=engine.process();

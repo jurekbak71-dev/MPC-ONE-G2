@@ -16,7 +16,7 @@ int main(int argc,char** argv){
  rc=snd_pcm_set_params(pcm,SND_PCM_FORMAT_FLOAT_LE,SND_PCM_ACCESS_RW_INTERLEAVED,2,rate,1,40000);
  if(rc<0){std::fprintf(stderr,"%s\n",snd_strerror(rc));snd_pcm_close(pcm);return 1;}
  std::signal(SIGINT,halt);std::signal(SIGTERM,halt);
- jerzy::Engine e;e.prepare(rate);jerzy::factoryPattern(e);e.sequencer.start();
+ jerzy::Engine e;e.prepare(rate);jerzy::factoryPattern(e);e.loadContent("Content");e.sequencer.start();
  std::array<float,256*2> buffer{};long total=0;
  while(running&&(!seconds||total<seconds*rate)){
   unsigned n=seconds?unsigned(std::min<long>(256,seconds*rate-total)):256;

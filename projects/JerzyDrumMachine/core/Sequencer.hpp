@@ -22,6 +22,9 @@ public:
  void start() { tick=0; phase=0; rng=1234567; running=true; first=true; }
  void stop() { running=false; first=false; }
  template<class Trigger> void process(Trigger&& trigger) {
+  process(trigger,[](unsigned,unsigned){});
+ }
+ template<class Trigger,class Advance> void process(Trigger&& trigger,Advance&& advance) {
   if(!running) return;
   if(!first) { phase+=bpm*4/(60*rate); if(phase<1) return; phase-=1; }
   first=false;
@@ -30,6 +33,7 @@ public:
    unsigned div=std::clamp(t.ticksPerStep,1u,16u);
    if(tick%div) continue;
    unsigned s=(tick/div)%std::clamp(t.length,1u,steps);
+   advance(i,s);
    const auto& e=t.pattern[s];
    if(e.on && random()<std::clamp(e.probability,0.f,1.f))
     trigger(i,s,std::clamp(e.velocity,0.f,1.f));

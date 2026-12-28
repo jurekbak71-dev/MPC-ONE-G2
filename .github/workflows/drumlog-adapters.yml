@@ -32,7 +32,10 @@ jobs:
         run: |
           g++ -std=c++17 -O2 -fPIC -shared -fvisibility=hidden -I sdk/framework projects/JerzyDrumMachine/plugin/Drumlog.cpp -Wl,--version-script=sdk/tools/exports.map -o out/drumlog.so
           g++ -std=c++17 -O2 -I sdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host_sim
-          ./host_sim out/drumlog.so test --notes 36,37,38,39,40,41,42,43,46 --wav out/midi-test.wav
+          python3 projects/JerzyDrumMachine/content.py out/Content
+          g++ -std=c++17 -O2 -I sdk/framework projects/JerzyDrumMachine/tests/plugin_state.cpp -o out/state
+          (cd out && ./state)
+          ./host_sim out/drumlog.so test --notes 36,37,38,39,40,41,42,43,44,45,46,60 --wav out/midi-test.wav
       - uses: actions/upload-artifact@v4
         with:
           name: drumlog-development-${{ matrix.runner }}-NOT-INSTALLABLE

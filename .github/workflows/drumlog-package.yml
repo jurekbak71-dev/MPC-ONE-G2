@@ -20,29 +20,37 @@ jobs:
       - run: |
           python3 -m venv .venv
           .venv/bin/pip install ziglang==0.15.2 pillow
+          P=projects/JerzyDrumMachine
+          .venv/bin/python "$P/plugin/panel_assets.py"
           .venv/bin/python sdk/tools/build.py projects/JerzyDrumMachine/plugin --target all --toolchain zig --zig "$PWD/.venv/bin/python"
+          D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.0"
+          .venv/bin/python "$P/content.py" "$D/Content"
+          cp "$P/plugin/assets/"*.png "$D/Plugin Skins/"
+          .venv/bin/python "$P/plugin/finish_skin.py" "$D/Plugin Skins"
       - name: Check actual package contents
         run: |
           python3 - <<'PY'
           import json, pathlib
-          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.2.1')
+          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.0')
           m=json.loads((root/'plugin.json').read_text())
           for key in ('file32','file64'):
               p=root/m[key]
               assert p.is_file() and p.read_bytes()[:4]==b'\x7fELF',p
           assert (root/'Plugin Skins/TUI.json').is_file()
           assert (root/'Plugin Skins/Q-Links.json').is_file()
+          for name in ('SP1','SP2','USER'):
+              assert (root/'Content'/(name+'.wav')).read_bytes()[:4]==b'RIFF'
           import zipfile
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.2.1.zip','w',zipfile.ZIP_DEFLATED) as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.3.0.zip','w',zipfile.ZIP_DEFLATED) as z:
               for f in root.rglob('*'):
                   if f.is_file():
                       z.write(f,'VST2 Plugins/'+str(f.relative_to(root.parent)))
               z.write('sdk/LICENSE','LICENSE-inMusic.txt')
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.2.1.zip') as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.3.0.zip') as z:
               assert z.testzip() is None
               assert 'VST2 Plugins/'+root.name+'/plugin.json' in z.namelist()
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Plugin-v0.2.1-HARDWARE-UNTESTED
-          path: Jerzy-Drumlog-Plugin-v0.2.1.zip
+          name: Jerzy-Drumlog-Plugin-v0.3.0-HARDWARE-UNTESTED
+          path: Jerzy-Drumlog-Plugin-v0.3.0.zip

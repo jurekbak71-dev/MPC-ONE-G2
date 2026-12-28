@@ -1,18 +1,35 @@
 #pragma once
 #include "Voice.hpp"
+#include "Multi.hpp"
+#include "Effects.hpp"
+#include "Motion.hpp"
 #include "Sequencer.hpp"
 #include <array>
 #include <cstddef>
 namespace jerzy {
 class Engine {
 public:
- struct Channel { float gain=.65f, pan=0; bool mute=false, solo=false; float tune=0, decayPercent=100, character=0; };
+ struct Channel { float gain=.65f, pan=0; bool mute=false, solo=false; float tune=0, decayPercent=100, character=0,attack=0; };
  struct Frame { float left=0,right=0; };
  inline static constexpr std::array<unsigned,9> synthParts{0,1,2,3,4,5,6,7,10};
+ Multi multi;
+ Effects fx;
+ Motion motion;
  Sequencer sequencer;
+ std::array<Wav,2> files;
+ std::array<Channel,11> automated{};
+ bool active=false;
+ void loadContent(const std::string& folder){
+  for(unsigned i=0;i<2;++i){
+   auto& w=files[i];
+   if(w.load(folder+(i?"/SP2.wav":"/SP1.wav")))bindSample(i,w.data.data(),w.data.size(),w.rate);
+  }
+  multi.user.load(folder+"/USER.wav");
+ }
+ bool ready(unsigned i)const{return i<2&&samples[i].count>0;}
  std::array<Channel,11> channel{};
 private:
- struct Sample { const float* data=nullptr; size_t count=0; double rate=48000,pos=0; float velocity=0; bool playing=false; };
+ struct Sample { const float* data=nullptr; size_t count=0; double rate=48000,pos=0; float velocity=0; bool playing=false; double increment=1,env=1,fall=1,rise=1; };
  std::array<Sample,2> samples{};
  std::array<Voice,11> voices{};
  double rate=48000;
@@ -23,7 +40,7 @@ private:
 public:
  void prepare(double sr) {
   rate=std::isfinite(sr)?std::clamp(sr,8000.,384000.):48000.;
-  sequencer.prepare(rate);
+  sequencer.prepare(rate);multi.sr=rate;multi.reset();fx.prepare(unsigned(rate));active=false;
   for(auto& v:voices) v.prepare(rate);
   for(auto& s:samples) s.playing=false;
  }
@@ -32,20 +49,31 @@ public:
   if(slot>=samples.size()||!std::isfinite(sr)||sr<8000||sr>384000||(!data&&count)) return false;
   samples[slot]={data,count,sr,0,0,false}; return true;
  }
- void trigger(unsigned part,float velocity) {
+ void trigger(unsigned part,float velocity,int key=-1,bool pattern=false) {
   if(part>=11) return;
   velocity=bounded(velocity,0,1);
-  if(part==8||part==9) {
-   auto& s=samples[part-8]; s.pos=0;s.velocity=velocity;s.playing=s.data&&s.count;return;
-  }
-  const auto& c=channel[part];
+  const auto& c=pattern?automated[part]:channel[part];
   const double pitch=std::exp2(bounded(c.tune,-12,12)/12.);
   const double duration=std::isfinite(c.decayPercent)?std::clamp(c.decayPercent,25.f,400.f)*.01:1.;
+  if(part==8||part==9) {
+   auto& s=samples[part-8];s.pos=0;s.velocity=velocity;s.playing=s.data&&s.count;
+   s.increment=s.rate/rate*pitch;
+   s.env=c.attack>0?0:1;s.rise=1./std::max(1.,rate*c.attack);
+   s.fall=std::exp(-1./(rate*duration*.5));return;
+  }
+  if(part==10){multi.hit(velocity,pitch,duration,key);return;}
   voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0);
  }
- void stop() {sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
+ void stop() {active=false;multi.reset();fx.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
  Frame process() {
-  sequencer.process([this](unsigned t,unsigned,float v){trigger(t,v);});
+  sequencer.process([this](unsigned t,unsigned,float v){trigger(t,v,-1,true);},
+   [this](unsigned t,unsigned s){
+    active=true;
+    auto& ch=automated[t]=channel[t];
+    float v[]={ch.tune,ch.decayPercent,ch.gain,ch.pan};
+    motion.step(t,s,v);
+    ch.tune=v[0];ch.decayPercent=v[1];ch.gain=v[2];ch.pan=v[3];
+   });
   Frame out; bool solo=false;
   for(const auto& c:channel) solo|=c.solo;
   for(unsigned i=0;i<11;++i) {
@@ -55,17 +83,23 @@ public:
     if(s.playing && s.pos<double(s.count)) {
      size_t p=static_cast<size_t>(s.pos);
      float a=bounded(s.data[p],-1,1),b=bounded(s.data[std::min(p+1,s.count-1)],-1,1);
-     x=(a+(b-a)*float(s.pos-p))*s.velocity;
-     s.pos+=s.rate/rate;
+     x=(a+(b-a)*float(s.pos-p))*s.velocity*float(s.env);
+     s.pos+=s.increment;
+     if(s.rise>0){
+      s.env=std::min(1.,s.env+s.rise);
+      if(s.env>=1)s.rise=0;
+     }else s.env*=s.fall;
      if(s.pos>=double(s.count))s.playing=false;
     }
-   } else x=voices[i].process();
+   } else x=i==10?multi.process():voices[i].process();
    const auto& c=channel[i];
    if(c.mute||(solo&&!c.solo))continue;
-   float pan=bounded(c.pan,-1,1),g=bounded(c.gain,0,1);
+   const auto& mix=active?automated[i]:c;
+   float pan=bounded(mix.pan,-1,1),g=bounded(mix.gain,0,1);
    out.left+=x*g*std::sqrt((1-pan)*.5f);
    out.right+=x*g*std::sqrt((1+pan)*.5f);
   }
+  fx.process(out.left,out.right);
   out.left=std::tanh(out.left);out.right=std::tanh(out.right);return out;
  }
 };
