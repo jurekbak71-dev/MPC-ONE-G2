@@ -1,4 +1,4 @@
-#include "Panel.hpp"
+#include "MidiIn.hpp"
 #include <SDL2/SDL.h>
 #include <alsa/asoundlib.h>
 #include <array>
@@ -24,7 +24,7 @@ static void label(SDL_Renderer* r,int x,int y,const char* str,int scale=4){
 int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0)return 1;
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.3.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.3.1",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -44,7 +44,7 @@ int main(int argc,char** argv){
  auto click=[&](int x,int y){
   dirty=true;
   if(x<0||y<0||x>=1280)return;
-  if(!panel.grid){panel.down(x,y,run);return;}
+  if(!panel.grid){if(y>=80&&y<501)panel.draw();panel.down(x,y,run);return;}
   if(y<90){
    auto& c=e.channel[part];
    if(x<160){play=!play;if(play)e.sequencer.start();else e.stop();}
@@ -64,7 +64,7 @@ int main(int argc,char** argv){
   if(y>=120&&y<780){
    unsigned t=unsigned(y-120)/60;
    if(x<144){
-    part=t;e.trigger(t,.85f);
+    panel.select(t);
     return;
    }
    unsigned s=bank*16+unsigned(x-144)/70;
@@ -73,14 +73,20 @@ int main(int argc,char** argv){
  };
  if(smoke){
   panel.draw();
-  click(109,443);panel.move(323);
+  click(94,404);panel.move(284);
   if(e.channel[0].character!=.5f)return 4;
-  click(1120,480);
+  click(1080,45);
   click(40,250);click(690,45);click(1080,45);click(350,45);click(1230,140);
   if(part!=2||e.channel[2].tune!=1||e.channel[2].decayPercent!=105||!e.sequencer.track[0].pattern[63].on)return 3;
   click(1150,40);if(panel.grid)return 5;
  }
+ MidiIn midi;
+ Uint32 refresh=0;
  while(run){
+  if(midi.poll(panel))dirty=true;
+  if(panel.page==3&&e.motion.record&&play&&Sint32(SDL_GetTicks()-refresh)>=0){
+   dirty=true;refresh=SDL_GetTicks()+80;
+  }
   SDL_Event ev;
   while(SDL_PollEvent(&ev)){
    if(ev.type==SDL_WINDOWEVENT)dirty=true;

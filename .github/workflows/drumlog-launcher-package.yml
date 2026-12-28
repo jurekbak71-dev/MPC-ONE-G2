@@ -44,8 +44,8 @@ jobs:
           test "$(printf '%s\n' "$max" GLIBC_2.36 | sort -V | tail -1)" = GLIBC_2.36
           (cd "$D" && SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 timeout 10 ./drumlog-screen null)
           sh -n "$D/start.sh"
-          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.3.0-EXPERIMENTAL.zip jerzy-drumlog)
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.3.1-EXPERIMENTAL.zip jerzy-drumlog)
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Launcher-v0.3.0-HARDWARE-UNTESTED
+          name: Jerzy-Drumlog-Launcher-v0.3.1-HARDWARE-UNTESTED
           path: dist/*.zip

@@ -8,13 +8,33 @@ int main(int argc,char**){
   std::printf("P6\n1280 800\n255\n");
   for(auto c:p.pixels)for(int shift:{16,8,0})std::putchar((c>>shift)&255);
  }
- p.down(109,443,run);p.move(323);p.draw();assert(e.channel[0].character==.5f);
- p.down(377,46,run);p.draw();assert(part==3);
- p.down(405,324,run);p.move(204);assert(e.channel[3].tune==12&&e.channel[2].tune==0);
- p.down(341,578,run);p.down(1202,730,run);assert(bank==3&&e.sequencer.track[3].pattern[63].on);
- p.down(985,480,run);assert(e.channel[3].mute);
- p.down(850,480,run);assert(play);
- p.down(1120,480,run);assert(p.grid);
+ p.down(94,404,run);p.move(284);p.draw();assert(e.channel[0].character==.5f);
+ p.down(562,136,run);p.draw();assert(part==3);
+ p.down(562,270,run);p.move(150);assert(e.channel[3].tune==12&&e.channel[2].tune==0);
+ p.down(300,530,run);p.down(1202,730,run);assert(bank==3&&e.sequencer.track[3].pattern[63].on);
+ p.down(402,530,run);assert(e.channel[3].mute);
+ p.down(965,40,run);assert(play);
+ p.down(1090,40,run);assert(p.grid);
+ p.grid=false;
+ for(unsigned page=0;page<6;page++){
+  p.down(85+151*page,40,run);assert(p.page==page);
+  for(unsigned t=0;t<11;t++){
+   p.down(68+114*t,606,run);assert(part==t);
+   for(unsigned step=0;step<64;step++){
+    p.down(53+84*(step/16),531,run);
+    auto& hit=e.sequencer.track[t].pattern[step].on;bool before=hit;
+    p.down(52+78*(step%16),730,run);assert(hit!=before);
+    p.down(52+78*(step%16),730,run);assert(hit==before);
+   }
+  }
+ }
+ p.midi(36,100);assert(part==0);
+ p.down(688,526,run);p.midi(42,120);assert(part==0);
+ p.down(688,526,run);p.midi(45,99);assert(part==9);
+ p.down(560,525,run);assert(e.channel[9].solo);
+ p.down(539,40,run);p.down(250,300,run);p.midi(39,112);
+ assert(e.motion.record&&part==9&&e.motion.target==9);
+ p.down(250,300,run);assert(!e.motion.record);
  for(int i=0;i<4;++i){
   jerzy::Engine ref,mod;ref.prepare(48000);mod.prepare(48000);
   mod.channel[i].character=1;ref.trigger(i,1);mod.trigger(i,1);

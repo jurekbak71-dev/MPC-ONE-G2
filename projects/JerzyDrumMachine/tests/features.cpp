@@ -69,7 +69,8 @@ int main(){
   e.motion.clear(0,0);e.sequencer.start();e.process();assert(e.automated[0].tune==0);
   bool running=true,playing=false;unsigned bank=0,part=0;
   Panel panel(e,part,bank,playing);
-  for(unsigned page=0;page<12;++page){
+  for(unsigned page=0;page<6;++page){
+   e.multi.mode=2;e.multi.shape=9;
    panel.page=page;panel.draw();assert(panel.count<=32);
    for(int k=0;k<panel.count;k++){
     auto a=panel.controls[k];panel.down(a.x,a.y,running);assert(panel.drag==k);
