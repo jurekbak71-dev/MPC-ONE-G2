@@ -27,5 +27,9 @@ int main(){
  Patterns::clear(s,m,11);assert(!t.pattern[63].on&&m.data[255]==0);
  assert(q.readFile("test-roundtrip.jdp")&&q.slot==15);q.recall(s,m);
  assert(t.pattern[63].on&&m.data[255]==82&&t.length==64);
+ assert(!q.clearOrUndo(s,m,0));assert(!t.pattern[63].on&&m.data[255]==0);
+ assert(q.clearOrUndo(s,m,0));assert(t.pattern[63].on&&m.data[255]==82);
+ assert(!q.clearOrUndo(s,m,11));t.pattern[3].on=true;
+ assert(!q.clearOrUndo(s,m,11));assert(q.clearOrUndo(s,m,11)&&t.pattern[3].on&&!t.pattern[63].on);
  std::remove("test-roundtrip.jdp");
 }

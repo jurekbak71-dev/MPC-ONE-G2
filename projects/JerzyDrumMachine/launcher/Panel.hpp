@@ -104,6 +104,7 @@ struct Panel {
   txt(x+w/2,y+20,name);
  }
  void draw(){
+  if(e.patterns.undoTarget>=0&&e.patterns.undoTarget<11&&unsigned(e.patterns.undoTarget)!=part)e.patterns.undoTarget=-1;
   count=0;
   box(0,0,1280,800,0x1b191c);
   for(int i=0;i<6;++i)key(16+i*151,10,144,pages[i],unsigned(i)==page);
@@ -305,10 +306,10 @@ struct Panel {
     switch((x-18)/156){
      case 0:e.patterns.save(seq,e.motion);status=e.patterns.writeFile("Patterns.jdp")?"SAVED":"DISK ERROR";break;
      case 1:load(e.patterns.slot);break;
-     case 2:jerzy::Patterns::clear(seq,e.motion,part);status="PART CLEARED";break;
-     case 3:jerzy::Patterns::clear(seq,e.motion,11);status="ALL CLEARED";break;
-     case 4:e.copySource=part;status="SOURCE SET";break;
-     case 5:if(e.copySource>=0){e.copyPart(e.copySource,part);status="PASTED";}break;
+     case 2:status=e.patterns.clearOrUndo(seq,e.motion,part)?"RESTORED":"PART CLEARED";break;
+     case 3:status=e.patterns.clearOrUndo(seq,e.motion,11)?"RESTORED":"ALL CLEARED";break;
+     case 4:e.copyPart(part);status="COPIED";break;
+     case 5:if(e.copied){e.pastePart(part);status="PASTED";}break;
     }
     return;
    }

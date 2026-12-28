@@ -68,13 +68,14 @@ void edit(bool refresh=false){
  auto changed=[&](int i){return !refresh&&get(i)!=last[i];};
  auto command=[&](int i){return changed(i)&&getBool(i);};
  bool replace=false,dirty=false;
+ if(t!=oldPart&&engine.patterns.undoTarget!=11)engine.patterns.undoTarget=-1;
  engine.patterns.slot=getInt(Slot)-1;
  if(command(Load)){recall(engine.patterns.slot);replace=true;}
  if(command(ClearAll)||command(ClearPart)){
-  BankData::clear(seq,engine.motion,command(ClearAll)?11:t);replace=dirty=true;
+  engine.patterns.clearOrUndo(seq,engine.motion,command(ClearAll)?11:t);replace=dirty=true;
  }
- if(command(Copy))engine.copySource=t;
- if(command(Paste)&&engine.copySource>=0){engine.copyPart(engine.copySource,t);replace=dirty=true;}
+ if(command(Copy))engine.copyPart(t);
+ if(command(Paste)&&engine.copied){engine.pastePart(t);replace=dirty=true;}
  if(command(Random)){engine.randomPart(t);replace=dirty=true;}
  if(command(Sync))seq.sync(t);
  if(replace)writeHits();

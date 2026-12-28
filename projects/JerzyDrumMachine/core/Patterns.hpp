@@ -10,6 +10,20 @@ struct Patterns {
  using Image=std::array<uint8_t,size>;
  std::array<Image,17> slots{};
  unsigned slot=0;
+ int undoTarget=-1;
+ Image beforeClear{},afterClear{};
+ bool clearOrUndo(Sequencer& seq,Motion& motion,unsigned part){
+  auto current=capture(seq,motion);
+  if(undoTarget==int(part)&&current==afterClear){
+   undoTarget=-1;
+   return apply(beforeClear,seq,motion);
+  }
+  beforeClear=current;
+  clear(seq,motion,part);
+  afterClear=capture(seq,motion);
+  undoTarget=int(part);
+  return false;
+ }
  static Image capture(const Sequencer& seq,const Motion& motion){
   Image out{};size_t p=0;out[p++]=1;out[p++]=seq.swing;
   for(unsigned t=0;t<11;t++){
@@ -43,6 +57,7 @@ struct Patterns {
  }
  void save(const Sequencer& seq,const Motion& motion){slots[slot]=capture(seq,motion);}
  void recall(Sequencer& seq,Motion& motion){
+  undoTarget=-1;
   if(!apply(slots[slot],seq,motion)){seq.track={};seq.swing=0;for(auto& x:motion.data)x=0;seq.rewind();}
  }
  static void clear(Sequencer& seq,Motion& motion,unsigned part){

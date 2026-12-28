@@ -46,6 +46,10 @@ int main(){
  assert(editor.getBool(343)&&editor.getInt(294)==64);
  c.midi=nullptr;c.numMidiEvents=0;editor.set(291,16);editor.set(318,1);editor.process(c);
  editor.set(321,1);editor.process(c);assert(!editor.getBool(343));
+ editor.set(321,1);editor.process(c);assert(editor.getBool(343));
+ editor.set(323,1);editor.process(c);editor.set(321,1);editor.process(c);assert(!editor.getBool(343));
+ editor.set(73,2);editor.process(c);editor.set(324,1);editor.process(c);assert(editor.getBool(343));
+ editor.set(73,1);editor.process(c);assert(!editor.getBool(343));
  auto bank=editor.internalSaveState();assert(b.internalLoadState(bank.data(),bank.size()));b.reset();b.process(c);
  assert(!b.getBool(343));b.set(319,1);b.process(c);assert(b.getBool(343)&&b.getInt(294)==64);
  b.set(290,5);c.midi=&hit;c.numMidiEvents=1;hit.data[1]=37;b.process(c);assert(!b.getBool(343));

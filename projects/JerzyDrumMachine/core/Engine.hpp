@@ -16,11 +16,19 @@ public:
  Effects fx;
  std::array<Effects,11> inserts;
  Patterns patterns;
- int copySource=-1;
- void copyPart(unsigned from,unsigned to){
-  if(from>=11||to>=11)return;
-  sequencer.track[to]=sequencer.track[from];
-  for(int i=0;i<256;i++)motion.data[to*256+i]=motion.data[from*256+i].load();
+ bool copied=false;
+ Sequencer::Track clipboard;
+ std::array<unsigned char,256> copiedMotion{};
+ void copyPart(unsigned from){
+  if(from>=11)return;
+  clipboard=sequencer.track[from];
+  for(int i=0;i<256;i++)copiedMotion[i]=motion.data[from*256+i].load();
+  copied=true;
+ }
+ void pastePart(unsigned to){
+  if(!copied||to>=11)return;
+  sequencer.track[to]=clipboard;
+  for(int i=0;i<256;i++)motion.data[to*256+i]=copiedMotion[i];
   sequencer.sync(to);
  }
  void randomPart(unsigned t){
