@@ -31,9 +31,10 @@ jobs:
           PY
           readelf -h "$D/drumlog-screen"
           ldd "$D/drumlog-screen"
+          SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 timeout 10 "$D/drumlog-screen" null
           sh -n "$D/start.sh"
-          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.1.0-EXPERIMENTAL.zip jerzy-drumlog)
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.2.0-EXPERIMENTAL.zip jerzy-drumlog)
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Launcher-v0.1.0-HARDWARE-UNTESTED
+          name: Jerzy-Drumlog-Launcher-v0.2.0-HARDWARE-UNTESTED
           path: dist/*.zip

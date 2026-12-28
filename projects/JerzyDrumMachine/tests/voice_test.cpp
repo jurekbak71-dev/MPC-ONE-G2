@@ -5,6 +5,27 @@
 #include <cmath>
 int main() {
  int passed=0;
+ for(int sr:{44100,48000,96000})for(unsigned part:jerzy::Engine::synthParts){
+  jerzy::Engine dry,up,shorter,longer;
+  up.channel[part].tune=12;
+  shorter.channel[part].decayPercent=25;
+  longer.channel[part].decayPercent=400;
+  for(auto e:{&dry,&up,&shorter,&longer}){e->prepare(sr);e->trigger(part,1);}
+  double delta=0,fast=0,slow=0;
+  int crossings=0,shifted=0;
+  float a=0,b=0;
+  for(int i=0;i<sr/5;++i){
+   const auto x=dry.process().left,y=up.process().left;
+   crossings+=a<=0&&x>0; shifted+=b<=0&&y>0;
+   a=x;b=y;
+   delta+=(x-y)*(x-y);
+   fast+=std::abs(shorter.process().left);
+   slow+=std::abs(longer.process().left);
+  }
+  if(!(delta>0.01&&slow>fast*1.5))return 13;
+  if(part==2&&std::abs(shifted-2*crossings)>2)return 14;
+ }
+ std::cout<<"27 synth control cases passed\n";
  for(int sr: {44100,48000,96000}) for(int kind=0;kind<4;++kind){
   jerzy::Voice v; v.prepare(sr); v.trigger(kind,0.8,100,0.05);
   double early=0,late=0;

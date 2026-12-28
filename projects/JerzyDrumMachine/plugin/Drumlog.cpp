@@ -2,10 +2,11 @@
 #include "../core/FactoryPattern.hpp"
 class Drumlog final: public mpc::Plugin {
  jerzy::Engine engine;
+ std::array<int,11> tuneId{},decayId{};
  bool playing=false;
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.1.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=100;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.2.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=200;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -18,6 +19,13 @@ public:
    addParam(mpc::floatParam(("gain"+id).c_str(),(std::string(names[n])+" Gain").c_str(),0,1,.65f));
    addParam(mpc::floatParam(("pan"+id).c_str(),(std::string(names[n])+" Pan").c_str(),-1,1,0));
   }
+  // Append so existing mixer automation keeps its indices.
+  for(unsigned n:jerzy::Engine::synthParts){
+   auto id=std::to_string(n);
+   auto name=std::string(names[n]);
+   tuneId[n]=addParam(mpc::floatParam(("tune"+id).c_str(),(name+" Tune").c_str(),-12,12,0,"st",1));
+   decayId[n]=addParam(mpc::floatParam(("decay"+id).c_str(),(name+" Decay").c_str(),25,400,100,"%",0));
+  }
   jerzy::factoryPattern(engine);
  }
  void prepare(double sr,int) override {engine.prepare(sr);playing=false;}
@@ -29,6 +37,10 @@ public:
   if(!run&&playing)engine.stop();
   playing=run;
   for(unsigned n=0;n<11;++n){engine.channel[n].gain=get(2+2*n);engine.channel[n].pan=get(3+2*n);}
+  for(unsigned n:jerzy::Engine::synthParts){
+   engine.channel[n].tune=get(tuneId[n]);
+   engine.channel[n].decayPercent=get(decayId[n]);
+  }
   float master=get(0);int event=0;
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){

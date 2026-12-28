@@ -106,6 +106,88 @@
           "widget": "knob"
         }
       ]
+    },
+    {
+      "name": "DRUMS",
+      "controls": [
+        {
+          "param": "Kick Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Kick Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Snare Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Snare Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Low Tom Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Low Tom Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "High Tom Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "High Tom Decay",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "PERC",
+      "controls": [
+        {
+          "param": "Closed Hat Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Closed Hat Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Open Hat Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Open Hat Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Rim Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Rim Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Clap Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Clap Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Multi Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Multi Decay",
+          "widget": "knob"
+        }
+      ]
     }
   ]
 }

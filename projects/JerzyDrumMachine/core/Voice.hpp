@@ -10,7 +10,7 @@ class Voice {
 public:
  void prepare(double sr) { rate=std::max(8000.0,sr); env=0; phase=0; }
  void trigger(int type, double velocity, double frequency, double seconds) {
-  kind=type; env=std::clamp(velocity,0.0,1.0); hz=std::clamp(frequency,20.0,rate*0.2);
+  kind=type; env=std::clamp(velocity,0.0,1.0); hz=std::clamp(frequency,20.0,rate*(type==0?.16:.45));
   decay=std::exp(-1.0/(rate*std::clamp(seconds,0.005,10.0))); phase=0;
  }
  float process() {
