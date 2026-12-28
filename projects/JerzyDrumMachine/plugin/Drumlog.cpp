@@ -7,9 +7,10 @@ class Drumlog final: public mpc::Plugin {
  int firstStep=0;
  jerzy::Motion pending;
  std::atomic<bool> restore{false};
+#include "Edit.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.3.1";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=301;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.4.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=400;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -95,23 +96,43 @@ public:
    addParam(mpc::boolParam(("mute"+id).c_str(),(label+" Mute").c_str(),false));
    addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
   }
+  initEdit();
  }
  void prepare(double sr,int) override {engine.prepare(sr);playing=false;}
- void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);}
+ void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);
+  for(auto& x:snapshots)out.push_back(x.load(std::memory_order_relaxed));}
  void loadExtraState(const uint8_t* src,size_t size) override {
-  if(size!=pending.data.size()+1||src[0]!=1)return;
+  size_t header=pending.data.size()+1;
+  if((size!=header&&size!=header+snapshots.size())||src[0]!=1)return;
+  restoringBank=size!=header;
+  if(restoringBank)for(size_t i=0;i<17;i++)std::copy_n(src+header+i*BankData::size,BankData::size,staging.slots[i].begin());
   // Never erase or overwrite a restored pattern because a command was left armed.
 
-  pending.load(src,size);restore.store(true);
+  pending.load(src,header);restore.store(true);
  }
  void reset() override {
   engine.stop();playing=false;
   if(restore.exchange(false)){
+   if(restoringBank){
+    engine.patterns=staging;
+    BankData::apply(staging.slots[16],engine.sequencer,engine.motion);
+    for(int i=0;i<17;i++)publish(i);
+   }
+   for(int i=Pads;i<Insert0;i++)last[i]=get(i);
+   oldPart=-1;
    clearHeld=getBool(75);recordGuard=getBool(72);
    for(size_t i=0;i<pending.data.size();++i)engine.motion.data[i]=pending.data[i].load();
   }
  }
  void process(mpc::ProcessContext& c) override {
+  for(int t=0;t<11;t++)for(int k=0;k<16;k++)
+   engine.sequencer.track[t].pattern[k].on=getBool(firstStep+t*16+k);
+  edit();
+  for(int t=0;t<11;t++){
+   int id=Insert0+t*6;auto& fx=engine.inserts[t];
+   fx.delay=get(id);fx.time=get(id+1);fx.feedback=get(id+2);
+   fx.reverb=get(id+3);fx.room=get(id+4);fx.drive=get(id+5);
+  }
   bool run=getBool(1)&&c.transport.valid&&c.transport.playing;
   if(c.transport.tempoValid)engine.sequencer.tempo(c.transport.bpm);
   if(run&&!playing)engine.sequencer.start();
@@ -160,8 +181,7 @@ public:
   bool clear=getBool(firstStep-1);
   if(clear&&!clearHeld)engine.motion.clear(engine.motion.target,engine.motion.lane);
   clearHeld=clear;
-  for(int t=0;t<11;++t)for(int k=0;k<16;++k)
-   engine.sequencer.track[t].pattern[k].on=getBool(firstStep+16*t+k);
+
   engine.multi.shape=getInt(252);
   engine.multi.detune=get(253);
   engine.multi.balance=get(254);
@@ -181,9 +201,11 @@ public:
   const int initialPart=getInt(73);
   int selected=initialPart;
   const bool follow=getBool(267)&&!engine.motion.record;
+  bool padChange=false;
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
+    if(m.isNoteOn()&&pad(m.note(),m.velocity(),selected)){padChange=true;continue;}
     if(follow&&m.isNoteOn()&&m.note()>=36&&m.note()<=46)selected=m.note()-36;
     if(m.isNoteOn()&&m.note()>=36&&m.note()<=46)engine.trigger(unsigned(m.note()-36),m.velocity()/127.f);
     if(m.isNoteOn()&&m.note()>46)engine.trigger(10,m.velocity()/127.f,m.note());
@@ -194,11 +216,12 @@ public:
    if(c.numOutputs>0)c.outputs[0][i]=f.left*master;
    if(c.numOutputs>1)c.outputs[1][i]=f.right*master;
   }
-  // At most one host update per block, even for simultaneous drum hits.
+
   if(selected!=initialPart&&getInt(73)==initialPart){
    set(73,float(selected));
-   notifyHostParameterChanged(73);
+   notifyHostParameterChanged(73);padChange=true;
   }
+  if(padChange)edit(true);
  }
 };
 MPC_PLUGIN_ENTRY(Drumlog)

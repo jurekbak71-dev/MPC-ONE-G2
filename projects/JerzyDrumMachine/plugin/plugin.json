@@ -1,15 +1,15 @@
 {
-  "name": "Jerzy Drumlog Plugin v0.3.1",
+  "name": "Jerzy Drumlog Plugin v0.4.0",
   "manufacturer": "Jerzy Audio",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "format": "vst2",
   "kind": "instrument",
   "uid": "JDL1",
   "numInputs": 0,
   "numOutputs": 2,
   "category": "Drums",
-  "file32": "VST/jerzy-drumlog-plugin-v0-3-1-arm32.so",
-  "file64": "VST/jerzy-drumlog-plugin-v0-3-1-arm64.so",
+  "file32": "VST/jerzy-drumlog-plugin-v0-4-0-arm32.so",
+  "file64": "VST/jerzy-drumlog-plugin-v0-4-0-arm64.so",
   "description": "Development instrument; hardware validation pending.",
   "license": "All rights reserved"
 }

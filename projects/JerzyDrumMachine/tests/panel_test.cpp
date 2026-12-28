@@ -9,8 +9,8 @@ int main(int argc,char**){
   for(auto c:p.pixels)for(int shift:{16,8,0})std::putchar((c>>shift)&255);
  }
  p.down(94,404,run);p.move(284);p.draw();assert(e.channel[0].character==.5f);
- p.down(562,136,run);p.draw();assert(part==3);
- p.down(562,270,run);p.move(150);assert(e.channel[3].tune==12&&e.channel[2].tune==0);
+ p.down(410,605,run);p.draw();assert(part==3);
+ p.down(94,136,run);p.move(16);assert(e.channel[3].tune==12&&e.channel[2].tune==0);
  p.down(300,530,run);p.down(1202,730,run);assert(bank==3&&e.sequencer.track[3].pattern[63].on);
  p.down(402,530,run);assert(e.channel[3].mute);
  p.down(965,40,run);assert(play);
@@ -32,9 +32,16 @@ int main(int argc,char**){
  p.down(688,526,run);p.midi(42,120);assert(part==0);
  p.down(688,526,run);p.midi(45,99);assert(part==9);
  p.down(560,525,run);assert(e.channel[9].solo);
- p.down(539,40,run);p.down(250,300,run);p.midi(39,112);
+ p.down(839,40,run);p.down(250,300,run);p.midi(39,112);
  assert(e.motion.record&&part==9&&e.motion.target==9);
  p.down(250,300,run);assert(!e.motion.record);
+ p.down(848,530,run);p.midi(37,111);assert(e.channel[1].mute);
+ p.down(848,530,run);p.midi(37,111);assert(e.channel[1].solo);
+ p.down(848,530,run);p.midi(37,111);assert(part==1);
+ p.down(848,530,run);bool was=e.sequencer.track[1].pattern[63].on;
+ p.midi(51,111);assert(was!=e.sequencer.track[1].pattern[63].on);
+ p.down(540,44,run);p.down(406,136,run);p.move(-400);assert(e.sequencer.track[1].length==64);
+ p.down(862,136,run);assert(!e.sequencer.track[1].poly);
  for(int i=0;i<4;++i){
   jerzy::Engine ref,mod;ref.prepare(48000);mod.prepare(48000);
   mod.channel[i].character=1;ref.trigger(i,1);mod.trigger(i,1);

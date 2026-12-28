@@ -11,7 +11,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==290
+assert len(maps)==6 and len(params)==411
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -39,7 +39,7 @@ for name in ['knobUni','knobBi','knobUniMenu']:
   if d['type']=='Label':
    title=d['data']['type']=='Name'
    c['bounds']['bounds']='83 15 125 35' if title else '83 52 125 38'
-   d['data']['textStyle']['font']['height']=20. if title else 23.
+   d['data']['textStyle']['font']['height']=19. if title else 22.
  defs.append(dict(key='Mini'+name,value=obj))
 known={x['key'] for x in data['replacementStrings']}
 for p in params:
@@ -63,7 +63,7 @@ def button(name,title,w,h,index,count):
   d=ImageDraw.Draw(im)
   if step:
    d.ellipse((w//2-8,5,w//2+8,21),fill='#ff5366' if lit else '#44232a')
-  top=30 if step else 2
+  top=24 if step else 2
   fill='#a8243c' if lit else ('#46444a' if step else '#2d2b30')
   if step and int(title)%4==1 and not lit:fill='#59565d'
   d.rounded_rectangle((1,top,w-2,h-3),6,fill=fill,outline='#fb6078' if lit else '#69676e')
@@ -81,57 +81,91 @@ defs.append(dict(key='PartBar',value=selector))
 for i in range(16):
  key='DrumStep'+str(i+1)
  obj=copy.deepcopy(definition('toggle'))
- obj['componentsData']=[button(key,str(i+1),74,109,1,1)]
+ obj['componentsData']=[button(key,str(i+1),76,137,1,1)]
  defs.append(dict(key=key,value=obj))
 
+
+# Shorten fixed rows to make room for a taller 16-step strip.
+for key in ['knobUni','knobBi','knobUniMenu','MiniknobUni','MiniknobBi','MiniknobUniMenu','toggle']:
+ for c in definition(key)['componentsData']:
+  x,y,w,h=map(int,c['bounds']['bounds'].split())
+  c['bounds']['bounds']=f'{x} {max(0,y-6)} {w} {min(h,97)}'
+# Touch-only controls alongside the four complete Q-Link banks.
 for i,(tab,m) in enumerate(zip(tabs,maps)):
  assert (tab['fnKeyIndex'],tab['fnKeySubIndex'],m['Tab'],m['SubTab'])==(i,0,i+1,1)
+ assert len(m['Q-Links'])==16 and min(m['Q-Links'].values())>=0
  items=tab['componentDefinition']['componentsData']
+ assert len(items)==16
+ # 4 columns of 278px, with room for an extra column on DRUMS/SAMPLE.
  for j,c in enumerate(items):
-  x,y=21+j%4*320,j//4*107
-  if i==2:
-   c['componentData']['type']='Mini'+c['componentData']['type']
-   c['bounds']['bounds']=f'{j%2*213+1} {j//2*107} 210 107'
-  else:c['bounds']['bounds']=f'{x} {y} 278 107'
- tab['qlinkBoundsData']=(['0 0 426 214','0 214 426 214'] if i==2 else
-                         [f'2 {107*j} 1276 107' for j in range((len(items)+3)//4)])
+  c['bounds']['bounds']=f'{21+j%4*320} {j//4*98} 278 97'
+ tab['qlinkBoundsData']=[f'2 {98*j} 1276 97' for j in range(4)]
+ if i in (0,1,2,3):
+  # A separate touch strip uses compact controls, not additional sub-tabs.
+  for j,c in enumerate(items):
+   x=4+j%4*224
+   if c['componentData']['type']=='toggle':
+    c['componentData']['type']='SmallSwitch'
+   else:c['componentData']['type']='Mini'+c['componentData']['type']
+   c['bounds']['bounds']=f'{x} {98*(j//4)} 210 97'
+  tab['qlinkBoundsData']=[f'2 {98*j} 891 97' for j in range(4)]
+ def extra(j,idx,condition=None,kind=None):
+  par=params[idx]
+  if kind is None:kind='SmallSwitch' if par['kind']=='bool' else 'MiniknobUniMenu' if par['kind']=='choice' else 'MiniknobUni'
+  item=bind(idx,kind,898+190*(j%2),98*(j//2),190,97,condition)
+  if kind.startswith('Mini'):item['componentData']['type']=kind.replace('Mini','Side')
+  items.append(item)
+  return item
+ if i==0:
+  for t in range(4):extra(0,42+t,(73,t))
+  for j,index in enumerate([312,315,317,294,295,296,297],1):extra(j,index)
+ if i==1:
+  for t in (8,9):extra(0,46+3*(t-8),(73,t))
+  for j,index in enumerate([312,315,317,294,295,296,297],1):extra(j,index)
  if i==2:
-  for mode,ids in enumerate([[54,55,56,57],[61,62,63],[252,253,254,64,255,256,257,258,259,260,261,262,263,264,265,266]]):
-   for j,index in enumerate(ids):
-    kind='knobUniMenu' if params[index]['kind']=='choice' else 'knobBi' if index in (57,253,261,262,265,266) else 'knobUni'
-    items.append(bind(index,'Mini'+kind,428+213*(j%4),107*(j//4),210,107,(52,mode)))
- items.append(bind(73,'PartBar',5,430,1270,66))
- for t in range(11):
-  tune,decay=(24+2*t,25+2*t) if t<8 else [(48,47),(51,50),(40,41)][t-8]
-  sound=[tune,decay,2+2*t,3+2*t]
-  rows={0:[sound],3:[sound,[268+2*t,269+2*t]],5:[[3+2*t,268+2*t,269+2*t,267]]}
-  for row,indices in enumerate(rows.get(i,[])):
-   for col,index in enumerate(indices):
-    kind='toggle' if index>=267 else 'knobBi' if index in (tune,3+2*t) else 'knobUni'
-    items.append(bind(index,kind,21+320*col,107*((2 if i==3 else 3)+row),278,107,(73,t)))
-  for k in range(16):
-   items.append(bind(76+t*16+k,'DrumStep'+str(k+1),3+80*k,505,74,109,(73,t)))
- for item in items:
-  x,y,w,h=map(int,item['bounds']['bounds'].split())
-  assert x>=0 and y>=0 and x+w<=1280 and y+h<=628
-# Validate all 198 selection states, including hidden components and touch targets.
-covered=set()
+  # Extra area is only active for the Multi part. Fixed rows retain their Q-Link assignments.
+  extra(0,410,(73,10))
+  for group,ids in enumerate([[52,53,58,59,60,40,41],[54,55,56,57,61,62,63],
+                              [252,64,253,254,255,256,257],[258,259,260,261,262,256,257],
+                              [263,264,265,266,52,53,58]]):
+   for j,index in enumerate(ids,1):
+    item=extra(j,index,(73,10))
+    item['bounds']['additionalInvalidatingHandles'].append(f'IndexedEnabling/{group}/5/Parameter 410')
+ if i==3:
+  for j,index in enumerate(range(318,326)):extra(j,index)
+ items.append(bind(73,'PartBar',5,394,1270,66))
+ for k in range(16):
+  items.append(bind(328+k,'DrumStep'+str(k+1),2+80*k,477,76,137))
+for kind in ['knobUni','knobBi','knobUniMenu']:
+ obj=copy.deepcopy(definition('Mini'+kind))
+ for c in obj['componentsData']:
+  x,y,w,h=map(int,c['bounds']['bounds'].split())
+  c['bounds']['bounds']=f'{x} {y} {min(188-x,w)} {h}'
+  if c['componentData']['type']=='Label':c['componentData']['data']['textStyle']['font']['height']=17.
+ defs.append(dict(key='Side'+kind,value=obj))
+small=copy.deepcopy(definition('toggle'))
+for c in small['componentsData']:
+ a=c['componentData']
+ if a['type']=='Focus':c['bounds']['bounds']='0 0 188 97'
+ if a['type']=='Label':
+  title=a['data']['type']=='Name'
+  a['data']['textStyle']['font']['height']=18.
+  c['bounds']['bounds']='5 0 180 30' if title else '6 40 77 40'
+ if a['type']=='Button':c['bounds']['bounds']='95 26 84 68'
+defs.append(dict(key='SmallSwitch',value=small))
 for tab in tabs:
  for t in range(11):
-  for mode in range(3):
-   visible=[]
-   steps=[]
+  for group in range(5):
+   current={'Parameter 73':t,'Parameter 410':group}
+   rects=[];hits=[]
    for item in tab['componentDefinition']['componentsData']:
     b=item['bounds']
-    if 'additionalInvalidatingHandles' in b:
-     _,v,_,key=b['additionalInvalidatingHandles'][0].split('/')
-     if int(v)!={'Parameter 73':t,'Parameter 52':mode}[key]:continue
+    if any(int(h.split('/')[1])!=current[h.split('/')[-1]] for h in b.get('additionalInvalidatingHandles',[])):continue
     index=int(item['handle remapping']['map'][0]['value'].split()[1])
-    covered.add(index)
-    if 76<=index<252:steps.append(index)
+    if 328<=index<344:hits.append(index)
     x,y,w,h=map(int,b['bounds'].split())
-    assert all(x+w<=a or a+c<=x or y+h<=b0 or b0+d<=y for a,b0,c,d in visible)
-    visible.append((x,y,w,h))
-   assert steps==list(range(76+t*16,92+t*16))
-assert covered==set(range(len(params))),set(range(len(params)))-covered
+    assert x>=0 and y>=0 and x+w<=1280 and y+h<=628
+    assert all(x+w<=a or a+c<=x or y+h<=b0 or b0+d<=y for a,b0,c,d in rects)
+    rects.append((x,y,w,h))
+   assert hits==list(range(328,344))
 path.write_text(json.dumps(ui,indent=2))

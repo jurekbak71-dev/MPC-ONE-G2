@@ -11,7 +11,22 @@ struct Panel {
  unsigned& part;
  unsigned& bank;
  bool& play;
- bool grid=false;
+ bool grid=false,audio=true;
+ unsigned mode=0,cursor=0;
+ const char* status="";
+ float vals[12]={1,16,16,1,1,80,100,0,1,0,0,0};
+ void load(unsigned n){
+  if(e.motion.record)return;
+  e.patterns.slot=n;e.patterns.recall(e.sequencer,e.motion);
+  status=e.patterns.slots[n][0]?"LOADED":"EMPTY";
+ }
+ void flip(unsigned i){
+  cursor=i;
+  auto& tr=e.sequencer.track[part];unsigned step=16*bank+i;
+  auto& h=tr.pattern[step];h.on=!h.on;
+  if(h.on&&tr.length<=step){tr.length=step+1;e.sequencer.rewind();}
+ }
+
  unsigned page=0;
  bool follow=true;
  static constexpr const char* pages[]={"DRUMS","SAMPLE","MULTI","SEQ","FX","MIX"};
@@ -94,31 +109,25 @@ struct Panel {
   for(int i=0;i<6;++i)key(16+i*151,10,144,pages[i],unsigned(i)==page);
   key(922,10,114,play?"STOP":"PLAY",play);
   key(1043,10,106,"GRID");key(1156,10,108,"EXIT");
-  auto& c=e.channel[part];auto& m=e.multi;auto& fx=e.fx;auto& motion=e.motion;
+  auto& c=e.channel[part];auto& m=e.multi;auto& fx=e.inserts[part];auto& motion=e.motion;
   auto strip=[&](int row){
    knob(0,row,part,"TUNE",c.tune,-12,12);
    knob(1,row,part,"DECAY",c.decayPercent,25,400);
    knob(2,row,part,"GAIN",c.gain,0,1);
    knob(3,row,part,"PAN",c.pan,-1,1);
   };
-  if(page==0){
-   const char* decay[]={"BD DEC","SD DEC","LT DEC","HT DEC","CH DEC","OH DEC","RIM DEC","CP DEC"};
-   for(unsigned t=0;t<8;t++)knob(t,0,t,decay[t],e.channel[t].decayPercent,25,400);
-   const char* pitch[]={"BD TUNE","SD TUNE","LT TUNE","HT TUNE","CH TUNE","OH TUNE","RS TUNE","CP TUNE"};
-   for(unsigned t=0;t<8;t++)knob(t,1,t,pitch[t],e.channel[t].tune,-12,12);
-   const char* tone[]={"DRIVE","SNAPPY","LT DET","HT DET"};
-   for(unsigned t=0;t<4;t++)knob(t,2,t,tone[t],e.channel[t].character,t? -1:0,1);
-   knob(4,2,part,"GAIN",c.gain,0,1);knob(5,2,part,"PAN",c.pan,-1,1);
-  }else if(page==1){
-   for(int row=0;row<2;row++){
-    auto& sp=e.channel[8+row];
-    knob(0,row,8+row,row?"SP2 ATK":"SP1 ATK",sp.attack,0,1);
-    knob(1,row,8+row,"DECAY",sp.decayPercent,25,400);
-    knob(2,row,8+row,"TUNE",sp.tune,-12,12);
-    knob(3,row,8+row,"GAIN",sp.gain,0,1);
-    knob(4,row,8+row,"PAN",sp.pan,-1,1);
-    txt(1035,130+134*row,e.ready(row)?(row?"SP2.WAV":"SP1.WAV"):"EMPTY",4);
-   }
+  if(page<2||(page==2&&part!=10)){
+   strip(0);
+   const char* tone[]={"DRIVE","SNAPPY","DETUNE","DETUNE"};
+   if(part<4)knob(0,2,part,tone[part],c.character,part?-1:0,1);
+   if(part==8||part==9){
+    knob(0,2,part,"ATTACK",c.attack,0,1);
+    txt(440,388,e.ready(part-8)?(part==8?"SP1.WAV":"SP2.WAV"):"EMPTY");
+   }else if(page==1)txt(937,155,"SELECT SP1 OR SP2");
+   if(page==2)txt(937,155,"SELECT MULTI");
+   knob(0,1,part,"DELAY",fx.delay,0,1);knob(1,1,part,"REVERB",fx.reverb,0,1);
+   knob(2,1,part,"FX DRIVE",fx.drive,0,1);
+   txt(940,270,names[part],6,0xff7685);
   }else if(page==2){
    const char* modes[]={"VPM","NOISE","USER"};
    const char* eg[]={"AR","ASR","GATE"};
@@ -156,6 +165,28 @@ struct Panel {
     }
    }
   }else if(page==3){
+   auto& seq=e.sequencer;auto& tr=seq.track[part];auto& h=tr.pattern[bank*16+cursor];
+   vals[0]=e.patterns.slot+1;vals[2]=tr.length;vals[3]=tr.rate;vals[4]=cursor+1;
+   vals[5]=std::round(100*h.velocity);vals[6]=std::round(100*h.probability);
+   vals[7]=h.offset;vals[8]=h.ratchet;vals[9]=h.alternate;vals[10]=h.ramp;vals[11]=seq.swing;
+   const char* rates[]={"1-8","1-16","1-32"};
+   const char* masks[]={"ALL","10","01","100","010","110","001","101","011","1000","0100","1100","0010","1010","0110","1110","0001","1001","0101","1101","0011","1011","0111"};
+   knob(0,0,11,"SLOT",vals[0],1,16);knob(1,0,11,"ALL LEN",vals[1],1,64);
+   knob(2,0,11,"LENGTH",vals[2],1,64);knob(3,0,11,"RATE",vals[3],0,2,rates[tr.rate]);
+   key(646,112,148,"TRIPLET",tr.triplet);key(802,112,148,"POLY",tr.poly);
+   key(958,112,148,"SYNC");key(1114,112,148,"RANDOM");
+   const char* titles[]={"STEP","VEL","CHANCE","OFFSET","RATCHET","ALT","RAMP","SWING"};
+   int lo[]={1,0,0,-50,1,0,-100,0},hi[]={16,100,100,49,4,22,100,49};
+   for(int i=0;i<8;i++)knob(i,1,11,titles[i],vals[4+i],lo[i],hi[i],i==5?masks[h.alternate]:nullptr);
+   const char* acts[]={"SAVE","LOAD","CLR PART","CLR ALL","COPY","PASTE"};
+   for(int i=0;i<6;i++)key(18+156*i,378,152,acts[i]);
+   txt(1099,400,status,2);
+  }else if(page==4){
+   knob(0,0,11,"DELAY",fx.delay,0,1);knob(1,0,11,"TIME",fx.time,.01f,1);
+   knob(2,0,11,"FDBK",fx.feedback,0,.92f);knob(3,0,11,"REVERB",fx.reverb,0,1);
+   knob(4,0,11,"ROOM",fx.room,0,1);knob(5,0,11,"DRIVE",fx.drive,0,1);
+   strip(1);
+  }else{
    strip(0);
    key(20,265,165,"MOTION",motion.enabled);key(194,265,132,"REC",motion.record);
    key(335,265,143,lanes[motion.lane]);key(488,265,143,"CLEAR");
@@ -165,37 +196,26 @@ struct Panel {
     box(665+i*36,105,29,260,0x343238);
     if(v)box(665+i*36,365-v,29,v,0xe45368);
    }
-  }else if(page==4){
-   knob(0,0,11,"DELAY",fx.delay,0,1);knob(1,0,11,"TIME",fx.time,.01f,1);
-   knob(2,0,11,"FDBK",fx.feedback,0,.92f);knob(3,0,11,"REVERB",fx.reverb,0,1);
-   knob(4,0,11,"ROOM",fx.room,0,1);knob(5,0,11,"DRIVE",fx.drive,0,1);
-   strip(1);
-  }else{
-   for(unsigned t=0;t<11;t++){
-    int col=t%6,row=t/6;
-    knob(col,row,t,names[t],e.channel[t].gain,0,1);
-   }
-   knob(5,1,part,"PAN",c.pan,-1,1);
-   txt(1080,176,"MIXER",4);
-   txt(1080,238,names[part],4,0xff6976);
   }
-  if(page!=2||m.mode!=2||m.shape==0){
+  if(page!=3&&(page!=2||part!=10||m.mode!=2||m.shape==0)){
    knob(6,2,11,"BPM",tempo,40,250);
    knob(7,2,11,"MASTER",volume,0,1);
   }
   for(int i=0;i<4;i++){char a[]={char('A'+i),0};key(16+i*84,501,78,a,bank==unsigned(i));}
   key(356,501,124,"MUTE",c.mute);key(487,501,124,"SOLO",c.solo);
   key(618,501,148,"FOLLOW",follow);
-  box(779,501,485,60,0x080a10);
+  const char* modes[]={"PAD PLAY","PAD MUTE","PAD SOLO","PAD PART","PAD STEP","PAD SLOT"};
+  key(779,501,188,modes[mode],mode!=0);
+  box(973,501,291,60,0x080a10);
   char buf[40];
   std::snprintf(buf,sizeof buf,"%s %s  %d BPM",motion.record?"REC":pages[page],names[part],int(tempo));
-  txt(1020,520,buf,3,motion.record?0xff6976:0xd9e8fc);
+  txt(1119,520,audio?buf:"NO AUDIO",2,motion.record?0xff6976:0xd9e8fc);
   for(unsigned i=0;i<11;i++)key(16+114*i,576,108,names[i],part==i);
   for(int i=0;i<16;i++){
    bool on=e.sequencer.track[part].pattern[bank*16+i].on;
    int x=16+i*78;
    disk(x+36,666,10,on?0xfb445a:0x552931);
-   box(x,689,72,92,on?0xa02239:i%4==0?0x55535a:0x39383e);
+   box(x,679,76,108,on?0xa02239:i%4==0?0x55535a:0x39383e);
    std::snprintf(buf,sizeof buf,"%u",1+bank*16+i);
    txt(x+37,721,buf,4);
   }
@@ -204,6 +224,21 @@ struct Panel {
   if(drag<0)return;
   auto& k=controls[drag];
   *k.value=std::clamp(base+(origin-y)*(k.hi-k.lo)/240.f,k.lo,k.hi);
+  if(page==3){
+   int id=int(k.value-vals),v=int(std::round(*k.value));*k.value=v;
+   auto& seq=e.sequencer;auto& tr=seq.track[part];auto& h=tr.pattern[bank*16+cursor];
+   status="";
+   switch(id){
+    case 0:e.patterns.slot=v-1;break;
+    case 1:for(auto& t:seq.track)t.length=v;break;
+    case 2:tr.length=v;break;case 3:tr.rate=v;break;case 4:cursor=v-1;break;
+    case 5:h.velocity=v*.01f;break;case 6:h.probability=v*.01f;break;
+    case 7:h.offset=v;break;case 8:h.ratchet=v;break;case 9:h.alternate=v;break;
+    case 10:h.ramp=v;break;case 11:seq.swing=v;break;
+   }
+   if(id>=1&&id<=3)seq.rewind();else seq.changed();
+   return;
+  }
   auto& m=e.multi;
   if(k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg||k.value==&m.lfo||k.value==&m.shape||k.value==&m.filter||k.value==&m.envShape)
    *k.value=std::round(*k.value);
@@ -216,6 +251,17 @@ struct Panel {
  void midi(unsigned note,unsigned velocity){
   if(note>127||note<36)return;
   if(!velocity){if(note>46)e.multi.off(int(note));return;}
+  if(mode&&note<=51){
+   unsigned n=note-36;
+   if(mode==4)flip(n);
+   else if(mode==5)load(n);
+   else if(n<11){
+    if(mode==1)e.channel[n].mute=!e.channel[n].mute;
+    if(mode==2)e.channel[n].solo=!e.channel[n].solo;
+    if(mode==3&&!e.motion.record&&drag<0)part=n;
+   }
+   return;
+  }
   if(note>46){e.trigger(10,velocity/127.f,int(note));return;}
   if(follow&&!e.motion.record&&drag<0)part=note-36;
   e.trigger(note-36,velocity/127.f);
@@ -234,19 +280,40 @@ struct Panel {
    if(x>=16&&x<352)bank=(x-16)/84;
    if(x>=356&&x<480)e.channel[part].mute=!e.channel[part].mute;
    if(x>=487&&x<611)e.channel[part].solo=!e.channel[part].solo;
+   if(x>=779&&x<967)mode=(mode+1)%6;
    if(x>=618&&x<766)follow=!follow;
    return;
   }
   if(y>=576&&y<638&&x>=16&&x<1270){select((x-16)/114);return;}
   if(y>=649&&y<789&&x>=16&&x<1264){
-   unsigned step=bank*16+(x-16)/78;
-   auto& t=e.sequencer.track[part];
-   t.pattern[step].on=!t.pattern[step].on;
-   t.length=std::max(t.length,step+1);
-   if(t.pattern[step].on&&!play)e.trigger(part,.85f);
+   flip((x-16)/78);
+   if(e.sequencer.track[part].pattern[bank*16+cursor].on&&!play)e.trigger(part,.85f);
    return;
   }
-  if(page==3&&y>=265&&y<327){
+  if(page==3){
+   auto& seq=e.sequencer;auto& tr=seq.track[part];
+   if(y>=112&&y<174&&x>=646&&x<1262){
+    switch((x-646)/156){
+     case 0:tr.triplet=!tr.triplet;seq.rewind();break;
+     case 1:tr.poly=!tr.poly;seq.rewind();break;
+     case 2:seq.sync(part);break;
+     case 3:e.randomPart(part);break;
+    }
+    return;
+   }
+   if(y>=378&&y<440&&x>=18&&x<954){
+    switch((x-18)/156){
+     case 0:e.patterns.save(seq,e.motion);status=e.patterns.writeFile("Patterns.jdp")?"SAVED":"DISK ERROR";break;
+     case 1:load(e.patterns.slot);break;
+     case 2:jerzy::Patterns::clear(seq,e.motion,part);status="PART CLEARED";break;
+     case 3:jerzy::Patterns::clear(seq,e.motion,11);status="ALL CLEARED";break;
+     case 4:e.copySource=part;status="SOURCE SET";break;
+     case 5:if(e.copySource>=0){e.copyPart(e.copySource,part);status="PASTED";}break;
+    }
+    return;
+   }
+  }
+  if(page==5&&y>=265&&y<327){
    auto& m=e.motion;
    if(x>=20&&x<185)m.enabled=!m.enabled;
    if(x>=194&&x<326){m.record=!m.record;m.target=part;}
@@ -258,7 +325,7 @@ struct Panel {
    const auto& k=controls[i];
    if(std::abs(x-k.x)>67||std::abs(y-k.y)>54)continue;
    drag=i;origin=y;base=*k.value;
-   if(k.track<11)select(k.track);
+   if(k.track<11&&!play)select(k.track);
    return;
   }
  }

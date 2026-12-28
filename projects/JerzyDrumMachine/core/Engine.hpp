@@ -3,7 +3,7 @@
 #include "Multi.hpp"
 #include "Effects.hpp"
 #include "Motion.hpp"
-#include "Sequencer.hpp"
+#include "Patterns.hpp"
 #include <array>
 #include <cstddef>
 namespace jerzy {
@@ -14,6 +14,22 @@ public:
  inline static constexpr std::array<unsigned,9> synthParts{0,1,2,3,4,5,6,7,10};
  Multi multi;
  Effects fx;
+ std::array<Effects,11> inserts;
+ Patterns patterns;
+ int copySource=-1;
+ void copyPart(unsigned from,unsigned to){
+  if(from>=11||to>=11)return;
+  sequencer.track[to]=sequencer.track[from];
+  for(int i=0;i<256;i++)motion.data[to*256+i]=motion.data[from*256+i].load();
+  sequencer.sync(to);
+ }
+ void randomPart(unsigned t){
+  for(auto& h:sequencer.track[t].pattern){
+   randomSeed^=randomSeed<<13;randomSeed^=randomSeed>>17;randomSeed^=randomSeed<<5;
+   h.on=randomSeed%100<30;
+  }
+ }
+ uint32_t randomSeed=917513;
  Motion motion;
  Sequencer sequencer;
  std::array<Wav,2> files;
@@ -42,6 +58,7 @@ public:
   rate=std::isfinite(sr)?std::clamp(sr,8000.,384000.):48000.;
   sequencer.prepare(rate);multi.sr=rate;multi.reset();fx.prepare(unsigned(rate));active=false;
   for(auto& v:voices) v.prepare(rate);
+  for(auto& effect:inserts)effect.prepare(unsigned(rate));
   for(auto& s:samples) s.playing=false;
  }
  // Caller owns immutable mono PCM; bind only with audio processing stopped.
@@ -64,7 +81,7 @@ public:
   if(part==10){multi.hit(velocity,pitch,duration,key);return;}
   voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0);
  }
- void stop() {active=false;multi.reset();fx.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
+ void stop() {active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
  Frame process() {
   sequencer.process([this](unsigned t,unsigned,float v){trigger(t,v,-1,true);},
    [this](unsigned t,unsigned s){
@@ -93,11 +110,14 @@ public:
     }
    } else x=i==10?multi.process():voices[i].process();
    const auto& c=channel[i];
-   if(c.mute||(solo&&!c.solo))continue;
+   bool silenced=c.mute||(solo&&!c.solo);
    const auto& mix=active?automated[i]:c;
    float pan=bounded(mix.pan,-1,1),g=bounded(mix.gain,0,1);
-   out.left+=x*g*std::sqrt((1-pan)*.5f);
-   out.right+=x*g*std::sqrt((1+pan)*.5f);
+   float l=x*g*std::sqrt((1-pan)*.5f),r=x*g*std::sqrt((1+pan)*.5f);
+   auto& effect=inserts[i];
+   if(effect.delay||effect.reverb||effect.drive)effect.process(l,r);
+   else effect.reset();
+   if(!silenced){out.left+=l;out.right+=r;}
   }
   fx.process(out.left,out.right);
   out.left=std::tanh(out.left);out.right=std::tanh(out.right);return out;

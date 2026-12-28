@@ -23,21 +23,36 @@ static void label(SDL_Renderer* r,int x,int y,const char* str,int scale=4){
 }
 int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
- if(SDL_Init(SDL_INIT_VIDEO)<0)return 1;
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.3.1",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ if(SDL_Init(SDL_INIT_VIDEO)<0){std::fprintf(stderr,"Video: %s\n",SDL_GetError());return 1;}
+ std::fprintf(stderr,"SDL driver: %s\n",SDL_GetCurrentVideoDriver());
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.4.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
- if(!r){SDL_Quit();return 1;}
+ if(!r){std::fprintf(stderr,"Window/renderer: %s\n",SDL_GetError());SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
  snd_pcm_t* pcm=nullptr;
- int rc=snd_pcm_open(&pcm,argv[1],SND_PCM_STREAM_PLAYBACK,0);
+ int rc=snd_pcm_open(&pcm,argv[1],SND_PCM_STREAM_PLAYBACK,SND_PCM_NONBLOCK);
+ if(rc>=0)rc=snd_pcm_nonblock(pcm,0);
  if(rc>=0)rc=snd_pcm_set_params(pcm,SND_PCM_FORMAT_FLOAT_LE,SND_PCM_ACCESS_RW_INTERLEAVED,2,44100,1,40000);
- if(rc<0){std::fprintf(stderr,"%s\n",snd_strerror(rc));if(pcm)snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return 1;}
+ bool s16=false;
+ if(rc<0&&pcm){
+  rc=snd_pcm_set_params(pcm,SND_PCM_FORMAT_S16_LE,SND_PCM_ACCESS_RW_INTERLEAVED,2,44100,1,40000);
+  s16=rc>=0;
+ }
+ if(rc<0){
+  std::fprintf(stderr,"ALSA %s: %s. Editor only.\n",argv[1],snd_strerror(rc));
+  if(pcm)snd_pcm_close(pcm);
+  pcm=nullptr;rc=0;
+ }
  jerzy::Engine e;e.prepare(44100);jerzy::factoryPattern(e);e.loadContent("Content");
  bool run=true,play=false;unsigned bank=0,part=0;
  const char* names[]={"KICK","SNARE","LO TOM","HI TOM","CL HAT","OP HAT","RIM","CLAP",e.ready(0)?"SP1":"EMPTY1",e.ready(1)?"SP2":"EMPTY2","MULTI"};
  Panel panel(e,part,bank,play);
+ panel.audio=pcm!=nullptr;
+ if(e.patterns.readFile("Patterns.jdp"))panel.load(e.patterns.slot);
+ else e.patterns.save(e.sequencer,e.motion);
+ std::fprintf(stderr,"Editor ready. Audio %s\n",pcm?(s16?"S16":"float"):"disabled");
  SDL_Texture* texture=SDL_CreateTexture(r,SDL_PIXELFORMAT_RGB888,SDL_TEXTUREACCESS_STREAMING,1280,800);
- if(!texture){snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return 1;}
+ if(!texture){std::fprintf(stderr,"Texture: %s\n",SDL_GetError());if(pcm)snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return 1;}
  bool dirty=true;
  const bool smoke=std::getenv("DRUMLOG_SMOKE")!=nullptr;
  std::array<float,256*2> b{};
@@ -72,6 +87,7 @@ int main(int argc,char** argv){
   }
  };
  if(smoke){
+  if(!pcm)return 6;
   panel.draw();
   click(94,404);panel.move(284);
   if(e.channel[0].character!=.5f)return 4;
@@ -84,7 +100,7 @@ int main(int argc,char** argv){
  Uint32 refresh=0;
  while(run){
   if(midi.poll(panel))dirty=true;
-  if(panel.page==3&&e.motion.record&&play&&Sint32(SDL_GetTicks()-refresh)>=0){
+  if(panel.page==5&&e.motion.record&&play&&Sint32(SDL_GetTicks()-refresh)>=0){
    dirty=true;refresh=SDL_GetTicks()+80;
   }
   SDL_Event ev;
@@ -142,8 +158,11 @@ int main(int argc,char** argv){
   }
   if(smoke)run=false;
   for(unsigned i=0;i<256;++i){auto f=e.process();b[2*i]=f.left*panel.volume;b[2*i+1]=f.right*panel.volume;}
+  if(!pcm){SDL_Delay(6);continue;}
+  std::array<int16_t,512> ib{};
+  if(s16)for(size_t i=0;i<b.size();i++)ib[i]=int16_t(32767*std::clamp(b[i],-1.f,1.f));
   unsigned pos=0;
-  while(pos<256){auto n=snd_pcm_writei(pcm,b.data()+2*pos,256-pos);if(n<0){if(snd_pcm_recover(pcm,int(n),1)<0){rc=-1;run=false;break;}}else if(n==0){rc=-1;run=false;break;}else pos+=unsigned(n);}
+  while(pos<256){auto n=snd_pcm_writei(pcm,s16?static_cast<void*>(ib.data()+2*pos):static_cast<void*>(b.data()+2*pos),256-pos);if(n<0){if(snd_pcm_recover(pcm,int(n),1)<0){rc=-1;run=false;break;}}else if(n==0){rc=-1;run=false;break;}else pos+=unsigned(n);}
  }
- e.stop();SDL_DestroyTexture(texture);snd_pcm_drop(pcm);snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return rc<0?1:0;
+ e.stop();SDL_DestroyTexture(texture);if(pcm){snd_pcm_drop(pcm);snd_pcm_close(pcm);}SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return rc<0?1:0;
 }

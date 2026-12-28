@@ -24,16 +24,17 @@ public:
  MidiIn& operator=(const MidiIn&)=delete;
  bool poll(Panel& p){
   if(!seq)return false;
-  unsigned previous=p.part;
+  bool received=false;
   for(int n=0;n<64;++n){
    snd_seq_event_t* ev=nullptr;
    if(snd_seq_event_input(seq,&ev)<0||!ev)break;
+   if(ev->type==SND_SEQ_EVENT_NOTEON)received=true;
    if(ev->type==SND_SEQ_EVENT_NOTEON||ev->type==SND_SEQ_EVENT_NOTEOFF)
     p.midi(ev->data.note.note,ev->type==SND_SEQ_EVENT_NOTEON?ev->data.note.velocity:0);
    if(ev->type==SND_SEQ_EVENT_CONTROLLER&&(ev->data.control.param==120||ev->data.control.param==123))
     p.e.multi.reset();
    snd_seq_free_event(ev);
   }
-  return p.part!=previous;
+  return received;
  }
 };

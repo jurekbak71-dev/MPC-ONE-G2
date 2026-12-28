@@ -12,47 +12,65 @@
           "overlay": "menu"
         },
         {
-          "param": "Pad Follow",
-          "widget": "switch"
+          "param": "Pad Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Bank",
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
           "param": "Pattern",
           "widget": "switch"
         },
         {
-          "param": "Master",
+          "param": "Tune",
           "widget": "knob"
         },
         {
-          "param": "BD Drive",
+          "param": "Decay",
           "widget": "knob"
         },
         {
-          "param": "SD Snappy",
+          "param": "Gain",
           "widget": "knob"
         },
         {
-          "param": "LT Detune",
+          "param": "Pan",
           "widget": "knob"
         },
         {
-          "param": "HT Detune",
+          "param": "Velocity",
           "widget": "knob"
         },
         {
-          "param": "Closed Hat Decay",
+          "param": "Chance",
           "widget": "knob"
         },
         {
-          "param": "Open Hat Decay",
+          "param": "Ratchet",
           "widget": "knob"
         },
         {
-          "param": "Rim Decay",
+          "param": "Offset",
           "widget": "knob"
         },
         {
-          "param": "Clap Decay",
+          "param": "Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Solo",
+          "widget": "switch"
+        },
+        {
+          "param": "Pad Follow",
+          "widget": "switch"
+        },
+        {
+          "param": "Step",
           "widget": "knob"
         }
       ]
@@ -66,55 +84,65 @@
           "overlay": "menu"
         },
         {
-          "param": "Pad Follow",
-          "widget": "switch"
+          "param": "Pad Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Bank",
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
           "param": "Pattern",
           "widget": "switch"
         },
         {
-          "param": "Master",
+          "param": "Tune",
           "widget": "knob"
         },
         {
-          "param": "Sample 1 Gain",
+          "param": "Decay",
           "widget": "knob"
         },
         {
-          "param": "SP1 Attack",
+          "param": "Gain",
           "widget": "knob"
         },
         {
-          "param": "SP1 Decay",
+          "param": "Pan",
           "widget": "knob"
         },
         {
-          "param": "SP1 Tune",
+          "param": "Velocity",
           "widget": "knob"
         },
         {
-          "param": "Sample 2 Gain",
+          "param": "Chance",
           "widget": "knob"
         },
         {
-          "param": "SP2 Attack",
+          "param": "Ratchet",
           "widget": "knob"
         },
         {
-          "param": "SP2 Decay",
+          "param": "Offset",
           "widget": "knob"
         },
         {
-          "param": "SP2 Tune",
-          "widget": "knob"
+          "param": "Mute",
+          "widget": "switch"
         },
         {
-          "param": "Sample 1 Pan",
-          "widget": "knob"
+          "param": "Solo",
+          "widget": "switch"
         },
         {
-          "param": "Sample 2 Pan",
+          "param": "Pad Follow",
+          "widget": "switch"
+        },
+        {
+          "param": "Step",
           "widget": "knob"
         }
       ]
@@ -123,37 +151,70 @@
       "name": "MULTI",
       "controls": [
         {
-          "param": "Engine",
+          "param": "Part",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Note",
-          "widget": "knob"
-        },
-        {
-          "param": "Envelope",
+          "param": "Pad Mode",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Attack",
+          "param": "Bank",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pattern",
+          "widget": "switch"
+        },
+        {
+          "param": "Tune",
           "widget": "knob"
         },
         {
-          "param": "Release",
+          "param": "Decay",
           "widget": "knob"
         },
         {
-          "param": "Multi Gain",
+          "param": "Gain",
           "widget": "knob"
         },
         {
-          "param": "Multi Tune",
+          "param": "Pan",
           "widget": "knob"
         },
         {
-          "param": "Multi Decay",
+          "param": "Velocity",
+          "widget": "knob"
+        },
+        {
+          "param": "Chance",
+          "widget": "knob"
+        },
+        {
+          "param": "Ratchet",
+          "widget": "knob"
+        },
+        {
+          "param": "Offset",
+          "widget": "knob"
+        },
+        {
+          "param": "Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Solo",
+          "widget": "switch"
+        },
+        {
+          "param": "Pad Follow",
+          "widget": "switch"
+        },
+        {
+          "param": "Step",
           "widget": "knob"
         }
       ]
@@ -162,20 +223,182 @@
       "name": "SEQ",
       "controls": [
         {
-          "param": "Part",
+          "param": "Slot",
+          "widget": "knob"
+        },
+        {
+          "param": "Bank",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Pad Follow",
-          "widget": "switch"
+          "param": "Step",
+          "widget": "knob"
         },
         {
           "param": "Pattern",
           "widget": "switch"
         },
         {
-          "param": "Master",
+          "param": "All Length",
+          "widget": "knob"
+        },
+        {
+          "param": "Length",
+          "widget": "knob"
+        },
+        {
+          "param": "Rate",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Triplet",
+          "widget": "switch"
+        },
+        {
+          "param": "Velocity",
+          "widget": "knob"
+        },
+        {
+          "param": "Chance",
+          "widget": "knob"
+        },
+        {
+          "param": "Offset",
+          "widget": "knob"
+        },
+        {
+          "param": "Ratchet",
+          "widget": "knob"
+        },
+        {
+          "param": "Alternate",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Ramp",
+          "widget": "knob"
+        },
+        {
+          "param": "Poly",
+          "widget": "switch"
+        },
+        {
+          "param": "Swing",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "FX",
+      "controls": [
+        {
+          "param": "Part",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pad Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Bank",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pattern",
+          "widget": "switch"
+        },
+        {
+          "param": "Part Delay",
+          "widget": "knob"
+        },
+        {
+          "param": "Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Part Feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Part Reverb",
+          "widget": "knob"
+        },
+        {
+          "param": "Part Room",
+          "widget": "knob"
+        },
+        {
+          "param": "Gain",
+          "widget": "knob"
+        },
+        {
+          "param": "Pan",
+          "widget": "knob"
+        },
+        {
+          "param": "Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Solo",
+          "widget": "switch"
+        },
+        {
+          "param": "Pad Follow",
+          "widget": "switch"
+        },
+        {
+          "param": "Step",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "MIX",
+      "controls": [
+        {
+          "param": "Part",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pad Mode",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Bank",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pattern",
+          "widget": "switch"
+        },
+        {
+          "param": "Tune",
+          "widget": "knob"
+        },
+        {
+          "param": "Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Gain",
+          "widget": "knob"
+        },
+        {
+          "param": "Pan",
           "widget": "knob"
         },
         {
@@ -194,104 +417,21 @@
         {
           "param": "Clear Lane",
           "widget": "switch"
-        }
-      ]
-    },
-    {
-      "name": "FX",
-      "controls": [
+        },
         {
-          "param": "Part",
-          "widget": "knob",
-          "overlay": "menu"
+          "param": "Mute",
+          "widget": "switch"
+        },
+        {
+          "param": "Solo",
+          "widget": "switch"
         },
         {
           "param": "Pad Follow",
           "widget": "switch"
         },
         {
-          "param": "Pattern",
-          "widget": "switch"
-        },
-        {
-          "param": "Master",
-          "widget": "knob"
-        },
-        {
-          "param": "Delay",
-          "widget": "knob"
-        },
-        {
-          "param": "Delay Time",
-          "widget": "knob"
-        },
-        {
-          "param": "Feedback",
-          "widget": "knob"
-        },
-        {
-          "param": "Master Drive",
-          "widget": "knob"
-        },
-        {
-          "param": "Reverb",
-          "widget": "knob"
-        },
-        {
-          "param": "Room",
-          "widget": "knob"
-        }
-      ]
-    },
-    {
-      "name": "MIX",
-      "controls": [
-        {
-          "param": "Kick Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Snare Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Low Tom Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "High Tom Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Closed Hat Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Open Hat Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Rim Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Clap Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Sample 1 Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Sample 2 Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Multi Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Master",
+          "param": "Step",
           "widget": "knob"
         }
       ]

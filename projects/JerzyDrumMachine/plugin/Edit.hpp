@@ -1,0 +1,140 @@
+// Included in Drumlog's private section. Legacy automation indices stay unchanged.
+enum Edit {
+ Pads=290,Slot,Bank,Cursor,Length,Rate,Triplet,Poly,Velocity,Chance,Offset,Repeat,Alt,Ramp,
+ Gain,Pan,Tune,Decay,Mute,Solo,Color,Attack,Delay,Time,Feedback,Reverb,Room,Drive,
+ Save,Load,ClearPart,ClearAll,Sync,Copy,Paste,Random,AllLength,Swing,Step0,Insert0=Step0+16,Count=Insert0+66
+};
+using BankData=jerzy::Patterns;
+using Image=BankData::Image;
+std::vector<std::atomic<uint8_t>> snapshots=std::vector<std::atomic<uint8_t>>(17*BankData::size);
+BankData staging;
+std::array<float,Insert0> last{};
+bool restoringBank=false;
+int oldPart=0,oldBank=0,oldCursor=0;
+void publish(unsigned slot){
+ auto& src=engine.patterns.slots[slot];
+ for(size_t k=0;k<src.size();++k)snapshots[slot*src.size()+k].store(src[k],std::memory_order_relaxed);
+}
+void snapshot(){
+ engine.patterns.slots[16]=BankData::capture(engine.sequencer,engine.motion);publish(16);
+}
+void initEdit(){
+ auto choice=[this](const char* id,std::vector<std::string> opts,int init=0){addParam(mpc::choiceParam(id,id,opts,init));};
+ auto number=[this](const char* id,int lo,int hi,int value){addParam(mpc::intParam(id,id,lo,hi,value));};
+ auto button=[this](const char* id,bool value=false){addParam(mpc::boolParam(id,id,value));};
+ auto knob=[this](const char* id,float lo,float hi,float value){addParam(mpc::floatParam(id,id,lo,hi,value));};
+ choice("Pad Mode",{"Play","Mute","Solo","Select","Steps","Patterns"});
+ number("Slot",1,16,1);choice("Bank",{"A","B","C","D"});number("Step",1,16,1);
+ number("Length",1,64,16);choice("Rate",{"1/8","1/16","1/32"},1);
+ button("Triplet");button("Poly",true);
+ number("Velocity",0,100,80);number("Chance",0,100,100);number("Offset",-50,49,0);
+ number("Ratchet",1,4,1);
+ choice("Alternate",{"Always","10","01","100","010","110","001","101","011",
+  "1000","0100","1100","0010","1010","0110","1110","0001","1001","0101","1101","0011","1011","0111"});
+ number("Ramp",-100,100,0);
+ knob("Gain",0,1,.65f);knob("Pan",-1,1,0);knob("Tune",-12,12,0);knob("Decay",25,400,100);
+ button("Mute");button("Solo");knob("Character",-1,1,0);knob("Sample Attack",0,1,0);
+ const char* labels[]={"Part Delay","Time","Part Feedback","Part Reverb","Part Room","Drive"};
+ float low[]={0,.01f,0,0,0,0},high[]={1,1,.92f,1,1,1},initial[]={0,.25f,.35f,0,.55f,0};
+ for(int k=0;k<6;k++)knob(labels[k],low[k],high[k],initial[k]);
+ for(auto label:{"Save","Load","Clear Part","Clear Pattern","Sync","Copy","Paste","Random"})button(label);
+ number("All Length",1,64,16);number("Swing",0,49,0);
+ for(int k=0;k<16;k++)button(("Hit "+std::to_string(k+1)).c_str(),engine.sequencer.track[0].pattern[k].on);
+ for(int t=0;t<11;t++)for(int k=0;k<6;k++)
+  knob(("P"+std::to_string(t+1)+" "+labels[k]).c_str(),low[k],high[k],initial[k]);
+ tuneId[8]=48;tuneId[9]=51;decayId[8]=47;decayId[9]=50;
+ choice("Multi Edit",{"Source","VPM Noise","Wave","Filter","LFO"});
+ for(auto& x:snapshots)x.store(0);
+ engine.patterns.save(engine.sequencer,engine.motion);publish(0);snapshot();
+ for(int i=Pads;i<Insert0;i++)last[i]=get(i);
+}
+void put(int i,float v){
+ if(std::abs(get(i)-v)>.0001f){set(i,v);notifyHostParameterChanged(i);}
+}
+void writeHits(){
+ for(int t=0;t<11;t++)for(int k=0;k<16;k++)put(firstStep+t*16+k,engine.sequencer.track[t].pattern[k].on);
+}
+void recall(int slot){
+ engine.patterns.slot=slot;engine.patterns.recall(engine.sequencer,engine.motion);
+ writeHits();snapshot();put(Slot,slot+1);put(Swing,engine.sequencer.swing);
+}
+void edit(bool refresh=false){
+ auto& seq=engine.sequencer;
+ int t=getInt(73),b=getInt(Bank),k=getInt(Cursor)-1;
+ if(!refresh&&t==oldPart&&b==oldBank){
+  for(int j=0;j<16;j++)if(get(Step0+j)!=last[Step0+j]){k=j;put(Cursor,j+1);break;}
+ }
+ auto& tr=seq.track[t];auto& h=tr.pattern[b*16+k];
+ auto changed=[&](int i){return !refresh&&get(i)!=last[i];};
+ auto command=[&](int i){return changed(i)&&getBool(i);};
+ bool replace=false,dirty=false;
+ engine.patterns.slot=getInt(Slot)-1;
+ if(command(Load)){recall(engine.patterns.slot);replace=true;}
+ if(command(ClearAll)||command(ClearPart)){
+  BankData::clear(seq,engine.motion,command(ClearAll)?11:t);replace=dirty=true;
+ }
+ if(command(Copy))engine.copySource=t;
+ if(command(Paste)&&engine.copySource>=0){engine.copyPart(engine.copySource,t);replace=dirty=true;}
+ if(command(Random)){engine.randomPart(t);replace=dirty=true;}
+ if(command(Sync))seq.sync(t);
+ if(replace)writeHits();
+ if(changed(AllLength)){
+  for(auto& row:seq.track)row.length=getInt(AllLength);
+  seq.rewind();dirty=true;
+ }
+ if(changed(Swing)){seq.swing=getInt(Swing);dirty=true;}
+ bool newPart=t!=oldPart||refresh;
+ bool newPage=newPart||b!=oldBank||replace;
+ bool newStep=newPage||k!=oldCursor;
+ auto field=[&](int i,auto& value,bool reset,float multiplier=1.f){
+  if(changed(i)&&!reset){value=get(i)/multiplier;dirty=true;}
+  else put(i,value*multiplier);
+ };
+ field(Length,tr.length,replace||newPart||changed(AllLength));
+ field(Rate,tr.rate,replace||newPart);field(Triplet,tr.triplet,replace||newPart);field(Poly,tr.poly,replace||newPart);
+ if(!newPart&&(changed(Length)||changed(Rate)||changed(Triplet)||changed(Poly)))seq.rewind();
+ field(Velocity,h.velocity,newStep,100);field(Chance,h.probability,newStep,100);
+ field(Offset,h.offset,newStep);field(Repeat,h.ratchet,newStep);field(Alt,h.alternate,newStep);field(Ramp,h.ramp,newStep);
+ for(int j=0;j<16;j++){
+  bool& on=tr.pattern[b*16+j].on;
+  if(changed(Step0+j)&&!newPage){
+   on=getBool(Step0+j);dirty=true;
+   if(!b)put(firstStep+16*t+j,on);
+   if(on&&tr.length<unsigned(b*16+j+1)){tr.length=b*16+j+1;put(Length,tr.length);seq.rewind();}
+  }else put(Step0+j,on);
+ }
+ auto link=[&](int alias,int target){
+  if(!newPart&&changed(alias))put(target,get(alias));
+  put(alias,get(target));
+ };
+ link(Gain,2+2*t);link(Pan,3+2*t);link(Tune,tuneId[t]);link(Decay,decayId[t]);
+ link(Mute,268+2*t);link(Solo,269+2*t);
+ if(t<4)link(Color,42+t);
+ if(t==8||t==9)link(Attack,t==8?46:49);
+ for(int j=0;j<6;j++)link(Delay+j,Insert0+6*t+j);
+ if(command(Save)){engine.patterns.save(seq,engine.motion);publish(engine.patterns.slot);}
+ if(dirty){snapshot();seq.changed();}
+ for(int i=Save;i<=Random;i++)if(getBool(i))put(i,0);
+ oldPart=t;oldBank=b;oldCursor=k;
+ for(int i=Pads;i<Insert0;i++)last[i]=get(i);
+}
+bool pad(int note,int velocity,int& selected){
+ if(note<36||note>51||!velocity)return false;
+ int n=note-36,mode=getInt(Pads);
+ if(!mode)return false;
+ if(mode==4){
+  int bank=getInt(Bank);auto& tr=engine.sequencer.track[selected];
+  auto& h=tr.pattern[bank*16+n];h.on=!h.on;
+  if(!bank)put(firstStep+16*selected+n,h.on);
+  if(h.on&&tr.length<unsigned(bank*16+n+1)){tr.length=bank*16+n+1;engine.sequencer.rewind();}
+  put(Cursor,n+1);snapshot();
+ }else if(mode==5){if(!engine.motion.record)recall(n);}
+ else if(n<11){
+  if(mode==3){if(!engine.motion.record)selected=n;}
+  else{
+   int id=268+2*n+(mode==2);put(id,!getBool(id));
+   engine.channel[n].mute=getBool(268+2*n);engine.channel[n].solo=getBool(269+2*n);
+  }
+ }
+ return true;
+}

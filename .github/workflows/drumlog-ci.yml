@@ -18,6 +18,8 @@ jobs:
           ./voice_test
           g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/features.cpp -o features
           ./features
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/pattern_test.cpp -o pattern_test
+          ./pattern_test
   arm64:
     runs-on: ubuntu-24.04
     steps:
