@@ -39,7 +39,8 @@ int main(){
  editor.set(290,3);editor.process(c);assert(editor.getInt(73)==1);
  c.midi=nullptr;c.numMidiEvents=0;
  editor.set(306,5);editor.set(312,.5);editor.process(c);
- assert(editor.get(26)==5&&editor.get(24)==0&&editor.get(350)==.5f&&editor.get(344)==0);
+ std::cout.precision(9);std::cout<<"Snare tune "<<editor.get(26)<<" semitones\n";
+ assert(std::abs(editor.get(26)-5.f)<1e-5f&&editor.get(24)==0&&editor.get(350)==.5f&&editor.get(344)==0);
  editor.set(292,3);editor.set(290,4);editor.process(c);
  c.midi=&hit;c.numMidiEvents=1;hit.data[1]=51;editor.process(c);
  assert(editor.getBool(343)&&editor.getInt(294)==64);

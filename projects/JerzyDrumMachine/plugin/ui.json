@@ -431,7 +431,7 @@
           "widget": "switch"
         },
         {
-          "param": "Step",
+          "param": "Master",
           "widget": "knob"
         }
       ]
