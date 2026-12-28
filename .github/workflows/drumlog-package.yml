@@ -25,7 +25,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, pathlib
-          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.2.0')
+          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.2.1')
           m=json.loads((root/'plugin.json').read_text())
           for key in ('file32','file64'):
               p=root/m[key]
@@ -33,16 +33,16 @@ jobs:
           assert (root/'Plugin Skins/TUI.json').is_file()
           assert (root/'Plugin Skins/Q-Links.json').is_file()
           import zipfile
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.2.0.zip','w',zipfile.ZIP_DEFLATED) as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.2.1.zip','w',zipfile.ZIP_DEFLATED) as z:
               for f in root.rglob('*'):
                   if f.is_file():
                       z.write(f,'VST2 Plugins/'+str(f.relative_to(root.parent)))
               z.write('sdk/LICENSE','LICENSE-inMusic.txt')
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.2.0.zip') as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.2.1.zip') as z:
               assert z.testzip() is None
               assert 'VST2 Plugins/'+root.name+'/plugin.json' in z.namelist()
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Plugin-v0.2.0-HARDWARE-UNTESTED
-          path: Jerzy-Drumlog-Plugin-v0.2.0.zip
+          name: Jerzy-Drumlog-Plugin-v0.2.1-HARDWARE-UNTESTED
+          path: Jerzy-Drumlog-Plugin-v0.2.1.zip

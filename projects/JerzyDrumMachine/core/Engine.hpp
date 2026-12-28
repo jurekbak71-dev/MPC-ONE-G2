@@ -6,7 +6,7 @@
 namespace jerzy {
 class Engine {
 public:
- struct Channel { float gain=.65f, pan=0; bool mute=false, solo=false; float tune=0, decayPercent=100; };
+ struct Channel { float gain=.65f, pan=0; bool mute=false, solo=false; float tune=0, decayPercent=100, character=0; };
  struct Frame { float left=0,right=0; };
  inline static constexpr std::array<unsigned,9> synthParts{0,1,2,3,4,5,6,7,10};
  Sequencer sequencer;
@@ -41,7 +41,7 @@ public:
   const auto& c=channel[part];
   const double pitch=std::exp2(bounded(c.tune,-12,12)/12.);
   const double duration=std::isfinite(c.decayPercent)?std::clamp(c.decayPercent,25.f,400.f)*.01:1.;
-  voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration);
+  voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0);
  }
  void stop() {sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
  Frame process() {

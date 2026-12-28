@@ -18,6 +18,8 @@ jobs:
           D=dist/jerzy-drumlog
           mkdir -p "$D"
           g++ -std=c++17 -O2 -Wall -Wextra -Werror "$P/screen.cpp" -lSDL2 -lasound -o "$D/drumlog-screen"
+          g++ -std=c++17 -Wall -Wextra -Werror "$P/../tests/panel_test.cpp" -o panel_test
+          ./panel_test
           cp "$P/launcher.json" "$P/start.sh" "$D/"
           chmod +x "$D/start.sh"
           python3 - <<'PY'
@@ -33,8 +35,8 @@ jobs:
           ldd "$D/drumlog-screen"
           SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 timeout 10 "$D/drumlog-screen" null
           sh -n "$D/start.sh"
-          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.2.0-EXPERIMENTAL.zip jerzy-drumlog)
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.2.1-EXPERIMENTAL.zip jerzy-drumlog)
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Launcher-v0.2.0-HARDWARE-UNTESTED
+          name: Jerzy-Drumlog-Launcher-v0.2.1-HARDWARE-UNTESTED
           path: dist/*.zip

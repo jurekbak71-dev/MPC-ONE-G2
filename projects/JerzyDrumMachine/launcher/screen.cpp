@@ -1,4 +1,4 @@
-#include "../core/FactoryPattern.hpp"
+#include "Panel.hpp"
 #include <SDL2/SDL.h>
 #include <alsa/asoundlib.h>
 #include <array>
@@ -24,7 +24,7 @@ static void label(SDL_Renderer* r,int x,int y,const char* str,int scale=4){
 int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0)return 1;
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.2.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.2.1",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -35,17 +35,21 @@ int main(int argc,char** argv){
  jerzy::Engine e;e.prepare(44100);jerzy::factoryPattern(e);
  bool run=true,play=false;unsigned bank=0,part=0;
  const char* names[]={"KICK","SNARE","LO TOM","HI TOM","CL HAT","OP HAT","RIM","CLAP","EMPTY1","EMPTY2","MULTI"};
+ Panel panel(e,part,bank,play);
+ SDL_Texture* texture=SDL_CreateTexture(r,SDL_PIXELFORMAT_RGB888,SDL_TEXTUREACCESS_STREAMING,1280,800);
+ if(!texture){snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return 1;}
  bool dirty=true;
  const bool smoke=std::getenv("DRUMLOG_SMOKE")!=nullptr;
  std::array<float,256*2> b{};
  auto click=[&](int x,int y){
   dirty=true;
   if(x<0||y<0||x>=1280)return;
+  if(!panel.grid){panel.down(x,y,run);return;}
   if(y<90){
    auto& c=e.channel[part];
    if(x<160){play=!play;if(play)e.sequencer.start();else e.stop();}
    else if(x<400)bank=unsigned(x-160)/60;
-   else if(x>=1120)run=false;
+   else if(x>=1120)panel.grid=false;
    else {
     if(x<470)c.tune=std::max(-12.f,c.tune-1);
     else if(x<650)c.tune=0;
@@ -68,19 +72,37 @@ int main(int argc,char** argv){
   }
  };
  if(smoke){
+  panel.draw();
+  click(109,443);panel.move(323);
+  if(e.channel[0].character!=.5f)return 4;
+  click(1120,480);
   click(40,250);click(690,45);click(1080,45);click(350,45);click(1230,140);
   if(part!=2||e.channel[2].tune!=1||e.channel[2].decayPercent!=105||!e.sequencer.track[0].pattern[63].on)return 3;
+  click(1150,40);if(panel.grid)return 5;
  }
  while(run){
   SDL_Event ev;
   while(SDL_PollEvent(&ev)){
    if(ev.type==SDL_WINDOWEVENT)dirty=true;
    if(ev.type==SDL_QUIT||(ev.type==SDL_KEYDOWN&&ev.key.keysym.sym==SDLK_ESCAPE))run=false;
+   if(ev.type==SDL_MOUSEMOTION&&!panel.grid&&panel.drag>=0){
+    panel.move(ev.motion.y);dirty=true;
+   }
+   if(ev.type==SDL_MOUSEBUTTONUP&&panel.drag>=0){
+    auto t=panel.controls[panel.drag].track;
+    panel.drag=-1;dirty=true;
+    if(t<11&&!play)e.trigger(t,.85f);
+   }
    if(ev.type==SDL_MOUSEBUTTONDOWN&&ev.button.button==SDL_BUTTON_LEFT)click(ev.button.x,ev.button.y);
   }
   if(dirty){
   dirty=false;
   SDL_SetRenderDrawColor(r,18,22,28,255);SDL_RenderClear(r);
+  if(!panel.grid){
+   panel.draw();
+   if(SDL_UpdateTexture(texture,nullptr,panel.pixels.data(),1280*sizeof(uint32_t))<0||
+      SDL_RenderCopy(r,texture,nullptr,nullptr)<0){rc=-1;break;}
+  }else{
   auto box=[&](int x,int y,int width,int height,int red,int green,int blue){SDL_Rect a{x,y,width,height};SDL_SetRenderDrawColor(r,red,green,blue,255);SDL_RenderFillRect(r,&a);};
   box(6,10,148,72,play?145:20,play?50:115,70);
   label(r,34,32,play?"STOP":"PLAY",6);
@@ -97,7 +119,7 @@ int main(int argc,char** argv){
   label(r,486,36,buf);
   std::snprintf(buf,sizeof buf,"DECAY %d PC",int(e.channel[part].decayPercent));
   label(r,820,36,buf);
-  box(1120,10,154,72,150,45,45);label(r,1150,32,"EXIT",6);
+  box(1120,10,154,72,150,45,45);label(r,1134,32,"PANEL",6);
   for(unsigned t=0;t<11;++t){
    int y=120+int(t)*60;
    box(6,y,132,54,t==part?155:40,t==part?85:55,55);
@@ -109,12 +131,13 @@ int main(int argc,char** argv){
     box(x,y,64,54,on?220:step%4?45:65,on?145:55,on?45:65);
    }
   }
+  }
   SDL_RenderPresent(r);
   }
   if(smoke)run=false;
-  for(unsigned i=0;i<256;++i){auto f=e.process();b[2*i]=f.left;b[2*i+1]=f.right;}
+  for(unsigned i=0;i<256;++i){auto f=e.process();b[2*i]=f.left*panel.volume;b[2*i+1]=f.right*panel.volume;}
   unsigned pos=0;
   while(pos<256){auto n=snd_pcm_writei(pcm,b.data()+2*pos,256-pos);if(n<0){if(snd_pcm_recover(pcm,int(n),1)<0){rc=-1;run=false;break;}}else if(n==0){rc=-1;run=false;break;}else pos+=unsigned(n);}
  }
- e.stop();snd_pcm_drop(pcm);snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return rc<0?1:0;
+ e.stop();SDL_DestroyTexture(texture);snd_pcm_drop(pcm);snd_pcm_close(pcm);SDL_DestroyRenderer(r);SDL_DestroyWindow(w);SDL_Quit();return rc<0?1:0;
 }
