@@ -1,0 +1,27 @@
+name: Jerzy MPC Transfer 0.5.0
+on:
+  push:
+    branches: [feature/jerzy-transfer-050]
+jobs:
+  ssh-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: sudo apt-get update && sudo apt-get install -y openssh-server
+      - run: sh file-transfer/test-loopback.sh
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Windows
+        shell: powershell
+        working-directory: file-transfer
+        run: .\build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jerzy-transfer-windows
+          path: file-transfer/bin/Jerzy-MPC-Transfer-0.5.0.zip
+          if-no-files-found: error
