@@ -12,8 +12,8 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=ql['Screen Mode Q-Links']['map']
 # Function keys correspond to percussion families. Repeated presses cycle sub-tabs.
-groups=[[0,8,9,10,11],[1,12,13,14,15],[2,16,17],[3,18],[4,6,7],[5]]
-assert sorted(sum(groups,[]))==list(range(len(tabs))) and len(tabs)==len(maps)==19
+groups=[[0,8,9,10,11],[1,12,13,14,15],[2,16,17],[3,19,18],[4,6,7],[5]]
+assert sorted(sum(groups,[]))==list(range(len(tabs))) and len(tabs)==len(maps)==20
 for fn,group in enumerate(groups):
  for sub,i in enumerate(group):
   tabs[i].update(fnKeyIndex=fn,fnKeySubIndex=sub)

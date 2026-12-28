@@ -42,6 +42,15 @@ int main(){
    }
    assert(energy>.001);
   }
+  for(int wave=1;wave<=9;wave++){
+   e.stop();e.multi.shape=wave;e.multi.filter=wave%3;e.multi.lfo=wave%7;
+   e.multi.pitchLFO=.5f;e.multi.cutEG=.75f;e.multi.resonance=1;e.trigger(10,1,60);
+   double energy=0;
+   for(int i=0;i<sr/10;i++){
+    auto x=e.process().left;assert(std::isfinite(x));energy+=x*x;
+   }
+   assert(energy>.001);
+  }
   e.multi.eg=2;e.trigger(10,1,60);e.process();e.multi.off(60);
   e.stop();e.trigger(10,1,60);e.process();e.multi.off(60);assert(e.process().left==0);
   for(int kind=0;kind<3;++kind){
@@ -60,7 +69,7 @@ int main(){
   e.motion.clear(0,0);e.sequencer.start();e.process();assert(e.automated[0].tune==0);
   bool running=true,playing=false;unsigned bank=0,part=0;
   Panel panel(e,part,bank,playing);
-  for(unsigned page=0;page<8;++page){
+  for(unsigned page=0;page<12;++page){
    panel.page=page;panel.draw();assert(panel.count<=32);
    for(int k=0;k<panel.count;k++){
     auto a=panel.controls[k];panel.down(a.x,a.y,running);assert(panel.drag==k);

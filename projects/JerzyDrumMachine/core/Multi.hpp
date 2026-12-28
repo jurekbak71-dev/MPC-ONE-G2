@@ -7,6 +7,8 @@ struct Multi {
  float mode=0,note=64,index=.4f,ratio=4,noise=0,mod=.3f,eg=0,attack=0,release=.3f;
  float algo=0,color=.5f,peak=.25f,morph=.5f;
  Wav user;
+ float shape=0,detune=.08f,balance=.5f,filter=0,cutoff=.6f,keytrack=0,resonance=.25f;
+ float pitchEG=0,cutEG=0,lfo=0,speed=2,pitchLFO=0,cutLFO=0,envTime=.2f,envShape=0;
  struct Filter {
   double s1=0,s2=0;
   double tick(double x,double g,double k,int type){
@@ -22,6 +24,8 @@ struct Multi {
   int key=-1,mode=0,algo=0,eg=0;
   bool releasing=false;
   Filter a,b;
+  double second=0,cycle=0,random=0,previous=0,elapsed=0,inc=0,inc2=0,coeff=0;
+  unsigned control=0;
  };
  std::array<Note,4> voices{};
  unsigned next=0;
@@ -39,6 +43,50 @@ struct Multi {
   v.k=2.-1.88*peak;v.period=1+unsigned(100*(1-color)*(1-color));
   v.rise=1./std::max(1.,sr*attack);v.fall=std::exp(-1./(sr*std::max(.002,release*duration)));
   v.gate=unsigned(.12*sr);
+ }
+ static double oscillator(int wave,double p,double dt){
+  if(wave==2)return 1-4*std::abs(p-.5);
+  auto edge=[dt](double t){
+   if(t<dt){double x=t/dt;return 2*x-x*x-1;}
+   if(t>1-dt){double x=(t-1)/dt;return x*x+2*x+1;}
+   return 0.;
+  };
+  if(wave==0)return 2*p-1-edge(p);
+  return (p<.5?1.:-1.)+edge(p)-edge(p<.5?p+.5:p-.5);
+ }
+ double dual(Note& v,double white){
+  if(!v.control){
+   double t=v.cycle;
+   double triangle=1-4*std::abs(t-.5);
+   double modulator=triangle;
+   switch(int(lfo)){
+    case 1:modulator=2*t-1;break;
+    case 2:modulator=t<.5?1:-1;break;
+    case 3:modulator=std::clamp(2*triangle,-1.,1.);break;
+    case 4:modulator=2*std::pow((triangle+1)*.5,4)-1;break;
+    case 5:modulator=v.random;break;
+    case 6:modulator=v.previous+(v.random-v.previous)*t;break;
+   }
+   v.cycle+=16*speed/sr;
+   if(v.cycle>=1){v.cycle-=1;v.previous=v.random;v.random=white;}
+   double tEnv=v.elapsed/std::max(.002f,envTime);
+   double rise=envShape==0?0:envShape==1?.1:.5;
+   double egValue=tEnv<rise?tEnv/rise:std::exp(rise-tEnv);
+   v.elapsed+=16/sr;
+   v.inc=std::min(.45,v.delta*std::exp2(2*pitchEG*egValue+pitchLFO*modulator));
+   v.inc2=std::min(.45,v.inc*std::exp2(detune/12.));
+   double hz=30*std::exp2(9*cutoff+5*(cutEG*egValue+cutLFO*modulator))*
+             std::pow(v.delta*sr/440.,keytrack);
+   v.coeff=std::tan(3.14159265*std::clamp(hz/sr,.0001,.44));
+  }
+  v.control=(v.control+1)%16;
+  static constexpr int pairs[][2]={{0,0},{1,1},{2,2},{0,1},{0,2},{1,2},{0,1},{0,2},{1,2}};
+  int id=std::clamp(int(shape)-1,0,8);
+  double a=oscillator(pairs[id][0],v.phase,v.inc);
+  double b=oscillator(pairs[id][1],v.second,v.inc2);
+  v.phase+=v.inc;v.phase-=std::floor(v.phase);
+  v.second+=v.inc2;v.second-=std::floor(v.second);
+  return std::tanh(v.b.tick(a*(1-balance)+(id>=6?a*b:b)*balance,v.coeff,2.-1.9*resonance,int(filter)));
  }
  float process(){
   double sum=0;
@@ -67,6 +115,9 @@ struct Multi {
      if(v.algo%2)sample=v.b.tick(sample,v.g,v.k,v.algo/2);
      sample=std::tanh(sample);
     }
+   }else if(shape>=1){
+    sum+=dual(v,white)*v.level*v.velocity;
+    continue;
    }else{
     double x=v.phase*user.data.size();
     size_t i=size_t(x);

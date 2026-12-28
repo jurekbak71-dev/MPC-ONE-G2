@@ -1185,6 +1185,90 @@
           "param": "MULTI 16"
         }
       ]
+    },
+    {
+      "name": "USER",
+      "controls": [
+        {
+          "param": "User Wave",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Detune",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Balance",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Filter",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Cutoff",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Resonance",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Keytrack",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Mod EG",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "EG Time",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Pitch EG",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Cut EG",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "LFO",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "LFO Hz",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Pitch LFO",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "Cut LFO",
+          "widget": "knob",
+          "overlay": "knob"
+        },
+        {
+          "param": "User Morph",
+          "widget": "knob"
+        }
+      ]
     }
   ],
   "style": {

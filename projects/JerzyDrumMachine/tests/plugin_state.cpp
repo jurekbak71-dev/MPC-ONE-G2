@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==252);
+ assert(a.numParams()==267);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);

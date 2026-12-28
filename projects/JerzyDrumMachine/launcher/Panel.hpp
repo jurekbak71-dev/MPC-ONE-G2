@@ -13,7 +13,7 @@ struct Panel {
  bool& play;
  bool grid=false;
  unsigned page=0;
- static constexpr const char* pages[]={"MAIN","MULTI","VPM","NOISE","USER","DELAY","FX","MOTION"};
+ static constexpr const char* pages[]={"MAIN","MULTI","VPM","NOISE","USER","DELAY","FX","MOTION","OSC","FILTER","MOD EG","LFO"};
  static constexpr const char* lanes[]={"TUNE","DECAY","GAIN","PAN"};
  int drag=-1,origin=0;
  float base=0,volume=1,tempo=120;
@@ -106,8 +106,11 @@ struct Panel {
   }else if(page==7){
    std::snprintf(buf,sizeof buf,"%s %s %s",names[motion.record?motion.target:part],lanes[motion.lane],motion.record?"REC":motion.enabled?"PLAY":"OFF");
    txt(997,251,buf,4);
+  }else if(page>=8){
+   const char* waves[]={"WAV","SAW SAW","SQR SQR","TRI TRI","SAW SQR","SAW TRI","SQR TRI","RING 1","RING 2","RING 3"};
+   txt(997,251,waves[int(m.shape)],4);
   }else if(page==1||page==2||page==3||page==4){
-   std::snprintf(buf,sizeof buf,"%s %s",modes[int(m.mode)],page==3?algorithms[int(m.algo)]:page==4?(m.user.data.empty()?"TRIANGLE":"USER WAV"):"");
+   std::snprintf(buf,sizeof buf,"%s %s",modes[int(m.mode)],page==3?algorithms[int(m.algo)]:page==4?(m.shape>0?"DUAL":m.user.data.empty()?"TRIANGLE":"USER WAV"):"");
    txt(997,251,buf,4);
   }else for(int i=0;i<16;++i)
    box(812+i*23,e.sequencer.track[part].pattern[bank*16+i].on?252:277,16,5,0xe4eef9);
@@ -147,6 +150,26 @@ struct Panel {
    knob(934,384,11,"ROOM",fx.room,0,1,26);
    knob(1042,384,11,"DRIVE",fx.drive,0,1,26);
    knob(1150,384,11,"DELAY",fx.delay,0,1,26);
+  }else if(page==8){
+   knob(826,384,10,"WAVE",m.shape,0,9,26);
+   knob(934,384,10,"DETUNE",m.detune,-24,24,26);
+   knob(1042,384,10,"BALANCE",m.balance,0,1,26);
+   knob(1150,384,10,"FILTER",m.filter,0,2,26);
+  }else if(page==9){
+   knob(826,384,10,"CUTOFF",m.cutoff,0,1,26);
+   knob(934,384,10,"RES",m.resonance,0,1,26);
+   knob(1042,384,10,"KEY",m.keytrack,0,1,26);
+   knob(1150,384,10,"MOD EG",m.envShape,0,2,26);
+  }else if(page==10){
+   knob(826,384,10,"EG TIME",m.envTime,.002f,3,26);
+   knob(934,384,10,"PITCH EG",m.pitchEG,-1,1,26);
+   knob(1042,384,10,"CUT EG",m.cutEG,-1,1,26);
+   knob(1150,384,10,"ATTACK",m.attack,0,1,26);
+  }else if(page==11){
+   knob(826,384,10,"LFO",m.lfo,0,6,26);
+   knob(934,384,10,"LFO HZ",m.speed,.05f,30,26);
+   knob(1042,384,10,"P LFO",m.pitchLFO,-1,1,26);
+   knob(1150,384,10,"C LFO",m.cutLFO,-1,1,26);
   }else{
    key(780,356,100,"ON",motion.enabled);
    key(890,356,100,"REC",motion.record);
@@ -171,7 +194,7 @@ struct Panel {
   auto& k=controls[drag];
   *k.value=std::clamp(base+(origin-y)*(k.hi-k.lo)/240.f,k.lo,k.hi);
   auto& m=e.multi;
-  if(k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg)
+  if(k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg||k.value==&m.lfo||k.value==&m.shape||k.value==&m.filter||k.value==&m.envShape)
    *k.value=std::round(*k.value);
   if(k.value==&tempo)e.sequencer.tempo(tempo);
  }
@@ -198,9 +221,9 @@ struct Panel {
   }
   if(y>=554&&y<616){
    if(x>=42&&x<402)bank=(x-42)/90;
-   if(x>=410&&x<510)page=(page+7)%8;
+   if(x>=410&&x<510)page=(page+11)%12;
    if(x>=520&&x<660)page=0;
-   if(x>=670&&x<770)page=(page+1)%8;
+   if(x>=670&&x<770)page=(page+1)%12;
    if(x>=780&&x<930)page=7;
    if(x>=940&&x<1090&&!e.motion.record)e.motion.lane=(e.motion.lane+1)%4;
    if(x>=1110&&x<1220)run=false;

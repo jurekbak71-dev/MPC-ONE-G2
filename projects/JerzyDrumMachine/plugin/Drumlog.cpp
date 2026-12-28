@@ -72,6 +72,21 @@ public:
    auto label=std::string(shortNames[t])+" "+std::to_string(k+1);
    addParam(mpc::boolParam(id.c_str(),label.c_str(),engine.sequencer.track[t].pattern[k].on));
   }
+  addParam(mpc::choiceParam("usr_shape","User Wave",{"WAV","Saw Saw","Sqr Sqr","Tri Tri","Saw Sqr","Saw Tri","Sqr Tri","Ring 1","Ring 2","Ring 3"}));
+  addParam(mpc::floatParam("usr_detune","Detune",-24,24,.08f));
+  addParam(mpc::floatParam("usr_balance","Balance",0,1,.5f));
+  addParam(mpc::choiceParam("usr_filter","Filter",{"LP","BP","HP"}));
+  addParam(mpc::floatParam("usr_cutoff","Cutoff",0,1,.6f));
+  addParam(mpc::floatParam("usr_resonance","Resonance",0,1,.25f));
+  addParam(mpc::floatParam("usr_keytrack","Keytrack",0,1,0));
+  addParam(mpc::choiceParam("usr_envShape","Mod EG",{"D","A1D","A2D"}));
+  addParam(mpc::floatParam("usr_envTime","EG Time",.002f,3,.2f));
+  addParam(mpc::floatParam("usr_pitchEG","Pitch EG",-1,1,0));
+  addParam(mpc::floatParam("usr_cutEG","Cut EG",-1,1,0));
+  addParam(mpc::choiceParam("usr_lfo","LFO",{"Tri","Saw","Sqr","Trap","Peak","Hold","Random"}));
+  addParam(mpc::floatParam("usr_speed","LFO Hz",.05f,30,2));
+  addParam(mpc::floatParam("usr_pitchLFO","Pitch LFO",-1,1,0));
+  addParam(mpc::floatParam("usr_cutLFO","Cut LFO",-1,1,0));
  }
  void prepare(double sr,int) override {engine.prepare(sr);playing=false;}
  void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);}
@@ -136,6 +151,21 @@ public:
   clearHeld=clear;
   for(int t=0;t<11;++t)for(int k=0;k<16;++k)
    engine.sequencer.track[t].pattern[k].on=getBool(firstStep+16*t+k);
+  engine.multi.shape=getInt(252);
+  engine.multi.detune=get(253);
+  engine.multi.balance=get(254);
+  engine.multi.filter=getInt(255);
+  engine.multi.cutoff=get(256);
+  engine.multi.resonance=get(257);
+  engine.multi.keytrack=get(258);
+  engine.multi.envShape=getInt(259);
+  engine.multi.envTime=get(260);
+  engine.multi.pitchEG=get(261);
+  engine.multi.cutEG=get(262);
+  engine.multi.lfo=getInt(263);
+  engine.multi.speed=get(264);
+  engine.multi.pitchLFO=get(265);
+  engine.multi.cutLFO=get(266);
   float master=get(0);int event=0;
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
