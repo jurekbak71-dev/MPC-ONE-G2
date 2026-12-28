@@ -4,54 +4,23 @@
   "kit": "mpc-red",
   "pages": [
     {
-      "name": "DRUMLOG",
+      "name": "DRUMS",
       "controls": [
         {
-          "param": "Kick Gain",
-          "widget": "knob"
+          "param": "Part",
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
-          "param": "Snare Gain",
-          "widget": "knob"
+          "param": "Pad Follow",
+          "widget": "switch"
         },
         {
-          "param": "Low Tom Gain",
-          "widget": "knob"
+          "param": "Pattern",
+          "widget": "switch"
         },
         {
-          "param": "High Tom Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Kick Decay",
-          "widget": "knob"
-        },
-        {
-          "param": "Snare Decay",
-          "widget": "knob"
-        },
-        {
-          "param": "Low Tom Decay",
-          "widget": "knob"
-        },
-        {
-          "param": "High Tom Decay",
-          "widget": "knob"
-        },
-        {
-          "param": "Kick Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "Snare Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "Low Tom Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "High Tom Tune",
+          "param": "Master",
           "widget": "knob"
         },
         {
@@ -69,28 +38,6 @@
         {
           "param": "HT Detune",
           "widget": "knob"
-        }
-      ],
-      "background": "drumlog.png"
-    },
-    {
-      "name": "DIGITAL",
-      "controls": [
-        {
-          "param": "Closed Hat Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Open Hat Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Rim Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Clap Gain",
-          "widget": "knob"
         },
         {
           "param": "Closed Hat Decay",
@@ -107,22 +54,20 @@
         {
           "param": "Clap Decay",
           "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "SAMPLE",
+      "controls": [
+        {
+          "param": "Part",
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
-          "param": "Closed Hat Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "Open Hat Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "Rim Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "Clap Tune",
-          "widget": "knob"
+          "param": "Pad Follow",
+          "widget": "switch"
         },
         {
           "param": "Pattern",
@@ -132,19 +77,6 @@
           "param": "Master",
           "widget": "knob"
         },
-        {
-          "param": "Multi Tune",
-          "widget": "knob"
-        },
-        {
-          "param": "Multi Decay",
-          "widget": "knob"
-        }
-      ]
-    },
-    {
-      "name": "SAMPLE",
-      "controls": [
         {
           "param": "Sample 1 Gain",
           "widget": "knob"
@@ -192,32 +124,17 @@
       "controls": [
         {
           "param": "Engine",
-          "widget": "switch"
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
           "param": "Note",
           "widget": "knob"
         },
         {
-          "param": "Index",
-          "widget": "knob"
-        },
-        {
-          "param": "Ratio",
+          "param": "Envelope",
           "widget": "knob",
           "overlay": "menu"
-        },
-        {
-          "param": "Noise Mod",
-          "widget": "knob"
-        },
-        {
-          "param": "Index EG",
-          "widget": "knob"
-        },
-        {
-          "param": "Envelope",
-          "widget": "switch"
         },
         {
           "param": "Attack",
@@ -228,20 +145,7 @@
           "widget": "knob"
         },
         {
-          "param": "Algorithm",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Color",
-          "widget": "knob"
-        },
-        {
-          "param": "Peak",
-          "widget": "knob"
-        },
-        {
-          "param": "User Morph",
+          "param": "Multi Gain",
           "widget": "knob"
         },
         {
@@ -251,16 +155,68 @@
         {
           "param": "Multi Decay",
           "widget": "knob"
-        },
-        {
-          "param": "Multi Gain",
-          "widget": "knob"
         }
       ]
     },
     {
-      "name": "EFFECTS",
+      "name": "SEQ",
       "controls": [
+        {
+          "param": "Part",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pad Follow",
+          "widget": "switch"
+        },
+        {
+          "param": "Pattern",
+          "widget": "switch"
+        },
+        {
+          "param": "Master",
+          "widget": "knob"
+        },
+        {
+          "param": "Motion",
+          "widget": "switch"
+        },
+        {
+          "param": "Record",
+          "widget": "switch"
+        },
+        {
+          "param": "Lane",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Clear Lane",
+          "widget": "switch"
+        }
+      ]
+    },
+    {
+      "name": "FX",
+      "controls": [
+        {
+          "param": "Part",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Pad Follow",
+          "widget": "switch"
+        },
+        {
+          "param": "Pattern",
+          "widget": "switch"
+        },
+        {
+          "param": "Master",
+          "widget": "knob"
+        },
         {
           "param": "Delay",
           "widget": "knob"
@@ -274,998 +230,68 @@
           "widget": "knob"
         },
         {
+          "param": "Master Drive",
+          "widget": "knob"
+        },
+        {
           "param": "Reverb",
           "widget": "knob"
         },
         {
           "param": "Room",
           "widget": "knob"
-        },
-        {
-          "param": "Master Drive",
-          "widget": "knob"
-        },
-        {
-          "param": "Master",
-          "widget": "knob"
         }
       ]
     },
     {
-      "name": "MOTION",
+      "name": "MIX",
       "controls": [
-        {
-          "param": "Pattern",
-          "widget": "switch"
-        },
-        {
-          "param": "Motion",
-          "widget": "switch"
-        },
-        {
-          "param": "Record",
-          "widget": "switch"
-        },
-        {
-          "param": "Part",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Lane",
-          "widget": "switch"
-        },
-        {
-          "param": "Clear Lane",
-          "widget": "switch"
-        }
-      ]
-    },
-    {
-      "name": "MIX A",
-      "controls": [
-        {
-          "param": "Master",
-          "widget": "fader"
-        },
-        {
-          "param": "Pattern",
-          "widget": "switch"
-        },
         {
           "param": "Kick Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Kick Pan",
           "widget": "knob"
         },
         {
           "param": "Snare Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Snare Pan",
           "widget": "knob"
         },
         {
           "param": "Low Tom Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Low Tom Pan",
           "widget": "knob"
         },
         {
           "param": "High Tom Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "High Tom Pan",
           "widget": "knob"
         },
         {
           "param": "Closed Hat Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Closed Hat Pan",
           "widget": "knob"
         },
         {
           "param": "Open Hat Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Open Hat Pan",
           "widget": "knob"
         },
         {
           "param": "Rim Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Rim Pan",
           "widget": "knob"
-        }
-      ]
-    },
-    {
-      "name": "MIX B",
-      "controls": [
+        },
         {
           "param": "Clap Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Clap Pan",
           "widget": "knob"
         },
         {
           "param": "Sample 1 Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Sample 1 Pan",
           "widget": "knob"
         },
         {
           "param": "Sample 2 Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Sample 2 Pan",
           "widget": "knob"
         },
         {
           "param": "Multi Gain",
-          "widget": "fader"
-        },
-        {
-          "param": "Multi Pan",
           "widget": "knob"
-        }
-      ]
-    },
-    {
-      "name": "BD SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "BD 1"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 2"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 3"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 4"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 5"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 6"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 7"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 8"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 9"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 10"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 11"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 12"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 13"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 14"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 15"
-        },
-        {
-          "widget": "switch",
-          "param": "BD 16"
-        }
-      ]
-    },
-    {
-      "name": "SD SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "SD 1"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 2"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 3"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 4"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 5"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 6"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 7"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 8"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 9"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 10"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 11"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 12"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 13"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 14"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 15"
-        },
-        {
-          "widget": "switch",
-          "param": "SD 16"
-        }
-      ]
-    },
-    {
-      "name": "LT SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "LT 1"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 2"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 3"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 4"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 5"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 6"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 7"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 8"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 9"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 10"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 11"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 12"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 13"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 14"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 15"
-        },
-        {
-          "widget": "switch",
-          "param": "LT 16"
-        }
-      ]
-    },
-    {
-      "name": "HT SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "HT 1"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 2"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 3"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 4"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 5"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 6"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 7"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 8"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 9"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 10"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 11"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 12"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 13"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 14"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 15"
-        },
-        {
-          "widget": "switch",
-          "param": "HT 16"
-        }
-      ]
-    },
-    {
-      "name": "CH SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "CH 1"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 2"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 3"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 4"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 5"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 6"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 7"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 8"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 9"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 10"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 11"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 12"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 13"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 14"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 15"
-        },
-        {
-          "widget": "switch",
-          "param": "CH 16"
-        }
-      ]
-    },
-    {
-      "name": "OH SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "OH 1"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 2"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 3"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 4"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 5"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 6"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 7"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 8"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 9"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 10"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 11"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 12"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 13"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 14"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 15"
-        },
-        {
-          "widget": "switch",
-          "param": "OH 16"
-        }
-      ]
-    },
-    {
-      "name": "RS SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "RS 1"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 2"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 3"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 4"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 5"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 6"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 7"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 8"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 9"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 10"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 11"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 12"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 13"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 14"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 15"
-        },
-        {
-          "widget": "switch",
-          "param": "RS 16"
-        }
-      ]
-    },
-    {
-      "name": "CP SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "CP 1"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 2"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 3"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 4"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 5"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 6"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 7"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 8"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 9"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 10"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 11"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 12"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 13"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 14"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 15"
-        },
-        {
-          "widget": "switch",
-          "param": "CP 16"
-        }
-      ]
-    },
-    {
-      "name": "SP1 SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "SP1 1"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 2"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 3"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 4"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 5"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 6"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 7"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 8"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 9"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 10"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 11"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 12"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 13"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 14"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 15"
-        },
-        {
-          "widget": "switch",
-          "param": "SP1 16"
-        }
-      ]
-    },
-    {
-      "name": "SP2 SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "SP2 1"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 2"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 3"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 4"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 5"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 6"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 7"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 8"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 9"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 10"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 11"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 12"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 13"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 14"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 15"
-        },
-        {
-          "widget": "switch",
-          "param": "SP2 16"
-        }
-      ]
-    },
-    {
-      "name": "MLT SEQ",
-      "controls": [
-        {
-          "widget": "switch",
-          "param": "MULTI 1"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 2"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 3"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 4"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 5"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 6"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 7"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 8"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 9"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 10"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 11"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 12"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 13"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 14"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 15"
-        },
-        {
-          "widget": "switch",
-          "param": "MULTI 16"
-        }
-      ]
-    },
-    {
-      "name": "USER",
-      "controls": [
-        {
-          "param": "User Wave",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Detune",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Balance",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Filter",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Cutoff",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Resonance",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Keytrack",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Mod EG",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "EG Time",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Pitch EG",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Cut EG",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "LFO",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "LFO Hz",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Pitch LFO",
-          "widget": "knob",
-          "overlay": "knob"
-        },
-        {
-          "param": "Cut LFO",
-          "widget": "knob",
-          "overlay": "knob"
         },
         {
-          "param": "User Morph",
+          "param": "Master",
           "widget": "knob"
         }
       ]
@@ -1276,5 +302,6 @@
     "accent": "ffff465b",
     "text": "fff7f4f1",
     "muted": "ffd9d6d4"
-  }
+  },
+  "qlinkGroups": "rows"
 }

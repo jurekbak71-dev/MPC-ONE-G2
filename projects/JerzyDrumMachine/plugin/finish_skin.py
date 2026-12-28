@@ -1,76 +1,137 @@
-"""Run after SDK generation. Pair sub-tabs with Q-Link maps and build a real step strip."""
+"""Install six touch tabs with fixed Q-Link banks and a common part/step editor."""
 import copy,json,sys
 from pathlib import Path
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFont
 root=Path(sys.argv[1])
-tui=root/'TUI.json'
-links=root/'Q-Links.json'
-ui=json.loads(tui.read_text())
-ql=json.loads(links.read_text())
+params=json.loads(Path(sys.argv[2]).read_text())['params']
+path=root/'TUI.json'
+ui=json.loads(path.read_text())
 data=ui['pageData']
 defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
-maps=ql['Screen Mode Q-Links']['map']
-# Function keys correspond to percussion families. Repeated presses cycle sub-tabs.
-groups=[[0,8,9,10,11],[1,12,13,14,15],[2,16,17],[3,19,18],[4,6,7],[5]]
-assert sorted(sum(groups,[]))==list(range(len(tabs))) and len(tabs)==len(maps)==20
-for fn,group in enumerate(groups):
- for sub,i in enumerate(group):
-  tabs[i].update(fnKeyIndex=fn,fnKeySubIndex=sub)
-  maps[i].update(Tab=fn+1,SubTab=sub+1)
-# Derive compact real buttons from the SDK toggle (preserves its gesture and parameter binding).
-toggle=next(x for x in defs if x['key']=='toggle')
-for k in range(16):
- key=copy.deepcopy(toggle)
- key['key']='DrumStep'+str(k+1)
- children=key['value']['componentsData']
- children[:]=[c for c in children if c['componentData']['type'] in ('Focus','Button')]
- for c in children:
-  c['bounds']['bounds']='0 0 74 105'
-  if c['componentData']['type']!='Button':continue
-  for state in ['off','on']:
-   name='step%d_%s.png'%(k+1,state)
-   c['componentData']['data'][state+'Image']=name
-   im=Image.new('RGB',(74,105),'#1b191c')
-   d=ImageDraw.Draw(im)
-   d.ellipse((27,3,47,23),fill='#ff5366' if state=='on' else '#512931')
-   d.rounded_rectangle((2,32,71,101),4,fill='#982339' if state=='on' else '#504f54',outline='#858386')
-   glyph=Image.new('L',(18,14))
-   ImageDraw.Draw(glyph).text((9,7),str(k+1),fill=255,anchor='mm')
-   im.paste('#f6f1e8',(10,45,64,87),glyph.resize((54,42)))
-   im.save(root/name)
- defs.append(key)
-def components(i):
- return tabs[i]['componentDefinition']['componentsData']
-for i in range(8,19):
- steps=components(i)
- assert len(steps)==16
- for k,step in enumerate(steps):
-  step['componentData']['type']='DrumStep'+str(k+1)
-  step['bounds']['bounds']=f'{3+80*k} 504 74 105'
- # One contiguous hardware bank per quartet. Preserve the SDK's bottom-up numbering.
- old=maps[i]['Q-Links'].copy()
- maps[i]['Bank Direction']='Column'
- for k in range(16):
-  maps[i]['Q-Links']['Q-Link '+str(1+4*(k//4)+3-k%4)]=old['Q-Link '+str(13+k%4-4*(k//4))]
- tabs[i]['qlinkBoundsData']=[f'{320*j} 498 319 119' for j in range(4)]
- # Use the upper area to edit the same instrument family while entering steps.
- family=0 if i<12 else 1 if i<16 else 2 if i<18 else 3
- for k,c in enumerate(components(family)[:12]):
-  item=copy.deepcopy(c)
-  item['bounds']['bounds']=f'{23+k%4*320} {45+k//4*150} 278 107'
-  steps.append(item)
-# Put an immediately playable bass-drum row underneath the four front-panel columns.
-for k,c in enumerate(components(0)):
- c['bounds']['bounds']=f'{23+k%4*320} {15+k//4*119} 278 107'
-tabs[0]['qlinkBoundsData']=[f'{13+320*j} 5 298 473' for j in range(4)]
-components(0).extend(copy.deepcopy(components(8)[:16]))
-for i in range(8,19):
- assert sorted(maps[i]['Q-Links'].values())==list(range(76+(i-8)*16,92+(i-8)*16))
-for tab,m in zip(tabs,maps):
- assert (tab['fnKeyIndex']+1,tab['fnKeySubIndex']+1)==(m['Tab'],m['SubTab'])
- for c in tab['componentDefinition']['componentsData']:
-  x,y,w,h=map(int,c['bounds']['bounds'].split())
+maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
+assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
+assert len(maps)==6 and len(params)==290
+assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
+assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
+template=tabs[0]['componentDefinition']['componentsData'][0]
+def definition(name):
+ return next(x['value'] for x in defs if x['key']==name)
+def bind(index,kind,x,y,w,h,condition=None):
+ c=copy.deepcopy(template)
+ c['componentData'].update(name=params[index]['name'],type=kind)
+ c['handle remapping']['map'][0]['value']='Parameter '+str(index)
+ b=c['bounds']
+ b['bounds']=f'{x} {y} {w} {h}'
+ if condition:
+  selector,value=condition
+  size=len(params[selector]['choices'])
+  b.update(version=2,additionalInvalidatingHandles=[f'IndexedEnabling/{value}/{size}/Parameter {selector}'])
+ return c
+
+# Compact knobs on MULTI leave space for all sixteen USER controls in place.
+for name in ['knobUni','knobBi','knobUniMenu']:
+ obj=copy.deepcopy(definition(name))
+ for c in obj['componentsData']:
+  d=c['componentData']
+  if d['type']=='Focus':c['bounds']['bounds']='0 0 210 107'
+  if d['type']=='Knob':c['bounds']['bounds']='3 15 77 77'
+  if d['type']=='Label':
+   title=d['data']['type']=='Name'
+   c['bounds']['bounds']='83 15 125 35' if title else '83 52 125 38'
+   d['data']['textStyle']['font']['height']=20. if title else 23.
+ defs.append(dict(key='Mini'+name,value=obj))
+known={x['key'] for x in data['replacementStrings']}
+for p in params:
+ key='Parameter '+str(p['index'])
+ if p['choices'] and key not in known:
+  data['replacementStrings'].append(dict(key=key,value=p['choices']))
+
+def button(name,title,w,h,index,count):
+ step=count==1
+ a=copy.deepcopy(next(c for c in definition('toggle')['componentsData'] if c['componentData']['type']=='Button'))
+ a['componentData']['name']=name
+ a['bounds']['bounds']=f'0 0 {w} {h}'
+ info=a['componentData']['data']
+ info.update(buttonId=index,numButtonsInGroup=count)
+ font=ImageFont.truetype('DejaVuSans-Bold.ttf',24 if step else 22)
+ for state in ['off','on']:
+  lit=state=='on'
+  file=name+'_'+state+'.png'
+  info[state+'Image']=file
+  im=Image.new('RGB',(w,h),'#1b191c')
+  d=ImageDraw.Draw(im)
+  if step:
+   d.ellipse((w//2-8,5,w//2+8,21),fill='#ff5366' if lit else '#44232a')
+  top=30 if step else 2
+  fill='#a8243c' if lit else ('#46444a' if step else '#2d2b30')
+  if step and int(title)%4==1 and not lit:fill='#59565d'
+  d.rounded_rectangle((1,top,w-2,h-3),6,fill=fill,outline='#fb6078' if lit else '#69676e')
+  d.text((w//2,(top+h)//2-2),title,font=font,anchor='mm',fill='#fffaf6')
+  im.save(root/file)
+ return a
+
+selector=copy.deepcopy(definition('toggle'))
+selector['componentsData']=[]
+for i,title in enumerate(params[73]['choices']):
+ c=button('Part'+str(i),title,110,66,i,11)
+ c['bounds']['bounds']=f'{116*i} 0 110 66'
+ selector['componentsData'].append(c)
+defs.append(dict(key='PartBar',value=selector))
+for i in range(16):
+ key='DrumStep'+str(i+1)
+ obj=copy.deepcopy(definition('toggle'))
+ obj['componentsData']=[button(key,str(i+1),74,109,1,1)]
+ defs.append(dict(key=key,value=obj))
+
+for i,(tab,m) in enumerate(zip(tabs,maps)):
+ assert (tab['fnKeyIndex'],tab['fnKeySubIndex'],m['Tab'],m['SubTab'])==(i,0,i+1,1)
+ items=tab['componentDefinition']['componentsData']
+ for j,c in enumerate(items):
+  x,y=21+j%4*320,j//4*107
+  if i==2:
+   c['componentData']['type']='Mini'+c['componentData']['type']
+   c['bounds']['bounds']=f'{j%2*213+1} {j//2*107} 210 107'
+  else:c['bounds']['bounds']=f'{x} {y} 278 107'
+ tab['qlinkBoundsData']=(['0 0 426 214','0 214 426 214'] if i==2 else
+                         [f'2 {107*j} 1276 107' for j in range((len(items)+3)//4)])
+ if i==2:
+  for mode,ids in enumerate([[54,55,56,57],[61,62,63],[252,253,254,64,255,256,257,258,259,260,261,262,263,264,265,266]]):
+   for j,index in enumerate(ids):
+    kind='knobUniMenu' if params[index]['kind']=='choice' else 'knobBi' if index in (57,253,261,262,265,266) else 'knobUni'
+    items.append(bind(index,'Mini'+kind,428+213*(j%4),107*(j//4),210,107,(52,mode)))
+ items.append(bind(73,'PartBar',5,430,1270,66))
+ for t in range(11):
+  tune,decay=(24+2*t,25+2*t) if t<8 else [(48,47),(51,50),(40,41)][t-8]
+  sound=[tune,decay,2+2*t,3+2*t]
+  rows={0:[sound],3:[sound,[268+2*t,269+2*t]],5:[[3+2*t,268+2*t,269+2*t,267]]}
+  for row,indices in enumerate(rows.get(i,[])):
+   for col,index in enumerate(indices):
+    kind='toggle' if index>=267 else 'knobBi' if index in (tune,3+2*t) else 'knobUni'
+    items.append(bind(index,kind,21+320*col,107*((2 if i==3 else 3)+row),278,107,(73,t)))
+  for k in range(16):
+   items.append(bind(76+t*16+k,'DrumStep'+str(k+1),3+80*k,505,74,109,(73,t)))
+ for item in items:
+  x,y,w,h=map(int,item['bounds']['bounds'].split())
   assert x>=0 and y>=0 and x+w<=1280 and y+h<=628
-tui.write_text(json.dumps(ui,indent=2))
-links.write_text(json.dumps(ql,indent=2))
+# Validate all 198 selection states, including hidden components and touch targets.
+covered=set()
+for tab in tabs:
+ for t in range(11):
+  for mode in range(3):
+   visible=[]
+   steps=[]
+   for item in tab['componentDefinition']['componentsData']:
+    b=item['bounds']
+    if 'additionalInvalidatingHandles' in b:
+     _,v,_,key=b['additionalInvalidatingHandles'][0].split('/')
+     if int(v)!={'Parameter 73':t,'Parameter 52':mode}[key]:continue
+    index=int(item['handle remapping']['map'][0]['value'].split()[1])
+    covered.add(index)
+    if 76<=index<252:steps.append(index)
+    x,y,w,h=map(int,b['bounds'].split())
+    assert all(x+w<=a or a+c<=x or y+h<=b0 or b0+d<=y for a,b0,c,d in visible)
+    visible.append((x,y,w,h))
+   assert steps==list(range(76+t*16,92+t*16))
+assert covered==set(range(len(params))),set(range(len(params)))-covered
+path.write_text(json.dumps(ui,indent=2))

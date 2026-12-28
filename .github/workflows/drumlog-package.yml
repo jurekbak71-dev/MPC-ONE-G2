@@ -24,7 +24,7 @@ jobs:
           path: sdk
       - run: |
           apt-get update
-          apt-get install -y g++ python3-venv python3-pip g++-arm-linux-gnueabihf g++-aarch64-linux-gnu qemu-user
+          apt-get install -y fonts-dejavu-core g++ python3-venv python3-pip g++-arm-linux-gnueabihf g++-aarch64-linux-gnu qemu-user
           python3 -m venv .venv
           .venv/bin/pip install pillow
           P=projects/JerzyDrumMachine
@@ -33,10 +33,10 @@ jobs:
           test -s "$P/plugin/build/params.json"
           python3 "$P/content.py" "$P/plugin/build/native/Content"
           sdk/.sdk-tools/host_sim "$P"/plugin/build/native/*.so test --playing --notes 36,44,45,46,60
-          D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.0"
+          D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.1"
           .venv/bin/python "$P/content.py" "$D/Content"
           cp "$P/plugin/assets/"*.png "$D/Plugin Skins/"
-          .venv/bin/python "$P/plugin/finish_skin.py" "$D/Plugin Skins"
+          .venv/bin/python "$P/plugin/finish_skin.py" "$D/Plugin Skins" "$P/plugin/build/params.json"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -Isdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host64
           arm-linux-gnueabihf-g++ -std=c++17 -O2 -Isdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host32
           for so in "$D"/VST/*.so; do
@@ -50,10 +50,10 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, pathlib
-          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.0')
+          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.3.1')
           for arch in ('arm32','arm64'):
               params=json.loads(pathlib.Path(arch+'.json').read_text())
-              assert len(params['params'])==267
+              assert len(params['params'])==290
           m=json.loads((root/'plugin.json').read_text())
           for key in ('file32','file64'):
               p=root/m[key]
@@ -63,16 +63,16 @@ jobs:
           for name in ('SP1','SP2','USER'):
               assert (root/'Content'/(name+'.wav')).read_bytes()[:4]==b'RIFF'
           import zipfile
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.3.0.zip','w',zipfile.ZIP_DEFLATED) as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.3.1.zip','w',zipfile.ZIP_DEFLATED) as z:
               for f in root.rglob('*'):
                   if f.is_file():
                       z.write(f,'VST2 Plugins/'+str(f.relative_to(root.parent)))
               z.write('sdk/LICENSE','LICENSE-inMusic.txt')
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.3.0.zip') as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.3.1.zip') as z:
               assert z.testzip() is None
               assert 'VST2 Plugins/'+root.name+'/plugin.json' in z.namelist()
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Plugin-v0.3.0-HARDWARE-UNTESTED
-          path: Jerzy-Drumlog-Plugin-v0.3.0.zip
+          name: Jerzy-Drumlog-Plugin-v0.3.1-HARDWARE-UNTESTED
+          path: Jerzy-Drumlog-Plugin-v0.3.1.zip

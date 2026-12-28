@@ -8,8 +8,8 @@ class Drumlog final: public mpc::Plugin {
  jerzy::Motion pending;
  std::atomic<bool> restore{false};
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.3.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=300;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.3.1";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=301;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -87,6 +87,14 @@ public:
   addParam(mpc::floatParam("usr_speed","LFO Hz",.05f,30,2));
   addParam(mpc::floatParam("usr_pitchLFO","Pitch LFO",-1,1,0));
   addParam(mpc::floatParam("usr_cutLFO","Cut LFO",-1,1,0));
+  // Append new controls after all 267 legacy parameters, including step automation.
+  addParam(mpc::boolParam("padFollow","Pad Follow",true));
+  for(int t=0;t<11;t++){
+   auto id=std::to_string(t);
+   auto label=std::string(shortNames[t]);
+   addParam(mpc::boolParam(("mute"+id).c_str(),(label+" Mute").c_str(),false));
+   addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
+  }
  }
  void prepare(double sr,int) override {engine.prepare(sr);playing=false;}
  void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);}
@@ -109,7 +117,10 @@ public:
   if(run&&!playing)engine.sequencer.start();
   if(!run&&playing)engine.stop();
   playing=run;
-  for(unsigned n=0;n<11;++n){engine.channel[n].gain=get(2+2*n);engine.channel[n].pan=get(3+2*n);}
+  for(unsigned n=0;n<11;++n){engine.channel[n].gain=get(2+2*n);engine.channel[n].pan=get(3+2*n);
+   engine.channel[n].mute=getBool(268+2*n);
+   engine.channel[n].solo=getBool(269+2*n);
+  }
   for(unsigned n:jerzy::Engine::synthParts){
    engine.channel[n].tune=get(tuneId[n]);
    engine.channel[n].decayPercent=get(decayId[n]);
@@ -167,9 +178,13 @@ public:
   engine.multi.pitchLFO=get(265);
   engine.multi.cutLFO=get(266);
   float master=get(0);int event=0;
+  const int initialPart=getInt(73);
+  int selected=initialPart;
+  const bool follow=getBool(267)&&!engine.motion.record;
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
+    if(follow&&m.isNoteOn()&&m.note()>=36&&m.note()<=46)selected=m.note()-36;
     if(m.isNoteOn()&&m.note()>=36&&m.note()<=46)engine.trigger(unsigned(m.note()-36),m.velocity()/127.f);
     if(m.isNoteOn()&&m.note()>46)engine.trigger(10,m.velocity()/127.f,m.note());
     if(m.isNoteOff()&&m.note()>46)engine.multi.off(m.note());
@@ -178,6 +193,11 @@ public:
    auto f=engine.process();
    if(c.numOutputs>0)c.outputs[0][i]=f.left*master;
    if(c.numOutputs>1)c.outputs[1][i]=f.right*master;
+  }
+  // At most one host update per block, even for simultaneous drum hits.
+  if(selected!=initialPart&&getInt(73)==initialPart){
+   set(73,float(selected));
+   notifyHostParameterChanged(73);
   }
  }
 };

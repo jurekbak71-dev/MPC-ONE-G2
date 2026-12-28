@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==267);
+ assert(a.numParams()==290);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);
@@ -19,5 +19,19 @@ int main(){
   c.midi=&m;c.numMidiEvents=1;b.process(c);
   double energy=0;for(auto f:left)energy+=f*f;assert(energy>.01);
  }
+ Drumlog editor;editor.prepare(44100,256);
+ mpc::MidiEvent hit;hit.data[0]=0x90;hit.data[2]=110;hit.size=3;
+ c.midi=&hit;c.numMidiEvents=1;
+ for(int t=0;t<11;t++){
+  hit.data[1]=36+t;editor.process(c);assert(editor.getInt(73)==t);
+  editor.set(268+2*t,1);editor.reset();editor.process(c);
+  for(float f:left)assert(f==0);
+  editor.set(268+2*t,0);
+ }
+ hit.data[1]=36;editor.set(267,0);editor.process(c);assert(editor.getInt(73)==10);
+ editor.set(267,1);editor.set(72,1);editor.process(c);assert(editor.getInt(73)==10);
+ editor.set(72,0);editor.set(271,1);editor.reset();editor.process(c);
+ for(float f:left)assert(f==0);
+ editor.set(271,0);editor.reset();editor.process(c);assert(left[1]!=0);
  std::cout<<"Motion state restore, clear and SP1/SP2 MIDI output passed\n";
 }
