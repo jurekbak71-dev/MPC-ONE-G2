@@ -11,7 +11,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==528
+assert len(maps)==6 and len(params)==574
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -100,7 +100,7 @@ for i,(tab,m) in enumerate(zip(tabs,maps)):
  for j,c in enumerate(items):
   c['bounds']['bounds']=f'{21+j%4*320} {j//4*98} 278 97'
  tab['qlinkBoundsData']=[f'2 {98*j} 1276 97' for j in range(4)]
- if i in (0,1,2,3,5):
+ if i in range(6):
   # A separate touch strip uses compact controls, not additional sub-tabs.
   for j,c in enumerate(items):
    x=4+j%4*224
@@ -128,10 +128,14 @@ for i,(tab,m) in enumerate(zip(tabs,maps)):
                               [64,53,58,59,60,40,41],[252,253,254,53,58,59,60],
                               [255,256,257,258,259,260,262],[263,264,265,266,261,260,259]],1):
    for j,index in enumerate(ids,1):extra(j,index,(410,group))
+ if i==4:
+  for j,index in enumerate([531,532,528,533,530,529,290,534]):
+   extra(j,index,kind='Readout' if index in (533,534) else None)
  if i==5:
   for j,index in enumerate(range(519,527)):extra(j,index)
  if i==3:
   for j,index in enumerate(range(318,326)):extra(j,index)
+ items.append(bind(535,'ViewProbe',1,620,2,2))
  items.append(bind(527,'RunningLight',2,461,1276,16))
  items.append(bind(73,'PartBar',5,394,1270,66))
  for k in range(16):
@@ -167,13 +171,22 @@ light['bounds']['bounds']='0 0 1276 16'
 light['componentData']['data'].update(filmStrip='playhead.png',numFrames=17)
 led['ignoreMousePresses']=True
 defs.append(dict(key='RunningLight',value=led))
+for name in ['Readout','ViewProbe']:
+ obj=copy.deepcopy(definition('MiniknobUni'))
+ obj['ignoreMousePresses']=True
+ obj['componentsData']=[c for c in obj['componentsData'] if c['componentData']['type']=='Label' and (name=='Readout' or c['componentData']['data']['type']!='Name')]
+ for c in obj['componentsData']:
+  title=c['componentData']['data']['type']=='Name'
+  c['bounds']['bounds']=('10 12 168 32' if title else '10 48 168 36') if name=='Readout' else '0 0 2 2'
+  c['componentData']['data']['textStyle']['font']['height']=23. if name=='Readout' else 1.
+ defs.append(dict(key=name,value=obj))
 # Size each caption against the available width rather than shrinking a whole row.
 f=ImageFont.truetype('DejaVuSans.ttf',100)
 made=set()
 for tab in tabs:
  for item in tab['componentDefinition']['componentsData']:
   kind=item['componentData']['type']
-  if kind.startswith('DrumStep') or kind in ('PartBar','RunningLight'):continue
+  if kind.startswith('DrumStep') or kind in ('PartBar','RunningLight','ViewProbe','Readout'):continue
   idx=int(item['handle remapping']['map'][0]['value'].split()[1])
   key=kind+'P'+str(idx)
   item['componentData']['type']=key

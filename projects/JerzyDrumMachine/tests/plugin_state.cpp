@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==528);
+ assert(a.numParams()==574);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);
@@ -74,5 +74,22 @@ int main(){
  synth.set(1,1);synth.process(c);assert(synth.getInt(527)==1);
  for(int i=0;i<22;i++)synth.process(c);
  assert(synth.getInt(527)==2);synth.set(1,0);synth.process(c);assert(!synth.getInt(527));
+ synth.set(530,1);synth.set(290,1);c.numMidiEvents=1;
+ hit.data[1]=74;synth.process(c);assert(synth.getBool(270));
+ synth.set(529,1);
+ for(int j=0;j<16;j++){
+  hit.data[1]=32-j;synth.process(c);
+  if(!j){synth.process(c);assert(synth.getInt(534)==2);}
+ }
+ assert(!synth.getBool(529)&&synth.getInt(530)==2&&synth.getInt(551)==17);
+ hit.data[1]=32;synth.process(c);assert(synth.getBool(268));
+ c.numMidiEvents=0;c.transport.tempoValid=true;c.transport.bpm=90;
+ synth.set(531,1);synth.set(532,9);synth.process(c);
+ assert(synth.getBool(552)&&synth.getInt(553)==9);
+ synth.set(73,1);synth.process(c);assert(!synth.getBool(531)&&synth.getInt(532)==5);
+ auto preset=synth.internalSaveState();assert(b.internalLoadState(preset.data(),preset.size()));b.reset();b.process(c);
+ b.set(73,0);b.process(c);assert(b.getBool(531)&&b.getInt(532)==9);
+ c.numMidiEvents=1;b.process(c);assert(!b.getBool(268));
+ assert(b.getInt(530)==2&&b.getInt(551)==17);
  std::cout<<"Motion state restore, clear and SP1/SP2 MIDI output passed\n";
 }

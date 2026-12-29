@@ -11,8 +11,8 @@ class Drumlog final: public mpc::Plugin {
  std::atomic<bool> restore{false};
 #include "Edit.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.5.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=500;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.5.1";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=501;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -101,7 +101,13 @@ public:
   }
   initEdit();
  }
- void prepare(double sr,int) override {engine.prepare(sr);playing=false;}
+ bool formatValue(int index,float value,std::string& out)override{
+  if(index==Probe){rgb.shown();out=" ";return true;}
+  if(index==Port){out=jerzy::PadLights::names[std::clamp(int(value),0,6)];return true;}
+  if(index==NextPad&&value==0){out="Ready";return true;}
+  return false;
+ }
+ void prepare(double sr,int) override {probePeriod=int(sr*.45);engine.prepare(sr);playing=false;}
  void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);
   for(auto& x:snapshots)out.push_back(x.load(std::memory_order_relaxed));}
  void loadExtraState(const uint8_t* src,size_t size) override {
@@ -114,15 +120,15 @@ public:
   pending.load(src,header);restore.store(true);
  }
  void reset() override {
-  engine.stop();playing=false;
+  engine.stop();playing=false;rgb.held=0;
   if(restore.exchange(false)){
    if(restoringBank){
     engine.patterns=staging;
     BankData::apply(staging.slots[16],engine.sequencer,engine.motion);
     for(int i=0;i<17;i++)publish(i);
    }
-   for(int i=Pads;i<Voices;i++)last[i]=get(i);
-   oldPart=-1;
+   for(int i=Pads;i<Clock0;i++)last[i]=get(i);
+   mapping.cancel();set(Learn,0);oldPart=-1;
    clearHeld=getBool(75);recordGuard=getBool(72);
    for(size_t i=0;i<pending.data.size();++i)engine.motion.data[i]=pending.data[i].load();
   }
@@ -131,8 +137,19 @@ public:
   for(int t=0;t<11;t++)for(int k=0;k<16;k++)
    engine.sequencer.track[t].pattern[k].on=getBool(firstStep+t*16+k);
   edit();applyBus();
+  if(mapping.layout!=getInt(Map))rgb.held=0;
+  mapping.layout=getInt(Map);
+  for(int j=0;j<16;j++)mapping.saved[j]=getInt(Note0+j);
+  if(!getBool(Learn))mapping.cancel();
+  else if(mapping.next<0)mapping.begin();
+  if(getBool(RGB)){
+   probeFrames-=c.numFrames;
+   if(probeFrames<=0){put(Probe,1-getInt(Probe));probeFrames=probePeriod;}
+  }else probeFrames=0;
   for(int t=0;t<11;t++){
    int id=Insert0+t*6;auto& fx=engine.inserts[t];
+   fx.sync=getBool(Clock0+t*2);fx.division=getInt(Clock0+t*2+1);
+   if(c.transport.tempoValid)fx.tempo(c.transport.bpm);
    fx.delay=get(id);fx.time=get(id+1);fx.feedback=get(id+2);
    fx.reverb=get(id+3);fx.room=get(id+4);fx.drive=get(id+5);
   }
@@ -208,12 +225,24 @@ public:
   for(int i=0;i<c.numFrames;++i){
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
-    if(m.isNoteOn()&&pad(m.note(),m.velocity(),selected)){padChange=true;continue;}
-    if(follow&&m.isNoteOn()&&m.note()>=36&&m.note()<=46)selected=m.note()-36;
-    if(m.isNoteOn()&&m.note()>=36&&m.note()<=46)engine.trigger(unsigned(m.note()-36),m.velocity()/127.f);
-    if(m.isNoteOn()&&m.note()>46)engine.trigger(10,m.velocity()/127.f,m.note());
-    if(m.isNoteOff()&&m.note()>46)engine.multi.off(m.note());
-    if(m.isAllNotesOff()){engine.stop();playing=false;}
+    if(m.isNoteOn()||m.isNoteOff()){
+     int n=mapping.index(m.note());
+     if(n>=0||mapping.next>=0)rgb.touch(n,m.isNoteOn()&&mapping.next<0);
+     if(m.isNoteOff()){engine.multi.off(m.note());continue;}
+     if(mapping.next>=0){
+      if(mapping.learn(m.note())){
+       for(int j=0;j<16;j++)put(Note0+j,mapping.saved[j]);
+       put(Map,2);put(Learn,0);
+      }
+      continue;
+     }
+     if(n>=0&&pad(36+n,m.velocity(),selected)){padChange=true;continue;}
+     if(n>=0&&n<11){
+      if(follow)selected=n;
+      engine.trigger(unsigned(n),m.velocity()/127.f);
+     }else if(n>=11||m.note()>46)engine.trigger(10,m.velocity()/127.f,m.note());
+    }
+    if(m.isAllNotesOff()){rgb.held=0;engine.stop();playing=false;}
    }
    auto f=engine.process();
    if(c.numOutputs>0)c.outputs[0][i]=f.left*master;
@@ -227,7 +256,9 @@ public:
   if(padChange)edit(true);
   int pos=engine.playhead[getInt(73)]-16*getInt(Bank);
   put(Head,playing&&pos>=0&&pos<16?pos+1:0);
-  rgb.update(engine,getInt(Pads),getInt(73),getInt(Bank),playing);
+  put(NextPad,mapping.next+1);
+  put(Port,getBool(RGB)?int(rgb.state.load()):0);
+  rgb.update(engine,getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);
  }
 };
 MPC_PLUGIN_ENTRY(Drumlog)

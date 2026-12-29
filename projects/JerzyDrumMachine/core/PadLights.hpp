@@ -1,6 +1,8 @@
 #pragma once
 #include "Engine.hpp"
 #include <atomic>
+#include <chrono>
+#include "PadMap.hpp"
 #include <cstdio>
 #include <string>
 namespace jerzy {
@@ -29,16 +31,37 @@ struct PadLights {
     (unsigned char)((rgb>>8)&127),(unsigned char)(rgb&127),0xf7};
  }
  std::array<std::atomic<unsigned>,16> pending{};
- std::atomic<bool> closing{false};
+ enum State {Off,Waiting,Searching,Raw,Seq,Missing,Error};
+ inline static constexpr const char* names[]={"OFF","WAIT","FIND","RAW","SEQ","NO PORT","ERROR"};
+ std::atomic<bool> closing{false},wanted{false},touched{false};
+ std::atomic<unsigned> seen{0},state{Off};
+ inline static std::atomic<PadLights*> owner{nullptr};
+ static unsigned clockMs(){return unsigned(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
+ bool visible(unsigned now)const{return standalone||unsigned(now-seen.load())<1200;}
+ void shown(){seen=clockMs();if(wanted)owner=this;}
+ std::atomic<unsigned> held{0};
+ void touch(int pad,bool down){
+  touched=true;
+  if(pad<0||pad>=16)return;
+  if(down)held.fetch_or(1u<<pad);else held.fetch_and(~(1u<<pad));
+ }
+ bool standalone=false,manual=false;
  bool enabled=false;
  unsigned client=0,port=0,product=0;
- void update(const Engine& e,unsigned mode,unsigned part,unsigned bank,bool playing){
+ void update(const Engine& e,unsigned mode,unsigned part,unsigned bank,bool playing,bool on,int next){
   if(!enabled)return;
+  if(!on){wanted=false;return;}
   auto frame=colors(e,mode,part,bank,playing);
+  if(mode==0){
+   auto mask=held.load();
+   for(int i=0;i<16;i++)if(mask&(1u<<i))frame[i]=0x606060;
+  }
+  if(next>=0&&next<16){frame.fill(0);for(int i=0;i<next;i++)frame[i]=0x001820;frame[next]=0x7f5500;}
   for(unsigned i=0;i<16;i++)pending[i].store(frame[i],std::memory_order_relaxed);
+  wanted=true;if(standalone)owner=this;
  }
  PadLights(){for(auto& a:pending)a=0;}
- void start(const std::string& folder);
+ void start(const std::string& folder,bool app=false);
  ~PadLights();
  unsigned long threadId=0;
 };

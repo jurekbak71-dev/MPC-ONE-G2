@@ -385,7 +385,7 @@
           "overlay": "menu"
         },
         {
-          "param": "Pattern",
+          "param": "Pad RGB",
           "widget": "switch"
         },
         {

@@ -9,7 +9,10 @@ using Image=BankData::Image;
 std::vector<std::atomic<uint8_t>> snapshots=std::vector<std::atomic<uint8_t>>(17*BankData::size);
 BankData staging;
 enum {MultiPage=410,Model,Tone,Punch,Send,DelayMode,Space,Filter,Cutoff,Res,Voices,MasterDJ=Voices+99,Head=MasterDJ+8};
-std::array<float,Voices> last{};
+enum {RGB=528,Learn,Map,DlySync,Division,Port,NextPad,Probe,Note0,Clock0=Note0+16};
+std::array<float,Clock0> last{};
+jerzy::PadMap mapping;
+int probeFrames=0,probePeriod=22050;
 bool restoringBank=false;
 int oldPart=0,oldBank=0,oldCursor=0;
 void publish(unsigned slot){
@@ -60,9 +63,17 @@ void initEdit(){
  knob("Atk ms",1,80,10);knob("Rel ms",20,800,120);
  for(auto n:{"Low dB","Mid dB","High dB"})knob(n,-12,12,0);
  number("Playhead",0,16,0);
+ button("Pad RGB");button("Learn");choice("Pad Map",{"36-51","One G2","User"});
+ button("Dly Sync");choice("Division",std::vector<std::string>(jerzy::Effects::labels,jerzy::Effects::labels+12),5);
+ number("RGB Out",0,6,0);number("Hit Pad",0,16,0);number("View Tick",0,1,0);
+ for(int j=0;j<16;j++)number(("Pad Key "+std::to_string(j+1)).c_str(),0,127,mapping.saved[j]);
+ for(int j=1;j<=11;j++){
+  button(("Dly sync "+std::to_string(j)).c_str());
+  number(("Dly div "+std::to_string(j)).c_str(),0,11,5);
+ }
  for(auto& x:snapshots)x.store(0);
  engine.patterns.save(engine.sequencer,engine.motion);publish(0);snapshot();
- for(int i=Pads;i<Voices;i++)last[i]=get(i);
+ for(int i=Pads;i<Clock0;i++)last[i]=get(i);
 }
 void put(int i,float v){
  if(std::abs(get(i)-v)>.0001f){set(i,v);notifyHostParameterChanged(i);}
@@ -124,6 +135,7 @@ void edit(bool refresh=false){
   if(!newPart&&changed(alias))put(target,get(alias));
   put(alias,get(target));
  };
+ link(DlySync,Clock0+2*t);link(Division,Clock0+2*t+1);
  link(Gain,2+2*t);link(Pan,3+2*t);link(Tune,tuneId[t]);link(Decay,decayId[t]);
  link(Mute,268+2*t);link(Solo,269+2*t);
  if(t<4)link(Color,42+t);
@@ -145,7 +157,7 @@ void edit(bool refresh=false){
  if(dirty){snapshot();seq.changed();}
  for(int i=Save;i<=Random;i++)if(getBool(i))put(i,0);
  oldPart=t;oldBank=b;oldCursor=k;
- for(int i=Pads;i<Voices;i++)last[i]=get(i);
+ for(int i=Pads;i<Clock0;i++)last[i]=get(i);
 }
 bool pad(int note,int velocity,int& selected){
  if(note<36||note>51||!velocity)return false;

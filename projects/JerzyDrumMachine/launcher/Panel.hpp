@@ -1,6 +1,7 @@
 #pragma once
 #include "../core/FactoryPattern.hpp"
 #include <vector>
+#include "../core/PadLights.hpp"
 #include <cstdio>
 #include <cstring>
 struct Panel {
@@ -13,6 +14,9 @@ struct Panel {
  bool& play;
  bool grid=false,audio=true;
  unsigned mode=0,cursor=0;
+ jerzy::PadMap mapping;
+ bool lights=false,touched=false,mapError=false;
+ unsigned portState=0,held=0;
  const char* status="";
  float vals[12]={1,16,16,1,1,80,100,0,1,0,0,0};
  void load(unsigned n){
@@ -66,7 +70,8 @@ struct Panel {
   static_assert(sizeof(font)/7==sizeof(chars)-1);
   x-=int(std::strlen(str))*3*scale;
   for(;*str;++str,x+=6*scale){
-   auto g=std::strchr(chars,*str);
+   auto g=std::strchr(chars,*str=='/'?'-':*str);
+   if(*str=='/'){for(int z=0;z<7*scale;z++)box(x+(7*scale-z)*4/7,y+z,scale,1,color);continue;}
    if(!g)continue;
    for(int j=0;j<7;j++)for(int k=0;k<5;k++)if(font[g-chars][j]&(16>>k))
     box(x+k*scale,y+j*scale,scale,scale,color);
@@ -197,6 +202,16 @@ struct Panel {
    knob(6,0,part,"DLY TYPE",fx.delayKind,0,3,delays[int(fx.delayKind)]);
    knob(7,0,part,"REV TYPE",fx.space,0,3,verbs[int(fx.space)]);
    strip(1);
+   key(18,378,152,"DLY SYNC",fx.sync!=0);
+   knob(1,2,11,"DIV",fx.division,0,11,jerzy::Effects::labels[int(fx.division)]);
+   key(330,378,152,"PAD RGB",lights);
+   const char* maps[]={"36-51","ONE G2","USER"};
+   key(486,378,152,maps[mapping.layout],mapping.layout!=0);
+   key(642,378,152,"LEARN",mapping.next>=0);
+   char prompt[24];
+   if(mapping.next>=0)std::snprintf(prompt,sizeof prompt,"PAD %d",mapping.next+1);
+   else std::snprintf(prompt,sizeof prompt,"%s",mapError?"MAP ERR":lights?jerzy::PadLights::names[portState]:"OFF");
+   txt(875,398,prompt,3,0x7affae);
    knob(4,1,part,"FILTER",fx.filterKind,0,3,filters[int(fx.filterKind)]);
    knob(5,1,part,"CUT HZ",fx.cut,30,18000);knob(6,1,part,"RES",fx.res,0,1);
    knob(7,1,part,"SEND",shape.send,0,1);
@@ -261,19 +276,26 @@ struct Panel {
   }
   auto& m=e.multi;
   auto& fx=e.inserts[part];
-  if(k.value==&e.shapes[part].model||k.value==&fx.delayKind||k.value==&fx.space||k.value==&fx.filterKind||k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg||k.value==&m.lfo||k.value==&m.shape||k.value==&m.filter||k.value==&m.envShape)
+  if(k.value==&fx.division||k.value==&e.shapes[part].model||k.value==&fx.delayKind||k.value==&fx.space||k.value==&fx.filterKind||k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg||k.value==&m.lfo||k.value==&m.shape||k.value==&m.filter||k.value==&m.envShape)
    *k.value=std::round(*k.value);
-  if(k.value==&tempo){tempo=std::round(tempo);e.sequencer.tempo(tempo);}
+  if(k.value==&tempo){tempo=std::round(tempo);e.sequencer.tempo(tempo);for(auto& x:e.inserts)x.tempo(tempo);}
  }
  void select(unsigned t){
   if(!e.motion.record)part=t;
   e.trigger(t,.85f);
  }
  void midi(unsigned note,unsigned velocity){
-  if(note>127||note<36)return;
-  if(!velocity){if(note>46)e.multi.off(int(note));return;}
-  if(mode&&note<=51){
-   unsigned n=note-36;
+  if(note>127)return;
+  touched=true;
+  if(velocity&&mapping.next>=0){
+   if(mapping.learn(note))mapError=!mapping.save();
+   return;
+  }
+  int padIndex=mapping.index(note);
+  if(padIndex>=0){if(velocity)held|=1u<<padIndex;else held&=~(1u<<padIndex);}
+  if(!velocity){e.multi.off(int(note));return;}
+  if(mode&&padIndex>=0){
+   unsigned n=padIndex;
    if(mode==4)flip(n);
    else if(mode==5)load(n);
    else if(n<11){
@@ -283,9 +305,9 @@ struct Panel {
    }
    return;
   }
-  if(note>46){e.trigger(10,velocity/127.f,int(note));return;}
-  if(follow&&!e.motion.record&&drag<0)part=note-36;
-  e.trigger(note-36,velocity/127.f);
+  if(padIndex<0||padIndex>10){if(note>46||padIndex>10)e.trigger(10,velocity/127.f,int(note));return;}
+  if(follow&&!e.motion.record&&drag<0)part=padIndex;
+  e.trigger(padIndex,velocity/127.f);
  }
  void down(int x,int y,bool& run){
   drag=-1;
@@ -333,6 +355,12 @@ struct Panel {
     }
     return;
    }
+  }
+  if(page==4&&y>=378&&y<440){
+   if(x>=18&&x<170){auto& fx=e.inserts[part];fx.sync=!fx.sync;return;}
+   if(x>=330&&x<482){lights=!lights;return;}
+   if(x>=486&&x<638){mapping.cancel();held=0;mapping.layout=(mapping.layout+1)%3;mapError=!mapping.save();return;}
+   if(x>=642&&x<794){if(mapping.next<0){held=0;mapping.begin();}else mapping.cancel();return;}
   }
   if(page==5&&y>=265&&y<327){
    auto& m=e.motion;

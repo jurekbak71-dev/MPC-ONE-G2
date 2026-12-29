@@ -26,7 +26,7 @@ int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0){std::fprintf(stderr,"Video: %s\n",SDL_GetError());return 1;}
  std::fprintf(stderr,"SDL driver: %s\n",SDL_GetCurrentVideoDriver());
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.5.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.5.1",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){std::fprintf(stderr,"Window/renderer: %s\n",SDL_GetError());SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -48,7 +48,7 @@ int main(int argc,char** argv){
  bool run=true,play=false;unsigned bank=0,part=0;
  const char* names[]={"KICK","SNARE","LO TOM","HI TOM","CL HAT","OP HAT","RIM","CLAP",e.ready(0)?"SP1":"EMPTY1",e.ready(1)?"SP2":"EMPTY2","MULTI"};
  Panel panel(e,part,bank,play);
- jerzy::PadLights rgb;rgb.start("Content");
+ jerzy::PadLights rgb;rgb.start("Content",true);panel.mapping.load();
  panel.audio=pcm!=nullptr;
  if(e.patterns.readFile("Patterns.jdp"))panel.load(e.patterns.slot);
  else e.patterns.save(e.sequencer,e.motion);
@@ -102,7 +102,10 @@ int main(int argc,char** argv){
  int previousStep=-1;
  Uint32 refresh=0;
  while(run){
-  rgb.update(e,panel.mode,part,bank,play);
+  if(panel.touched){rgb.touch(-1,false);panel.touched=false;}
+  if(panel.portState!=rgb.state.load()){panel.portState=rgb.state.load();dirty=true;}
+  rgb.held=panel.held;
+  rgb.update(e,panel.mode,part,bank,play,panel.lights,panel.mapping.next);
   int step=play?e.playhead[part]:-1;
   if(step!=previousStep){dirty=true;previousStep=step;}
   if(midi.poll(panel))dirty=true;

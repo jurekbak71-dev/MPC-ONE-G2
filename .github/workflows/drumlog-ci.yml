@@ -22,6 +22,8 @@ jobs:
           ./pattern_test
           g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/sound5.cpp -o sound5
           ./sound5
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/pads_sync.cpp -o pads_sync
+          ./pads_sync
   arm64:
     runs-on: ubuntu-24.04
     steps:
