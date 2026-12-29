@@ -25,7 +25,7 @@ struct Bus {
  float bass[2]{},treble[2]{},env=0,ga=1,gb=1,gc=1,la=0,ha=0,atk=0,rel=0,limit=1,hz=0;
  unsigned rate=48000,frames=0;
  void prepare(unsigned sr){
-  rate=sr;filter={};frames=0;env=0;bass[0]=bass[1]=treble[0]=treble[1]=0;
+  rate=sr;filter=StereoFilter();frames=0;env=0;bass[0]=bass[1]=treble[0]=treble[1]=0;
   la=1-std::exp(-6.283185f*200/sr);ha=1-std::exp(-6.283185f*3500/sr);
  }
  void process(float& l,float& r){

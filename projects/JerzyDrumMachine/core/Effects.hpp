@@ -23,7 +23,7 @@ struct Effects {
   const double times[]={.0297,.0371,.0411,.0437};
   for(int i=0;i<4;i++)tails[i].init(unsigned(sr*times[i]*2.1));
  }
- void reset(){used=false;filter={};for(auto& x:damping)x=0;darkL=darkR=flutter=dispersion=0;dl.valid=dr.valid=0;for(auto& t:tails)t.valid=0;}
+ void reset(){used=false;filter=StereoFilter();for(auto& x:damping)x=0;darkL=darkR=flutter=dispersion=0;dl.valid=dr.valid=0;for(auto& t:tails)t.valid=0;}
  void process(float& l,float& r){
   if(!rate)return;
   filter.process(l,r,int(filterKind),cut,res,rate);
