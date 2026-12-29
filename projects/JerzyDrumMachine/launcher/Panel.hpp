@@ -88,15 +88,16 @@ struct Panel {
    double b=(j/32.-.5)*4.8;
    disk(x+int(42*std::sin(b)),y-int(42*std::cos(b)),2,j<=u*32?0xf24f66:0x39383b);
   }
-  txt(x,y+44,name,std::strlen(name)>7?2:3,t==part?0xff7685:0xede9e6);
+  txt(x,y+41,name,std::strlen(name)>8?2:std::strlen(name)>6?3:4,t==part?0xff7685:0xede9e6);
   char value[24];
   if(!label){
-   if(hi==1||hi==.92f)std::snprintf(value,sizeof value,"%d%%",int(std::round(v*100)));
+   if(hi>=800)std::snprintf(value,sizeof value,"%d",int(v));
+   else if(hi==1||hi==.92f)std::snprintf(value,sizeof value,"%d%%",int(std::round(v*100)));
    else if(hi==400)std::snprintf(value,sizeof value,"%d%%",int(v));
    else std::snprintf(value,sizeof value,"%.2f",double(v));
    label=value;
   }
-  txt(x,y+71,label,2,held?0xffffff:0xc2bfc4);
+  txt(x,y+70,label,std::strlen(label)>8?2:3,held?0xffffff:0xc2bfc4);
  }
  void key(int x,int y,int w,const char* name,bool active=false){
   box(x,y,w,62,0x100f12);box(x+1,y+1,w-2,58,active?0xa02239:0x38373c);
@@ -111,6 +112,7 @@ struct Panel {
   key(922,10,114,play?"STOP":"PLAY",play);
   key(1043,10,106,"GRID");key(1156,10,108,"EXIT");
   auto& c=e.channel[part];auto& m=e.multi;auto& fx=e.inserts[part];auto& motion=e.motion;
+  auto& shape=e.shapes[part];auto& bus=e.bus;
   auto strip=[&](int row){
    knob(0,row,part,"TUNE",c.tune,-12,12);
    knob(1,row,part,"DECAY",c.decayPercent,25,400);
@@ -124,10 +126,13 @@ struct Panel {
    if(part==8||part==9){
     knob(0,2,part,"ATTACK",c.attack,0,1);
     txt(440,388,e.ready(part-8)?(part==8?"SP1.WAV":"SP2.WAV"):"EMPTY");
-   }else if(page==1)txt(937,155,"SELECT SP1 OR SP2");
-   if(page==2)txt(937,155,"SELECT MULTI");
+   }else if(page==1)txt(900,415,"SP1 SP2",2);
+   if(page==2)txt(920,410,"MULTI",2);
    knob(0,1,part,"DELAY",fx.delay,0,1);knob(1,1,part,"REVERB",fx.reverb,0,1);
    knob(2,1,part,"FX DRIVE",fx.drive,0,1);
+   const char* models[]={"CLASSIC","WARM","BRIGHT"};
+   knob(4,0,part,"MODEL",shape.model,0,2,models[int(shape.model)]);
+   knob(5,0,part,"TONE",shape.tone,-1,1);knob(6,0,part,"PUNCH",shape.punch,0,1);
    txt(940,270,names[part],6,0xff7685);
   }else if(page==2){
    const char* modes[]={"VPM","NOISE","USER"};
@@ -186,16 +191,29 @@ struct Panel {
    knob(0,0,11,"DELAY",fx.delay,0,1);knob(1,0,11,"TIME",fx.time,.01f,1);
    knob(2,0,11,"FDBK",fx.feedback,0,.92f);knob(3,0,11,"REVERB",fx.reverb,0,1);
    knob(4,0,11,"ROOM",fx.room,0,1);knob(5,0,11,"DRIVE",fx.drive,0,1);
+   const char* delays[]={"DIG MONO","DIG ST","ANALOG","TAPE"};
+   const char* verbs[]={"ROOM","HALL","PLATE","SPRING"};
+   const char* filters[]={"OFF","LPF","HPF","BPF"};
+   knob(6,0,part,"DLY TYPE",fx.delayKind,0,3,delays[int(fx.delayKind)]);
+   knob(7,0,part,"REV TYPE",fx.space,0,3,verbs[int(fx.space)]);
    strip(1);
+   knob(4,1,part,"FILTER",fx.filterKind,0,3,filters[int(fx.filterKind)]);
+   knob(5,1,part,"CUT HZ",fx.cut,30,18000);knob(6,1,part,"RES",fx.res,0,1);
+   knob(7,1,part,"SEND",shape.send,0,1);
   }else{
    strip(0);
    key(20,265,165,"MOTION",motion.enabled);key(194,265,132,"REC",motion.record);
    key(335,265,143,lanes[motion.lane]);key(488,265,143,"CLEAR");
-   txt(329,370,"MOTION SEQUENCING",3);
+   knob(4,0,part,"SEND",shape.send,0,1);
+   knob(5,0,11,"DJ FLT",bus.dj,-1,1);knob(6,0,11,"COMP DB",bus.threshold,-48,0);
+   knob(7,0,11,"RATIO",bus.ratio,1,16);
+   knob(0,2,11,"LOW DB",bus.low,-12,12);knob(1,2,11,"MID DB",bus.mid,-12,12);
+   knob(2,2,11,"HI DB",bus.high,-12,12);knob(3,2,11,"ATK MS",bus.attack,1,80);
+   knob(4,2,11,"REL MS",bus.release,20,800);
    for(int i=0;i<16;++i){
     int v=motion.data[(part*4+motion.lane)*64+bank*16+i].load();
-    box(665+i*36,105,29,260,0x343238);
-    if(v)box(665+i*36,365-v,29,v,0xe45368);
+    box(665+i*36,235,29,110,0x343238);
+    if(v)box(665+i*36,345-v*110/255,29,v*110/255,0xe45368);
    }
   }
   if(page!=3&&(page!=2||part!=10||m.mode!=2||m.shape==0)){
@@ -215,6 +233,7 @@ struct Panel {
   for(int i=0;i<16;i++){
    bool on=e.sequencer.track[part].pattern[bank*16+i].on;
    int x=16+i*78;
+   if(play&&e.playhead[part]==int(bank*16+i))box(x+8,642,60,10,0x39ff8b);
    disk(x+36,666,10,on?0xfb445a:0x552931);
    box(x,679,76,108,on?0xa02239:i%4==0?0x55535a:0x39383e);
    std::snprintf(buf,sizeof buf,"%u",1+bank*16+i);
@@ -241,7 +260,8 @@ struct Panel {
    return;
   }
   auto& m=e.multi;
-  if(k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg||k.value==&m.lfo||k.value==&m.shape||k.value==&m.filter||k.value==&m.envShape)
+  auto& fx=e.inserts[part];
+  if(k.value==&e.shapes[part].model||k.value==&fx.delayKind||k.value==&fx.space||k.value==&fx.filterKind||k.value==&m.mode||k.value==&m.note||k.value==&m.ratio||k.value==&m.algo||k.value==&m.eg||k.value==&m.lfo||k.value==&m.shape||k.value==&m.filter||k.value==&m.envShape)
    *k.value=std::round(*k.value);
   if(k.value==&tempo){tempo=std::round(tempo);e.sequencer.tempo(tempo);}
  }

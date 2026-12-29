@@ -42,19 +42,20 @@
           "widget": "knob"
         },
         {
-          "param": "Velocity",
+          "param": "Model",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Tone",
           "widget": "knob"
         },
         {
-          "param": "Chance",
+          "param": "Punch",
           "widget": "knob"
         },
         {
-          "param": "Ratchet",
-          "widget": "knob"
-        },
-        {
-          "param": "Offset",
+          "param": "FX Drive",
           "widget": "knob"
         },
         {
@@ -114,19 +115,20 @@
           "widget": "knob"
         },
         {
-          "param": "Velocity",
+          "param": "Model",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Tone",
           "widget": "knob"
         },
         {
-          "param": "Chance",
+          "param": "Punch",
           "widget": "knob"
         },
         {
-          "param": "Ratchet",
-          "widget": "knob"
-        },
-        {
-          "param": "Offset",
+          "param": "FX Drive",
           "widget": "knob"
         },
         {
@@ -300,21 +302,25 @@
           "overlay": "menu"
         },
         {
-          "param": "Pad Mode",
+          "param": "Filter FX",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Bank",
+          "param": "Cut Hz",
+          "widget": "knob"
+        },
+        {
+          "param": "Res",
+          "widget": "knob"
+        },
+        {
+          "param": "Dly Type",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Pattern",
-          "widget": "switch"
-        },
-        {
-          "param": "Part Delay",
+          "param": "Dly Mix",
           "widget": "knob"
         },
         {
@@ -322,19 +328,24 @@
           "widget": "knob"
         },
         {
-          "param": "Part Feedback",
+          "param": "Feedback FX",
           "widget": "knob"
         },
         {
-          "param": "Drive",
+          "param": "Rev Type",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Rev Mix",
           "widget": "knob"
         },
         {
-          "param": "Part Reverb",
+          "param": "Room Size",
           "widget": "knob"
         },
         {
-          "param": "Part Room",
+          "param": "FX Drive",
           "widget": "knob"
         },
         {
@@ -346,20 +357,12 @@
           "widget": "knob"
         },
         {
+          "param": "Send",
+          "widget": "knob"
+        },
+        {
           "param": "Mute",
           "widget": "switch"
-        },
-        {
-          "param": "Solo",
-          "widget": "switch"
-        },
-        {
-          "param": "Pad Follow",
-          "widget": "switch"
-        },
-        {
-          "param": "Step",
-          "widget": "knob"
         }
       ]
     },

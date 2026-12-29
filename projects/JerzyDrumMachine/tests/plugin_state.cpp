@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==411);
+ assert(a.numParams()==528);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);
@@ -54,5 +54,25 @@ int main(){
  assert(!b.getBool(343));b.set(319,1);b.process(c);assert(b.getBool(343)&&b.getInt(294)==64);
  b.set(290,5);c.midi=&hit;c.numMidiEvents=1;hit.data[1]=37;b.process(c);assert(!b.getBool(343));
  hit.data[1]=51;b.process(c);assert(b.getBool(343));
+ Drumlog synth;synth.prepare(44100,256);synth.set(73,10);synth.set(267,0);
+ c.numMidiEvents=0;synth.process(c);assert(synth.getInt(410)==1);
+ auto sound=[&](){
+  synth.reset();hit.data[1]=46;c.numMidiEvents=1;synth.process(c);c.numMidiEvents=0;
+  return std::vector<float>(left,left+256);
+ };
+ auto compare=[&](int group,int index,float val){
+  synth.set(410,group);synth.process(c);assert(synth.getInt(52)==std::min(group-1,2));
+  auto before=sound();synth.set(index,val);auto after=sound();
+  double delta=0;for(int i=0;i<256;i++)delta+=std::abs(after[i]-before[i]);assert(delta>.0001);
+ };
+ compare(1,54,.9f);compare(2,62,.85f);compare(3,64,.1f);compare(4,252,4);
+ compare(5,256,.25f);compare(6,265,.8f);
+ synth.set(73,0);synth.process(c);assert(synth.getInt(410)==0);
+ synth.set(411,2);synth.set(415,3);synth.set(414,.25f);synth.process(c);
+ synth.set(73,1);synth.process(c);assert(synth.getInt(411)==0&&synth.getInt(415)==0&&synth.get(414)==1);
+ synth.set(73,0);synth.process(c);assert(synth.getInt(411)==2&&synth.getInt(415)==3&&synth.get(414)==.25f);
+ synth.set(1,1);synth.process(c);assert(synth.getInt(527)==1);
+ for(int i=0;i<22;i++)synth.process(c);
+ assert(synth.getInt(527)==2);synth.set(1,0);synth.process(c);assert(!synth.getInt(527));
  std::cout<<"Motion state restore, clear and SP1/SP2 MIDI output passed\n";
 }

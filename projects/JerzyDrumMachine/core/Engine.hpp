@@ -9,6 +9,11 @@
 namespace jerzy {
 class Engine {
 public:
+ Bus bus;
+ std::array<int,11> playhead{};
+ struct Shape {float model=0,tone=0,punch=0,send=1,lp=0,transient=0;};
+ std::array<Shape,11> shapes{};
+ float transientDecay=0,toneSpeed=0;
  struct Channel { float gain=.65f, pan=0; bool mute=false, solo=false; float tune=0, decayPercent=100, character=0,attack=0; };
  struct Frame { float left=0,right=0; };
  inline static constexpr std::array<unsigned,9> synthParts{0,1,2,3,4,5,6,7,10};
@@ -64,6 +69,8 @@ private:
 public:
  void prepare(double sr) {
   rate=std::isfinite(sr)?std::clamp(sr,8000.,384000.):48000.;
+  bus.prepare(unsigned(rate));playhead.fill(-1);
+  transientDecay=std::exp(-1./(.019*rate));toneSpeed=1-std::exp(-9000./rate);
   sequencer.prepare(rate);multi.sr=rate;multi.reset();fx.prepare(unsigned(rate));active=false;
   for(auto& v:voices) v.prepare(rate);
   for(auto& effect:inserts)effect.prepare(unsigned(rate));
@@ -76,6 +83,7 @@ public:
  }
  void trigger(unsigned part,float velocity,int key=-1,bool pattern=false) {
   if(part>=11) return;
+  shapes[part].transient=1;
   velocity=bounded(velocity,0,1);
   const auto& c=pattern?automated[part]:channel[part];
   const double pitch=std::exp2(bounded(c.tune,-12,12)/12.);
@@ -87,19 +95,19 @@ public:
    s.fall=std::exp(-1./(rate*duration*.5));return;
   }
   if(part==10){multi.hit(velocity,pitch,duration,key);return;}
-  voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0);
+  voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0,int(shapes[part].model));
  }
- void stop() {active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
+ void stop() {bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& s:shapes)s.lp=s.transient=0;active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
  Frame process() {
   sequencer.process([this](unsigned t,unsigned,float v){trigger(t,v,-1,true);},
    [this](unsigned t,unsigned s){
-    active=true;
+    playhead[t]=int(s);active=true;
     auto& ch=automated[t]=channel[t];
     float v[]={ch.tune,ch.decayPercent,ch.gain,ch.pan};
     motion.step(t,s,v);
     ch.tune=v[0];ch.decayPercent=v[1];ch.gain=v[2];ch.pan=v[3];
    });
-  Frame out; bool solo=false;
+  Frame out,wet; bool solo=false;
   for(const auto& c:channel) solo|=c.solo;
   for(unsigned i=0;i<11;++i) {
    float x=0;
@@ -117,16 +125,26 @@ public:
      if(s.pos>=double(s.count))s.playing=false;
     }
    } else x=i==10?multi.process():voices[i].process();
+   auto& sh=shapes[i];
+   sh.lp+=toneSpeed*(x-sh.lp);
+   float tone=sh.tone;
+   if(i>=8&&sh.model)tone=std::clamp(tone+(sh.model==1?-.7f:.8f),-1.f,1.f);
+   x+=tone*(x-sh.lp);
+   x*=1+sh.punch*sh.transient*1.8f;sh.transient*=transientDecay;
    const auto& c=channel[i];
    bool silenced=c.mute||(solo&&!c.solo);
    const auto& mix=active?automated[i]:c;
    float pan=bounded(mix.pan,-1,1),g=bounded(mix.gain,0,1);
    float l=x*g*std::sqrt((1-pan)*.5f),r=x*g*std::sqrt((1+pan)*.5f);
    auto& effect=inserts[i];
-   if(effect.delay||effect.reverb||effect.drive)effect.process(l,r);
-   else effect.reset();
-   if(!silenced){out.left+=l;out.right+=r;}
+   if(effect.delay||effect.reverb||effect.drive||effect.filterKind){effect.process(l,r);effect.used=true;}
+   else if(effect.used)effect.reset();
+   if(!silenced){
+    wet.left+=l*sh.send;wet.right+=r*sh.send;
+    out.left+=l*(1-sh.send);out.right+=r*(1-sh.send);
+   }
   }
+  bus.process(wet.left,wet.right);out.left+=wet.left;out.right+=wet.right;
   fx.process(out.left,out.right);
   out.left=std::tanh(out.left);out.right=std::tanh(out.right);return out;
  }

@@ -1,3 +1,4 @@
+#include "../core/PadLights.hpp"
 #include "MidiIn.hpp"
 #include <SDL2/SDL.h>
 #include <alsa/asoundlib.h>
@@ -25,7 +26,7 @@ int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0){std::fprintf(stderr,"Video: %s\n",SDL_GetError());return 1;}
  std::fprintf(stderr,"SDL driver: %s\n",SDL_GetCurrentVideoDriver());
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.4.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.5.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){std::fprintf(stderr,"Window/renderer: %s\n",SDL_GetError());SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -47,6 +48,7 @@ int main(int argc,char** argv){
  bool run=true,play=false;unsigned bank=0,part=0;
  const char* names[]={"KICK","SNARE","LO TOM","HI TOM","CL HAT","OP HAT","RIM","CLAP",e.ready(0)?"SP1":"EMPTY1",e.ready(1)?"SP2":"EMPTY2","MULTI"};
  Panel panel(e,part,bank,play);
+ jerzy::PadLights rgb;rgb.start("Content");
  panel.audio=pcm!=nullptr;
  if(e.patterns.readFile("Patterns.jdp"))panel.load(e.patterns.slot);
  else e.patterns.save(e.sequencer,e.motion);
@@ -97,8 +99,12 @@ int main(int argc,char** argv){
   click(1150,40);if(panel.grid)return 5;
  }
  MidiIn midi;
+ int previousStep=-1;
  Uint32 refresh=0;
  while(run){
+  rgb.update(e,panel.mode,part,bank,play);
+  int step=play?e.playhead[part]:-1;
+  if(step!=previousStep){dirty=true;previousStep=step;}
   if(midi.poll(panel))dirty=true;
   if(panel.page==5&&e.motion.record&&play&&Sint32(SDL_GetTicks()-refresh)>=0){
    dirty=true;refresh=SDL_GetTicks()+80;
@@ -151,6 +157,7 @@ int main(int argc,char** argv){
     if(t==0){std::snprintf(buf,sizeof buf,"%02u",bank*16+step+1);label(r,x+18,92,buf);}
     bool on=e.sequencer.track[t].pattern[bank*16+step].on;
     box(x,y,64,54,on?220:step%4?45:65,on?145:55,on?45:65);
+    if(play&&e.playhead[t]==int(bank*16+step))box(x,y,64,7,57,255,139);
    }
   }
   }

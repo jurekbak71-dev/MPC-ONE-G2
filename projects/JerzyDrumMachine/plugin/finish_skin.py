@@ -11,7 +11,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==411
+assert len(maps)==6 and len(params)==528
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -54,7 +54,7 @@ def button(name,title,w,h,index,count):
  a['bounds']['bounds']=f'0 0 {w} {h}'
  info=a['componentData']['data']
  info.update(buttonId=index,numButtonsInGroup=count)
- font=ImageFont.truetype('DejaVuSans-Bold.ttf',24 if step else 22)
+ font=ImageFont.truetype('DejaVuSans-Bold.ttf',30 if step else 26)
  for state in ['off','on']:
   lit=state=='on'
   file=name+'_'+state+'.png'
@@ -100,7 +100,7 @@ for i,(tab,m) in enumerate(zip(tabs,maps)):
  for j,c in enumerate(items):
   c['bounds']['bounds']=f'{21+j%4*320} {j//4*98} 278 97'
  tab['qlinkBoundsData']=[f'2 {98*j} 1276 97' for j in range(4)]
- if i in (0,1,2,3):
+ if i in (0,1,2,3,5):
   # A separate touch strip uses compact controls, not additional sub-tabs.
   for j,c in enumerate(items):
    x=4+j%4*224
@@ -118,21 +118,21 @@ for i,(tab,m) in enumerate(zip(tabs,maps)):
   return item
  if i==0:
   for t in range(4):extra(0,42+t,(73,t))
-  for j,index in enumerate([312,315,317,294,295,296,297],1):extra(j,index)
+  for j,index in enumerate([312,315,414,294,295,296,297],1):extra(j,index)
  if i==1:
   for t in (8,9):extra(0,46+3*(t-8),(73,t))
-  for j,index in enumerate([312,315,317,294,295,296,297],1):extra(j,index)
+  for j,index in enumerate([312,315,414,294,295,296,297],1):extra(j,index)
  if i==2:
-  # Extra area is only active for the Multi part. Fixed rows retain their Q-Link assignments.
   extra(0,410,(73,10))
-  for group,ids in enumerate([[52,53,58,59,60,40,41],[54,55,56,57,61,62,63],
-                              [252,64,253,254,255,256,257],[258,259,260,261,262,256,257],
-                              [263,264,265,266,52,53,58]]):
-   for j,index in enumerate(ids,1):
-    item=extra(j,index,(73,10))
-    item['bounds']['additionalInvalidatingHandles'].append(f'IndexedEnabling/{group}/5/Parameter 410')
+  for group,ids in enumerate([[54,55,56,57,53,59,60],[61,62,63,58,59,60],
+                              [64,53,58,59,60,40,41],[252,253,254,53,58,59,60],
+                              [255,256,257,258,259,260,262],[263,264,265,266,261,260,259]],1):
+   for j,index in enumerate(ids,1):extra(j,index,(410,group))
+ if i==5:
+  for j,index in enumerate(range(519,527)):extra(j,index)
  if i==3:
   for j,index in enumerate(range(318,326)):extra(j,index)
+ items.append(bind(527,'RunningLight',2,461,1276,16))
  items.append(bind(73,'PartBar',5,394,1270,66))
  for k in range(16):
   items.append(bind(328+k,'DrumStep'+str(k+1),2+80*k,477,76,137))
@@ -153,9 +153,47 @@ for c in small['componentsData']:
   c['bounds']['bounds']='5 0 180 30' if title else '6 40 77 40'
  if a['type']=='Button':c['bounds']['bounds']='95 26 84 68'
 defs.append(dict(key='SmallSwitch',value=small))
+# One readout for the current bank. Frame zero is dark.
+strip=Image.new('RGB',(1276,17*16),'#1b191c')
+draw=ImageDraw.Draw(strip)
+for j in range(16):
+ x=38+80*j;y=16*(j+1)+8
+ draw.rounded_rectangle((x-25,y-6,x+25,y+5),5,fill='#39ff8b')
+strip.save(root/'playhead.png')
+led=copy.deepcopy(definition('knobUni'))
+led['componentsData']=[next(c for c in led['componentsData'] if c['componentData']['type']=='Knob')]
+light=led['componentsData'][0]
+light['bounds']['bounds']='0 0 1276 16'
+light['componentData']['data'].update(filmStrip='playhead.png',numFrames=17)
+led['ignoreMousePresses']=True
+defs.append(dict(key='RunningLight',value=led))
+# Size each caption against the available width rather than shrinking a whole row.
+f=ImageFont.truetype('DejaVuSans.ttf',100)
+made=set()
+for tab in tabs:
+ for item in tab['componentDefinition']['componentsData']:
+  kind=item['componentData']['type']
+  if kind.startswith('DrumStep') or kind in ('PartBar','RunningLight'):continue
+  idx=int(item['handle remapping']['map'][0]['value'].split()[1])
+  key=kind+'P'+str(idx)
+  item['componentData']['type']=key
+  if key in made:continue
+  made.add(key)
+  obj=copy.deepcopy(definition(kind))
+  for component in obj['componentsData']:
+   d=component['componentData']
+   if d['type']!='Label':continue
+   title=d['data']['type']=='Name'
+   par=params[idx]
+   width=int(component['bounds']['bounds'].split()[2])
+   candidates=[par['name']] if title else par['choices'] or [par['display'],'-00.00']
+   extent=max(f.getlength(v) for v in candidates)
+   size=max(17,min(30 if title else 28,int(106*(width-3)/max(extent,1))))
+   d['data']['textStyle']['font']['height']=float(size)
+  defs.append(dict(key=key,value=obj))
 for tab in tabs:
  for t in range(11):
-  for group in range(5):
+  for group in range(7):
    current={'Parameter 73':t,'Parameter 410':group}
    rects=[];hits=[]
    for item in tab['componentDefinition']['componentsData']:

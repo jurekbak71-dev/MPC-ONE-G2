@@ -20,6 +20,8 @@ jobs:
           ./features
           g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/pattern_test.cpp -o pattern_test
           ./pattern_test
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 projects/JerzyDrumMachine/tests/sound5.cpp -o sound5
+          ./sound5
   arm64:
     runs-on: ubuntu-24.04
     steps:

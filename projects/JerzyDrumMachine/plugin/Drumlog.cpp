@@ -1,7 +1,9 @@
+#include "../core/PadOutput.hpp"
 #include "mpc_plugin.h"
 #include "../core/FactoryPattern.hpp"
 class Drumlog final: public mpc::Plugin {
  jerzy::Engine engine;
+ jerzy::PadLights rgb;
  std::array<int,11> tuneId{},decayId{};
  bool playing=false,clearHeld=false,recordGuard=false;
  int firstStep=0;
@@ -9,8 +11,8 @@ class Drumlog final: public mpc::Plugin {
  std::atomic<bool> restore{false};
 #include "Edit.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.4.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=400;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.5.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=500;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -49,10 +51,10 @@ public:
   addParam(mpc::choiceParam("envelope","Envelope",{"AR","ASR","Gate"}));
   addParam(mpc::floatParam("attack","Attack",0,1,0));
   addParam(mpc::floatParam("release","Release",.002f,3,.3f));
-  addParam(mpc::choiceParam("algorithm","Algorithm",{"LPF2","LPF4","BPF2","BPF4","HPF2","HPF4","Decim"}));
+  addParam(mpc::choiceParam("algorithm","Algo",{"LPF2","LPF4","BPF2","BPF4","HPF2","HPF4","Decim"}));
   addParam(mpc::floatParam("color","Color",0,1,.5f));
   addParam(mpc::floatParam("peak","Peak",0,1,.25f));
-  addParam(mpc::floatParam("user_morph","User Morph",0,1,.5f));
+  addParam(mpc::floatParam("user_morph","Morph",0,1,.5f));
   addParam(mpc::floatParam("delay","Delay",0,1,0));
   addParam(mpc::floatParam("delay_time","Delay Time",.01f,1,.25f));
   addParam(mpc::floatParam("feedback","Feedback",0,.92f,.35f));
@@ -66,6 +68,7 @@ public:
   addParam(mpc::boolParam("clear_lane","Clear Lane",false));
   jerzy::factoryPattern(engine);
   engine.loadContent(mpc::contentFolder());
+  rgb.start(mpc::contentFolder());
   firstStep=numParams();
   const char* shortNames[]={"BD","SD","LT","HT","CH","OH","RS","CP","SP1","SP2","MULTI"};
   for(int t=0;t<11;t++)for(int k=0;k<16;k++){
@@ -118,7 +121,7 @@ public:
     BankData::apply(staging.slots[16],engine.sequencer,engine.motion);
     for(int i=0;i<17;i++)publish(i);
    }
-   for(int i=Pads;i<Insert0;i++)last[i]=get(i);
+   for(int i=Pads;i<Voices;i++)last[i]=get(i);
    oldPart=-1;
    clearHeld=getBool(75);recordGuard=getBool(72);
    for(size_t i=0;i<pending.data.size();++i)engine.motion.data[i]=pending.data[i].load();
@@ -127,7 +130,7 @@ public:
  void process(mpc::ProcessContext& c) override {
   for(int t=0;t<11;t++)for(int k=0;k<16;k++)
    engine.sequencer.track[t].pattern[k].on=getBool(firstStep+t*16+k);
-  edit();
+  edit();applyBus();
   for(int t=0;t<11;t++){
    int id=Insert0+t*6;auto& fx=engine.inserts[t];
    fx.delay=get(id);fx.time=get(id+1);fx.feedback=get(id+2);
@@ -222,6 +225,9 @@ public:
    notifyHostParameterChanged(73);padChange=true;
   }
   if(padChange)edit(true);
+  int pos=engine.playhead[getInt(73)]-16*getInt(Bank);
+  put(Head,playing&&pos>=0&&pos<16?pos+1:0);
+  rgb.update(engine,getInt(Pads),getInt(73),getInt(Bank),playing);
  }
 };
 MPC_PLUGIN_ENTRY(Drumlog)

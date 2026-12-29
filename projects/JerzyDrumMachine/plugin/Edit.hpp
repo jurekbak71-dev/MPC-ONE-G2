@@ -8,7 +8,8 @@ using BankData=jerzy::Patterns;
 using Image=BankData::Image;
 std::vector<std::atomic<uint8_t>> snapshots=std::vector<std::atomic<uint8_t>>(17*BankData::size);
 BankData staging;
-std::array<float,Insert0> last{};
+enum {MultiPage=410,Model,Tone,Punch,Send,DelayMode,Space,Filter,Cutoff,Res,Voices,MasterDJ=Voices+99,Head=MasterDJ+8};
+std::array<float,Voices> last{};
 bool restoringBank=false;
 int oldPart=0,oldBank=0,oldCursor=0;
 void publish(unsigned slot){
@@ -34,7 +35,7 @@ void initEdit(){
  number("Ramp",-100,100,0);
  knob("Gain",0,1,.65f);knob("Pan",-1,1,0);knob("Tune",-12,12,0);knob("Decay",25,400,100);
  button("Mute");button("Solo");knob("Character",-1,1,0);knob("Sample Attack",0,1,0);
- const char* labels[]={"Part Delay","Time","Part Feedback","Part Reverb","Part Room","Drive"};
+ const char* labels[]={"Dly Mix","Time","Feedback FX","Rev Mix","Room Size","FX Drive"};
  float low[]={0,.01f,0,0,0,0},high[]={1,1,.92f,1,1,1},initial[]={0,.25f,.35f,0,.55f,0};
  for(int k=0;k<6;k++)knob(labels[k],low[k],high[k],initial[k]);
  for(auto label:{"Save","Load","Clear Part","Clear Pattern","Sync","Copy","Paste","Random"})button(label);
@@ -43,10 +44,25 @@ void initEdit(){
  for(int t=0;t<11;t++)for(int k=0;k<6;k++)
   knob(("P"+std::to_string(t+1)+" "+labels[k]).c_str(),low[k],high[k],initial[k]);
  tuneId[8]=48;tuneId[9]=51;decayId[8]=47;decayId[9]=50;
- choice("Multi Edit",{"Source","VPM Noise","Wave","Filter","LFO"});
+ choice("Multi Edit",{"Off","VPM","Noise","WAV","Dual","Filter","LFO"});
+ auto partParams=[&](std::string prefix){
+  auto add=[&](const char* n,float lo,float hi,float d){knob((prefix+n).c_str(),lo,hi,d);};
+  choice((prefix+"Model").c_str(),{"Classic","Warm","Bright"});
+  add("Tone",-1,1,0);add("Punch",0,1,0);add("Send",0,1,1);
+  choice((prefix+"Dly Type").c_str(),{"Digi Mono","Digi Stereo","Analog","Tape"});
+  choice((prefix+"Rev Type").c_str(),{"Room","Hall","Plate","Spring"});
+  choice((prefix+"Filter FX").c_str(),{"Off","LPF","HPF","BPF"});
+  add("Cut Hz",30,18000,8000);add("Res",0,1,.15f);
+ };
+ partParams("");
+ for(int t=0;t<11;t++)partParams("P"+std::to_string(t+1)+" ");
+ knob("DJ Filter",-1,1,0);knob("Comp dB",-48,0,0);knob("Ratio C",1,16,4);
+ knob("Atk ms",1,80,10);knob("Rel ms",20,800,120);
+ for(auto n:{"Low dB","Mid dB","High dB"})knob(n,-12,12,0);
+ number("Playhead",0,16,0);
  for(auto& x:snapshots)x.store(0);
  engine.patterns.save(engine.sequencer,engine.motion);publish(0);snapshot();
- for(int i=Pads;i<Insert0;i++)last[i]=get(i);
+ for(int i=Pads;i<Voices;i++)last[i]=get(i);
 }
 void put(int i,float v){
  if(std::abs(get(i)-v)>.0001f){set(i,v);notifyHostParameterChanged(i);}
@@ -113,11 +129,23 @@ void edit(bool refresh=false){
  if(t<4)link(Color,42+t);
  if(t==8||t==9)link(Attack,t==8?46:49);
  for(int j=0;j<6;j++)link(Delay+j,Insert0+6*t+j);
+ for(int j=0;j<9;j++)link(Model+j,Voices+9*t+j);
+ // One selector drives both the visible controls and their actual sound source.
+ int group=getInt(MultiPage);
+ if(t!=10)put(MultiPage,0);
+ else if(changed(MultiPage)&&group){
+  put(52,group==1?0:group==2?1:2);
+  if(group==3)put(252,0);
+  else if(group>=4&&!getInt(252))put(252,1);
+ }else{
+  int source=getInt(52);
+  put(MultiPage,source<2?source+1:!getInt(252)?3:std::max(group,4));
+ }
  if(command(Save)){engine.patterns.save(seq,engine.motion);publish(engine.patterns.slot);}
  if(dirty){snapshot();seq.changed();}
  for(int i=Save;i<=Random;i++)if(getBool(i))put(i,0);
  oldPart=t;oldBank=b;oldCursor=k;
- for(int i=Pads;i<Insert0;i++)last[i]=get(i);
+ for(int i=Pads;i<Voices;i++)last[i]=get(i);
 }
 bool pad(int note,int velocity,int& selected){
  if(note<36||note>51||!velocity)return false;
@@ -138,4 +166,15 @@ bool pad(int note,int velocity,int& selected){
   }
  }
  return true;
+}
+void applyBus(){
+ for(int t=0;t<11;t++){
+  int base=Voices+9*t;auto& sh=engine.shapes[t];auto& fx=engine.inserts[t];
+  sh.model=getInt(base);sh.tone=get(base+1);sh.punch=get(base+2);sh.send=get(base+3);
+  fx.delayKind=getInt(base+4);fx.space=getInt(base+5);fx.filterKind=getInt(base+6);
+  fx.cut=get(base+7);fx.res=get(base+8);
+ }
+ auto& b=engine.bus;b.dj=get(MasterDJ);b.threshold=get(MasterDJ+1);b.ratio=get(MasterDJ+2);
+ b.attack=get(MasterDJ+3);b.release=get(MasterDJ+4);
+ b.low=get(MasterDJ+5);b.mid=get(MasterDJ+6);b.high=get(MasterDJ+7);
 }
