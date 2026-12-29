@@ -2,6 +2,8 @@
 #include <cmath>
 #include <algorithm>
 namespace jerzy {
+// Stop silent feedback tails before they reach subnormal float values.
+template<class T> inline T flushTail(T x){return std::abs(x)<T(1e-24)?T(0):x;}
 struct StereoFilter {
  struct State {double a=0,b=0;};
  State state[2]{};
@@ -13,7 +15,7 @@ struct StereoFilter {
   }
   auto tick=[&](State& s,float x){
    double band=(s.a+g*(x-s.b))/(1+g*(g+k)),low=s.b+g*band;
-   s.a=2*band-s.a;s.b=2*low-s.b;
+   s.a=flushTail(2*band-s.a);s.b=flushTail(2*low-s.b);
    return float(type==1?low:type==2?x-k*band-low:band);
   };
   l=tick(state[0],l);r=tick(state[1],r);
@@ -37,10 +39,12 @@ struct Bus {
   filter.process(l,r,dj<-.001?1:dj>.001?2:0,hz,.2f,rate);
   auto eq=[&](int i,float x){
    bass[i]+=la*(x-bass[i]);treble[i]+=ha*(x-treble[i]);
+   bass[i]=flushTail(bass[i]);treble[i]=flushTail(treble[i]);
    return x*gb+(ga-gb)*bass[i]+(gc-gb)*(x-treble[i]);
   };
   l=eq(0,l);r=eq(1,r);
   float peak=std::max(std::abs(l),std::abs(r));env+=(peak-env)*(peak>env?atk:rel);
+  env=flushTail(env);
   if(threshold<0&&env>limit&&ratio>1){
    float gain=std::pow(limit/env,1.f-1.f/ratio);l*=gain;r*=gain;
   }

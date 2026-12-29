@@ -21,6 +21,8 @@ int main(){
  }
  Effects f;f.prepare(48000);f.time=.25f;f.tempo(90);assert(f.samples()==12000);
  f.sync=1;f.delay=1;f.feedback=0;
+ Effects::Ring ring;ring.init(8);ring.write(1e-34f);assert(ring.read(1)==0);
+ ring.write(.002f);assert(ring.read(1)==.002f);
  int count=0;
  for(int kind=0;kind<4;kind++)for(int bpm:{60,90,120,150})for(int d=0;d<12;d++){
   f.reset();f.tempo(bpm);f.delayKind=kind;f.division=d;

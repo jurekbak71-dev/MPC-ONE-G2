@@ -25,7 +25,7 @@ struct Effects {
   unsigned pos=0,valid=0;
   void init(unsigned n){buf.assign(n,0);pos=valid=0;}
   float read(unsigned n)const{return n>valid?0:buf[(pos+buf.size()-n)%buf.size()];}
-  void write(float x){buf[pos]=x;if(++pos==buf.size())pos=0;if(valid<buf.size())++valid;}
+  void write(float x){buf[pos]=flushTail(x);if(++pos==buf.size())pos=0;if(valid<buf.size())++valid;}
  } dl,dr,tails[4];
  unsigned rate=0;
  void prepare(unsigned sr){
@@ -62,6 +62,7 @@ struct Effects {
    if(kind>=2){
     float mix=kind==2?.21f:.42f;
     darkL+=mix*(a-darkL);darkR+=mix*(b-darkR);
+    darkL=flushTail(darkL);darkR=flushTail(darkR);
     a=std::tanh(darkL*1.6f)/1.6f;b=std::tanh(darkR*1.6f)/1.6f;
    }
    if(kind==0)a=b=.5f*(a+b);
@@ -76,10 +77,10 @@ struct Effects {
    float x[4],sum=0;
    for(int i=0;i<4;i++){
     float y=tails[i].read(unsigned(sec[id][i]*rate));
-    damping[i]+=damp[id]*(y-damping[i]);x[i]=damping[i];sum+=x[i];
+    damping[i]+=damp[id]*(y-damping[i]);damping[i]=flushTail(damping[i]);x[i]=damping[i];sum+=x[i];
    }
    float input=.5f*(l+r);
-   if(id==3){float v=dispersion-.72f*input;dispersion=input+.72f*v;input=v;}
+   if(id==3){float v=dispersion-.72f*input;dispersion=flushTail(input+.72f*v);input=v;}
    for(int i=0;i<4;i++){
     float feed=id==3?(i?0:input):id==2?(i%2?-input:input):i%2?r:l;
     float back=id==3?x[(i+3)%4]:.5f*sum-x[i];

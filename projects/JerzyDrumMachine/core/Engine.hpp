@@ -126,11 +126,11 @@ public:
     }
    } else x=i==10?multi.process():voices[i].process();
    auto& sh=shapes[i];
-   sh.lp+=toneSpeed*(x-sh.lp);
+   sh.lp=flushTail(sh.lp+toneSpeed*(x-sh.lp));
    float tone=sh.tone;
    if(i>=8&&sh.model)tone=std::clamp(tone+(sh.model==1?-.7f:.8f),-1.f,1.f);
    x+=tone*(x-sh.lp);
-   x*=1+sh.punch*sh.transient*1.8f;sh.transient*=transientDecay;
+   x*=1+sh.punch*sh.transient*1.8f;sh.transient=flushTail(sh.transient*transientDecay);
    const auto& c=channel[i];
    bool silenced=c.mute||(solo&&!c.solo);
    const auto& mix=active?automated[i]:c;
@@ -146,7 +146,7 @@ public:
   }
   bus.process(wet.left,wet.right);out.left+=wet.left;out.right+=wet.right;
   fx.process(out.left,out.right);
-  out.left=std::tanh(out.left);out.right=std::tanh(out.right);return out;
+  out.left=flushTail(std::tanh(out.left));out.right=flushTail(std::tanh(out.right));return out;
  }
 };
 }
