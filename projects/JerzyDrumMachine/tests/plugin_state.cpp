@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==641);
+ assert(a.numParams()==654);
  a.process(c);a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);
@@ -117,12 +117,30 @@ int main(){
  editor.set(73,0);editor.process(c);assert(editor.getInt(596)==10&&editor.getInt(74)==19);
  editor.set(607,1);editor.process(c);
  auto ctrl=[&](int pad){hit.data[1]=35+pad;c.numMidiEvents=1;editor.process(c);c.numMidiEvents=0;};
- bool mute=editor.getBool(308);ctrl(1);assert(editor.getBool(308)!=mute);
- int model=editor.getInt(411);ctrl(5);assert(editor.getInt(411)==(model+1)%3);
- ctrl(9);float tune=editor.get(306);ctrl(4);assert(editor.get(306)>tune);
- ctrl(16);assert(!editor.getBool(607));
- editor.set(612,1);editor.process(c);ctrl(1);
- assert(editor.getBool(575)&&!editor.getBool(612)&&editor.getInt(293)==8);
+ assert(editor.getBool(528));
+ bool mute=editor.getBool(308);ctrl(15);assert(editor.getBool(308)!=mute);
+ bool solo=editor.getBool(309);ctrl(16);assert(editor.getBool(309)!=solo&&editor.getBool(607));
+ bool pat=editor.getBool(1);ctrl(11);assert(editor.getBool(1)!=pat);
+ bool follow=editor.getBool(267);ctrl(12);assert(editor.getBool(267)!=follow);
+ bool trip=editor.getBool(296);ctrl(7);assert(editor.getBool(296)!=trip);
+ bool poly=editor.getBool(297);ctrl(8);assert(editor.getBool(297)!=poly);
+ int mode=editor.getInt(290);ctrl(3);assert(editor.getInt(290)==(mode+1)%6);
+ int bankCtrl=editor.getInt(292);ctrl(4);assert(editor.getInt(292)==(bankCtrl+1)%4);
+ std::string label;
+ for(int k=0;k<6;k++)editor.formatValue(648+k,1,label);
+ editor.process(c);assert(editor.getBool(607)); // Ignore bulk display polling.
+ for(int k=0;k<6;k++){editor.formatValue(648+k,1,label);editor.process(c);assert(editor.getBool(607+k));}
+ ctrl(11);assert(editor.getBool(575)&&editor.getBool(612));
+ ctrl(12);assert(editor.getBool(72)&&!editor.getBool(575));ctrl(12);
+ editor.set(612,0);editor.process(c);
+ editor.set(73,0);editor.process(c);
+ editor.set(641,3);editor.set(643,81);editor.set(645,70);editor.set(291,9);editor.set(318,1);editor.process(c);
+ editor.set(73,1);editor.process(c);assert(editor.getInt(641)==0);
+ editor.set(73,0);editor.process(c);assert(editor.getInt(641)==3&&editor.getInt(643)==81);
+ editor.set(641,2);editor.process(c);editor.set(319,1);editor.process(c);assert(editor.getInt(641)==3&&editor.getInt(645)==70);
+ auto state=editor.internalSaveState();assert(b.internalLoadState(state.data(),state.size()));b.reset();b.process(c);
+ assert(b.getInt(641)==3&&b.getInt(643)==81&&b.getInt(645)==70);
+ std::cout<<"Right CTRL columns, six tab probes, Groove per part and project restore passed\n";
  Drumlog live;live.prepare(44100,256);live.process(c);
  auto fire=[&](int i){live.set(i,1);live.process(c);};
  live.set(290,4);live.set(624,2);hit.data[1]=36+32+7;c.numMidiEvents=1;
@@ -138,7 +156,7 @@ int main(){
  live.set(575,0);live.set(292,0);live.process(c);
  live.set(624,3);fire(607);
  for(int j=0;j<4;j++){
-  hit.data[1]=48+j;c.numMidiEvents=1;live.process(c);assert(live.getInt(292)==j&&live.getBool(607));
+  hit.data[1]=j<2?48+j:42+j;c.numMidiEvents=1;live.process(c);assert(live.getInt(292)==j&&live.getBool(607));
  }
  c.numMidiEvents=0;live.set(607,0);live.set(292,0);live.process(c);
  fire(627);assert(live.getInt(294)==64);

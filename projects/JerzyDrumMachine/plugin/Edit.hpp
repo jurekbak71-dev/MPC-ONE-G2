@@ -195,6 +195,7 @@ void edit(bool refresh=false){
   int source=getInt(52);
   put(MultiPage,source<2?source+1:!getInt(252)?3:std::max(group,4));
  }
+ if(syncGroove(t,newPart||replace))dirty=true;
  if(command(Save)){engine.patterns.save(seq,engine.motion);publish(engine.patterns.slot);}
  if(dirty){snapshot();seq.changed();}
  for(int i=Save;i<=Random;i++)if(getBool(i))put(i,0);

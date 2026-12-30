@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include "Groove.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -12,6 +13,7 @@ public:
   int ratchet=1,offset=0,alternate=0,ramp=0;
  };
  struct Track {
+  Groove groove;
   std::array<Step,steps> pattern{};
   unsigned length=16,ticksPerStep=1;
   int rate=1;bool triplet=false,poly=true;
@@ -43,7 +45,7 @@ private:
  }
  double due(const Track& t,const Clock& c)const{
   auto& s=t.pattern[c.step];
-  return c.origin+t.span()*(std::clamp(s.offset+(c.step%2?swing:0),-50,49)*.01);
+  return c.origin+t.span()*t.groove.feel(c.step,t.span(),s.offset,swing,s.velocity).offset;
  }
 public:
  void prepare(double sr){sampleRate=std::clamp(sr,8000.,384000.);stop();}
@@ -88,7 +90,16 @@ public:
      int n=std::clamp(hit.ratchet,1,4);
      for(auto& r:c.repeats)if(!r.left){
       float slope=n>1?hit.ramp*.01f:0.f;
-      r={std::max(0.,due(t,c)),t.span()/n,s,n,hit.velocity*(1-std::max(0.f,slope)),hit.velocity*slope/std::max(1,n-1)};
+      auto feel=t.groove.feel(s,t.span(),hit.offset,swing,hit.velocity);
+      float vel=float(feel.level);
+      double interval=t.span();
+      if(t.groove.v[Groove::Style]||t.groove.v[Groove::Grid]){
+       unsigned next=(s+1)%length;
+       auto& h=t.pattern[next];
+       double shift=t.groove.feel(next,t.span(),h.offset,swing,h.velocity).offset;
+       interval*=1+shift-feel.offset;
+      }
+      r={std::max(0.,due(t,c)),interval/n,s,n,vel*(1-std::max(0.f,slope)),vel*slope/std::max(1,n-1)};
       break;
      }
     }

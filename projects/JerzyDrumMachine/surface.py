@@ -70,9 +70,15 @@ def items(p):
  yield ('key',607+p,1138,385,137,55,'CTRL',1,1,-1,0)
  for j in range(4):yield ('key',292,5+66*j,441,65,56,'ABCD'[j],j,4,-1,0)
  for j,(i,title) in enumerate([(623,'AUTO'),(624,'A-D MIDI'),(625,'COPY 16'),(626,'PASTE 16'),(627,'x2 LEN'),(628,'LOCKS ONLY'),(629,'CLR 16'),(631,'CLR POINT'),(630,'UNDO CLR')]):
-  yield ('value' if i==624 else 'key',i,269+112*j,441,111,56,title,1,1,-1,0)
+  if p==3 and j>=2:
+   i=641+j-2
+   title=['GROOVE','GRID','DEPTH','TIME Q','VOL Q','LEVELS','ACCENT'][j-2]
+  yield ('value' if i==624 or i>=641 else 'key',i,269+112*j,441,111,56,title,1,1,-1,0)
  for j in range(16):yield ('step',(580 if p==5 else 328)+j,1+j*80,514,78,111,str(j+1),1,1,-1,0)
 def check():
+ import re
+ src=(Path(__file__).parent/'plugin'/'Live.hpp').read_text().split('gridMap[6][8]={')[1].split('};')[0]
+ assert [int(x) for x in re.findall(r'\d+',src)]==sum(side,[])
  for p in range(6):
   assert len(maps[p])==16
   seen=[]

@@ -6,7 +6,7 @@
 namespace jerzy {
 struct Patterns {
  // Compact, endian-independent program image. Slot 16 holds the live editor.
- static constexpr size_t legacySize=2+11*(4+64*11),size=legacySize+11*64*(Motion::count-4);
+ static constexpr size_t legacySize=2+11*(4+64*11),v2Size=legacySize+11*64*(Motion::count-4),size=v2Size+11*Groove::Count;
  using Image=std::array<uint8_t,size>;
  std::vector<Image> slots=std::vector<Image>(17);
  unsigned slot=0;
@@ -38,6 +38,7 @@ struct Patterns {
   }
   for(unsigned t=0;t<11;t++)for(unsigned i=256;i<Motion::stride;i++)
    out[p++]=motion.data[t*Motion::stride+i].load();
+  for(auto& row:seq.track)for(int value:row.groove.v)out[p++]=value;
   return out;
  }
  static bool apply(const Image& in,Sequencer& seq,Motion& motion){
@@ -57,6 +58,7 @@ struct Patterns {
   }
   for(unsigned t=0;t<11;t++)for(unsigned i=256;i<Motion::stride;i++)
    motion.data[t*Motion::stride+i]=in[p++];
+  for(auto& row:seq.track)for(int i=0;i<Groove::Count;i++)row.groove.v[i]=std::min(int(in[p++]),Groove::limit[i]);
   seq.rewind();return true;
  }
  void save(const Sequencer& seq,const Motion& motion){slots[slot]=capture(seq,motion);}
@@ -74,17 +76,22 @@ struct Patterns {
  bool writeFile(const std::string& path)const{
   std::string tmp=path+".tmp";
   auto* f=std::fopen(tmp.c_str(),"wb");if(!f)return false;
-  bool ok=std::fwrite("JDP2",1,4,f)==4&&std::fputc(int(slot),f)!=EOF;
+  bool ok=std::fwrite("JDP3",1,4,f)==4&&std::fputc(int(slot),f)!=EOF;
   for(unsigned i=0;i<16;i++)ok=ok&&std::fwrite(slots[i].data(),1,size,f)==size;
   if(std::fclose(f)||!ok||std::rename(tmp.c_str(),path.c_str())){std::remove(tmp.c_str());return false;}
   return true;
  }
+ static void upgrade(Image& image){
+  size_t n=v2Size;Groove defaults;
+  for(unsigned t=0;t<11;t++)for(int x:defaults.v)image[n++]=x;
+ }
  bool readFile(const std::string& path){
   auto* f=std::fopen(path.c_str(),"rb");if(!f)return false;
-  char header[5]={};bool ok=std::fread(header,1,4,f)==4&&(std::string(header)=="JDP1"||std::string(header)=="JDP2");
-  size_t bytes=header[3]=='1'?legacySize:size;
+  char header[5]={};bool ok=std::fread(header,1,4,f)==4&&(std::string(header)=="JDP1"||std::string(header)=="JDP2"||std::string(header)=="JDP3");
+  size_t bytes=header[3]=='1'?legacySize:header[3]=='2'?v2Size:size;
   int n=std::fgetc(f);Patterns copy;
   for(unsigned i=0;i<16;i++)ok=ok&&std::fread(copy.slots[i].data(),1,bytes,f)==bytes;
+  if(bytes<size)for(auto& image:copy.slots)upgrade(image);
   std::fclose(f);if(!ok||n<0||n>15)return false;
   copy.slot=n;*this=copy;return true;
  }

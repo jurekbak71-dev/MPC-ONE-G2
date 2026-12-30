@@ -130,3 +130,26 @@ void captureMotion(){
  }
  priorTrack=t;primed=true;
 }
+enum {Groove0=641,TabTick=648};
+std::atomic<unsigned> rendered{0};
+int lastGroove[7]={0,0,70,0,0,2,0};
+void initGroove(){
+ addParam(mpc::choiceParam("feel","Groove",{"Global","Straight","Swing","Shuffle","Loose","Funk","Push","Late"}));
+ addParam(mpc::choiceParam("feelGrid","Grid",{"Step","1/8","1/16","1/32"}));
+ addParam(mpc::intParam("feelDepth","Depth",0,100,70));
+ addParam(mpc::intParam("feelTQ","Time Q",0,100,0));
+ addParam(mpc::intParam("feelVQ","Vol Q",0,100,0));
+ addParam(mpc::choiceParam("feelSteps","Levels",{"2","4","8","16","32"},2));
+ addParam(mpc::intParam("feelAcc","Accent",0,100,0));
+ for(int i=0;i<6;i++)addParam(mpc::boolParam(("tabTick"+std::to_string(i)).c_str(),"View",false));
+}
+bool syncGroove(int t,bool refresh){
+ auto& v=engine.sequencer.track[t].groove.v;
+ bool dirty=false;
+ for(int k=0;k<jerzy::Groove::Count;k++){
+  int id=Groove0+k;
+  if(!refresh&&getInt(id)!=lastGroove[k]){v[k]=getInt(id);dirty=true;}
+  put(id,v[k]);lastGroove[k]=v[k];
+ }
+ return dirty;
+}

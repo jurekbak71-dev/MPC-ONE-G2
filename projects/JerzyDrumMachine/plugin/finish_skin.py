@@ -20,7 +20,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==641
+assert len(maps)==6 and len(params)==654
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -77,11 +77,11 @@ def add(kind,i,x,y,w,h,title,n,count,sel,v):
    rect=f'0 0 {w} {h}'
    if d['type']=='Knob':
     if value:
-     f=f'select{w}.png'
+     f=f'select{w}_{int(i>=641)}.png'
      if not (root/f).exists():
       tile=panel.face(w,h,'',False)
       film=Image.new('RGBA',(w,h*2))
-      for j in range(2):film.paste(tile,(0,j*h))
+      for j in range(2):film.paste(panel.face(w,h,'',True) if j and i>=641 else tile,(0,j*h))
       film.save(root/f)
      a.update(version=3,filmStrip=f,numFrames=2)
      handle=a.pop('handleName');a['dragOrientation']='Vertical';a['handleName']=handle
@@ -121,7 +121,7 @@ for p,tab in enumerate(tabs):
  body=tab['componentDefinition']
  bg=f'Panel{p}.png';panel.bg(p).save(root/bg)
  for state in ['focussed','unfocussed']:body['backgroundData'][state]['image']=bg
- body['componentsData']=[add(*row) for row in panel.items(p)]+[bind(527,'read527',1,497,1278,16),bind(535,'read535',1278,495,2,2)]
+ body['componentsData']=[add(*row) for row in panel.items(p)]+[bind(527,'read527',1,497,1278,16),bind(648+p,'read535',1278,495,2,2)]
 ql.write_text(json.dumps(qdata,indent=2))
 # Drop only intermediate styling templates. All live controls and overlays stay.
 used={c['componentData']['type'] for tab in tabs for c in tab['componentDefinition']['componentsData']}

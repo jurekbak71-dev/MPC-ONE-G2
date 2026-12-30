@@ -27,7 +27,7 @@ int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0){std::fprintf(stderr,"Video: %s\n",SDL_GetError());return 1;}
  std::fprintf(stderr,"SDL driver: %s\n",SDL_GetCurrentVideoDriver());
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.8.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.9.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){std::fprintf(stderr,"Window/renderer: %s\n",SDL_GetError());SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -101,7 +101,7 @@ int main(int argc,char** argv){
   int step=play?e.playhead[part]:-1;
   if(step!=previousStep){dirty=true;previousStep=step;}
   if(midi.poll(panel))dirty=true;
-  if(panel.page==5&&e.motion.record&&play&&Sint32(SDL_GetTicks()-refresh)>=0){
+  if((app.armed>=0||(panel.page==5&&e.motion.record&&play))&&Sint32(SDL_GetTicks()-refresh)>=0){
    dirty=true;refresh=SDL_GetTicks()+80;
   }
   SDL_Event ev;

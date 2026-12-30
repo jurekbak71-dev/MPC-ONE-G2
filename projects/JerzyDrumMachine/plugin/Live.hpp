@@ -1,15 +1,28 @@
-// Explicit per-tab arm avoids guessing the host's current screen from MIDI.
+// The two right columns follow the eight side buttons in surface.py.
 using Groups=jerzy::LaneGroups;
 enum {Group=596,ActiveLane=606,Ctrl=607,Cycle=613};
 inline static constexpr int cycles[]={73,290,Bank,Model,Rate,Filter,DelayMode,Space,Group,74};
 inline static constexpr int gridMap[6][8]={
- {73,Pads,Tune,Decay,Model,Tone,Mute,Solo},
- {73,Pads,Tune,Decay,Model,Tone,Mute,Solo},
- {73,Pads,Tune,Decay,Velocity,Chance,Mute,Solo},
- {Slot,Bank,AllLength,Length,Velocity,Chance,Alt,Ramp},
- {73,Filter,DelayMode,Delay,Space,Reverb,Gain,Pan},
- {Group,74,Value,Cursor,71,Write,StepRec,72}
+ {308,309,1,267,296,297,290,292},
+ {308,309,1,267,296,297,290,292},
+ {308,309,1,267,293,73,290,292},
+ {318,319,323,324,322,325,320,321},
+ {308,309,531,528,533,529,290,530},
+ {71,576,575,72,579,577,75,578}
 };
+inline static constexpr int rightPads[]={14,15,10,11,6,7,2,3};
+inline static constexpr int leftBanks[]={12,13,8,9};
+static unsigned led(int id,bool on){
+ if(!on)return 0x343434;
+ return id==72||id==StepRec||id==ClearPart||id==ClearAll?0x7f0509:0x0b7f26;
+}
+int pulse[8]{},pulseFrames=4800;
+void selectCtrlPage(int page){
+ if(armed<0||armed==page)return;
+ put(Ctrl+armed,0);armed=page;put(Ctrl+armed,1);
+ std::fill_n(pulse,8,0);
+ for(int j=0;j<6;j++)ctrlWas[j]=j==page;
+}
 int armed=-1,focusPad=-1,groupWas=0;
 int selectedLane[11]{},selectedGroup[11]{},aliasWas[Groups::Count]{};
 bool ctrlWas[6]{};
@@ -83,52 +96,54 @@ void stepControl(int id,int dir){
 }
 void controlPad(int n){
  if(armed<0)return;
- if(getInt(BankMidi)==3&&n>=12){
-  put(AutoBank,0);put(Bank,n-12);return;
+ for(int k=0;k<8;k++)if(rightPads[k]==n){
+  int id=gridMap[armed][k];
+  if(id==Port)return; // The RGB output status is a read-only tile.
+  if(id==StepRec&&getBool(72))put(72,0);
+  if(id==Cursor)put(Cursor,getInt(Cursor)%16+1);
+  else stepControl(id,1);
+  return;
  }
- if(n%4<2){
-  focusPad=(3-n/4)*2+n%4;
-  int id=gridMap[armed][focusPad];
-  if(id==StepRec&&getBool(72))return;
-  if(param(id).kind==mpc::Param::Kind::Bool||param(id).kind==mpc::Param::Kind::Choice)stepControl(id,1);
- }else if(n==15){put(Ctrl+armed,0);armed=-1;}
- else if(n==14)stepControl(Bank,1);
- else if(n==10||n==11)stepControl(73,n==10?-1:1);
- else if(n==6||n==7)stepControl(n==6?Mute:Solo,1);
- else if(focusPad>=0){
-  int id=gridMap[armed][focusPad];
-  if(param(id).kind!=mpc::Param::Kind::Bool)stepControl(id,n==2?-1:1);
+ if(getInt(BankMidi)==3){
+  for(int j=0;j<4;j++)if(n==leftBanks[j]){put(AutoBank,0);put(Bank,j);return;}
  }
+ if(n==0||n==1)stepControl(73,n==0?-1:1);
+ if(n==4||n==5){put(AutoBank,0);stepControl(Bank,n==4?-1:1);}
 }
 void liveInput(mpc::ProcessContext& c){
  for(unsigned j=0;j<sizeof(cycles)/sizeof(int);j++)if(getBool(Cycle+j)){
   stepControl(cycles[j],1);put(Cycle+j,0);
  }
+ // VST2 has no tab-change callback. Ignore bulk host display requests.
+ unsigned mask=rendered.exchange(0);
+ bool manual=false;
  for(int j=0;j<6;j++)if(getBool(Ctrl+j)&&!ctrlWas[j]){
-  armed=j;focusPad=-1;put(StepRec,0);
+  armed=j;focusPad=-1;manual=true;put(RGB,1);
+  std::fill_n(pulse,8,0);
  }
- if(armed>=0&&(!getBool(Ctrl+armed)||getBool(StepRec)||getBool(Learn)))armed=-1;
+ if(armed>=0&&(!getBool(Ctrl+armed)||getBool(Learn)))armed=-1;
+ if(!manual&&armed>=0)for(int j=0;j<6;j++)if(mask==(1u<<j))selectCtrlPage(j);
  for(int j=0;j<6;j++){ctrlWas[j]=armed==j;put(Ctrl+j,ctrlWas[j]);}
  controlBlock=armed>=0;
  if(controlBlock)for(int j=0;j<c.numMidiEvents;j++){
   auto& ev=c.midi[j];int n=mapping.index(ev.note());
   if(ev.isNoteOn()&&n>=0)controlPad(n);
  }
- if(getBool(StepRec)&&armed>=0){put(Ctrl+armed,0);armed=-1;}
- for(int j=0;j<6;j++)ctrlWas[j]=armed==j;
+ if(armed>=0)for(int k=0;k<8;k++){
+  int id=gridMap[armed][k];
+  pulse[k]=std::max(0,pulse[k]-c.numFrames);
+  if(((id>=Save&&id<=Random)||id==75||(id>=Write&&id<=NextLock))&&getBool(id))pulse[k]=pulseFrames;
+ }
  syncLane();
 }
 bool controlBlock=false;
 void showControl(){
- auto& f=rgb.control;
- f.fill(0x282828);
+ auto& f=rgb.control;f.fill(0);
  if(armed<0)return;
- for(int j=0;j<8;j++){
-  int id=gridMap[armed][j];
-  bool active=param(id).kind==mpc::Param::Kind::Bool&&getBool(id);
-  f[(3-j/2)*4+j%2]=active?0x007f22:j==focusPad?0x003f7f:0x282828;
+ for(int k=0;k<8;k++){
+  int id=gridMap[armed][k];
+  f[rightPads[k]]=led(id,pulse[k]||(param(id).kind==mpc::Param::Kind::Bool&&getBool(id)));
  }
- f[6]=getBool(Mute)?0x007f22:0x282828;f[7]=getBool(Solo)?0x007f22:0x282828;
- f[15]=0x7f3000;f[2]=f[3]=0x003f7f;
- if(getInt(BankMidi)==3)for(int j=0;j<4;j++)f[12+j]=j==getInt(Bank)?0x007f22:0x151515;
+ f[0]=f[1]=0x00193f;f[4]=f[5]=0x231100;
+ if(getInt(BankMidi)==3)for(int j=0;j<4;j++)f[leftBanks[j]]=led(Bank,j==getInt(Bank));
 }

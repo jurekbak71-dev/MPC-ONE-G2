@@ -22,8 +22,8 @@ public:
 #include "Live.hpp"
 #include "Performance.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.8.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=800;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.9.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=900;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -117,7 +117,7 @@ public:
    addParam(mpc::boolParam(("mute"+id).c_str(),(label+" Mute").c_str(),false));
    addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
   }
-  initEdit();initLive();initPerformance();
+  initEdit();initLive();initPerformance();initGroove();
  }
  bool formatValue(int index,float value,std::string& out)override{
   if(index>=Dynamic&&index<Dynamic+9){
@@ -134,23 +134,28 @@ public:
    char buf[32];std::snprintf(buf,sizeof buf,"%.4g",double(v));
    out=k==18?jerzy::Effects::labels[int(v)]:buf;return true;
   }
+  if(index>=TabTick&&index<TabTick+6){
+   rendered.fetch_or(1u<<(index-TabTick));rgb.shown();out=" ";return true;
+  }
   if(index==Probe){rgb.shown();out=" ";return true;}
   if(index==Port){out=jerzy::PadLights::names[std::clamp(int(value),0,6)];return true;}
   if(index==NextPad&&value==0){out="Ready";return true;}
   return false;
  }
- void prepare(double sr,int) override {probePeriod=int(sr*.45);engine.prepare(sr);playing=false;}
+ void prepare(double sr,int) override {pulseFrames=int(sr*.12);probePeriod=int(sr*.18);engine.prepare(sr);playing=false;}
  void saveExtraState(std::vector<uint8_t>& out) override {engine.motion.save(out);
   for(auto& x:snapshots)out.push_back(x.load(std::memory_order_relaxed));}
  void loadExtraState(const uint8_t* src,size_t size) override {
   if(!size||(*src!=1&&*src!=2))return;
   size_t header=(*src==1?11*256:pending.data.size())+1;
   size_t bytes=*src==1?BankData::legacySize:BankData::size;
+  if(size==header+17*BankData::v2Size)bytes=BankData::v2Size;
   if(size!=header&&size!=header+17*bytes)return;
   restoringBank=size!=header;
   if(restoringBank)for(size_t i=0;i<17;i++){
    staging.slots[i].fill(0);
    std::copy_n(src+header+i*bytes,bytes,staging.slots[i].begin());
+   if(bytes<BankData::size)BankData::upgrade(staging.slots[i]);
   }
   // Never erase or overwrite a restored pattern because a command was left armed.
 
@@ -168,7 +173,7 @@ public:
    for(int i=Pads;i<Clock0;i++)last[i]=get(i);
    mapping.cancel(); // Restart unfinished learning from pad 1 on the next block.
    oldPart=-1;
-   armed=focusPad=-1;groupWas=0;
+   rendered=0;armed=focusPad=-1;groupWas=0;
    std::fill_n(selectedLane,11,0);std::fill_n(selectedGroup,11,0);
    for(int j=0;j<6;j++){ctrlWas[j]=getBool(Ctrl+j);if(ctrlWas[j])armed=j;}
    for(int i=Cycle;i<AutoBank;i++)if(getBool(i))set(i,0);
@@ -196,11 +201,12 @@ public:
   for(int j=0;j<16;j++)mapping.saved[j]=getInt(Note0+j);
   if(!getBool(Learn))mapping.cancel();
   else if(mapping.next<0)mapping.begin();
-  if(getBool(RGB)){
+  if(getBool(RGB)||armed>=0){
    probeFrames-=c.numFrames;
    // The port belongs to the device. Refresh it on UI ticks, after state restoration.
    if(probeFrames<=0){
-    put(Probe,1-getInt(Probe));put(Port,int(rgb.state.load()));probeFrames=probePeriod;
+    for(int j=0;j<6;j++)put(TabTick+j,1-getInt(TabTick+j));
+    put(Port,getBool(RGB)?int(rgb.state.load()):0);probeFrames=probePeriod;
    }
   }else{probeFrames=0;put(Port,0);}
   for(int t=0;t<11;t++){
@@ -302,6 +308,7 @@ public:
      if(n>=0||mapping.next>=0)rgb.touch(n,m.isNoteOn()&&mapping.next<0);
      if(m.isNoteOff()){if(!controlBlock||n<0)engine.multi.off(m.note());continue;}
      if(mapping.next>=0){
+      if(controlBlock)continue;
       if(mapping.learn(m.note())){
        for(int j=0;j<16;j++)put(Note0+j,mapping.saved[j]);
        put(Map,2);put(Learn,0);

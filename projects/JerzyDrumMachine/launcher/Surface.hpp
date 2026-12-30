@@ -36,6 +36,9 @@ struct Surface {
   c.transport.valid=true;c.transport.playing=playing;c.transport.tempoValid=true;c.transport.bpm=bpm;
   c.midi=events;c.numMidiEvents=count;
   int learn=instrument.mapping.next;
+  instrument.selectCtrlPage(page);
+  if(instrument.armed==3)for(int j=0;j<count;j++)
+   if(events[j].isNoteOn()&&instrument.mapping.index(events[j].note())==14)save=true;
   instrument.process(c);count=0;
   if(learn>=0&&!instrument.getBool(529)&&instrument.mapping.layout==2&&!instrument.mapping.save())status="MAP ERROR";
   if(save){save=false;status=e.patterns.writeFile("Patterns.jdp")?"SAVED":"DISK ERROR";}
@@ -90,7 +93,9 @@ struct Surface {
   for(auto& c:cells)if(visible(c)){
    int i=c.id;
    if(c.off){
-    bool on=c.total==1?instrument.getBool(i):instrument.getInt(i)==c.n;
+    bool on=c.value?(i>=641&&instrument.getBool(i)):c.total==1?instrument.getBool(i):instrument.getInt(i)==c.n;
+    if(!c.value&&c.x>=880&&c.y<464&&instrument.armed==page)
+     on|=instrument.pulse[(c.y-80)/96*2+(c.x-880)/198]>0;
     blit(c.x,c.y,c.w,c.h,on?c.on:c.off);
     if(c.value){
      text(c.x+6,c.y+(c.h==56?-1:12),c.w-12,c.title,0x141820);
@@ -119,7 +124,7 @@ struct Surface {
    listOpen=false;return;
   }
   if(y<80){
-   int j=x/142;if(j<6){page=j;if(j==2)instrument.set(73,10);if(j==1&&instrument.getInt(73)<8)instrument.set(73,8);}
+   int j=x/142;if(j<6){page=j;instrument.selectCtrlPage(page);if(j==2)instrument.set(73,10);if(j==1&&instrument.getInt(73)<8)instrument.set(73,8);}
    else if(j==6){playing=!playing;instrument.set(1,playing);}
    else if(j==7)grid=true;
    else run=false;
@@ -129,6 +134,7 @@ struct Surface {
   for(auto& c:cells)if(visible(c)&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h){
    int i=c.id;if(i==533)return;
    if(c.total>1)instrument.set(i,c.n);
+   else if(c.value&&i>=641){drag=i;origin=y;base=instrument.getNormalised(i);}
    else if(c.value)instrument.stepControl(i,1);
    else if(c.off){instrument.set(i,!instrument.getBool(i));if(i==318)save=true;}
    else{drag=i;origin=y;base=instrument.getNormalised(i);}
