@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==596);
+ assert(a.numParams()==623);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);
@@ -106,5 +106,23 @@ int main(){
  b.reset();b.process(c);assert(b.getBool(587)&&b.getBool(584));
  editor.set(577,1);editor.process(c);assert(!editor.getBool(587)&&editor.getBool(584));
  editor.set(578,1);editor.process(c);assert(!editor.getBool(584)&&editor.getBool(332)==note);
+ // Live grid, discrete selectors, per-part context and active lanes.
+ editor.set(575,0);editor.set(290,0);editor.set(73,0);editor.process(c);
+ editor.set(596,5);editor.process(c);assert(editor.getInt(74)==14);
+ editor.set(601,4);editor.process(c);assert(editor.getInt(74)==18);
+ editor.set(622,1);editor.process(c);assert(editor.getInt(74)==19&&!editor.getBool(622));
+ editor.set(576,1);editor.process(c);
+ editor.set(596,10);editor.process(c);assert(editor.getInt(74)==19);
+ editor.set(73,10);editor.process(c);editor.set(596,7);editor.process(c);assert(editor.getInt(74)==23);
+ editor.set(73,0);editor.process(c);assert(editor.getInt(596)==10&&editor.getInt(74)==19);
+ editor.set(607,1);editor.process(c);
+ auto ctrl=[&](int pad){hit.data[1]=35+pad;c.numMidiEvents=1;editor.process(c);c.numMidiEvents=0;};
+ bool mute=editor.getBool(308);ctrl(1);assert(editor.getBool(308)!=mute);
+ int model=editor.getInt(411);ctrl(5);assert(editor.getInt(411)==(model+1)%3);
+ ctrl(9);float tune=editor.get(306);ctrl(4);assert(editor.get(306)>tune);
+ ctrl(16);assert(!editor.getBool(607));
+ editor.set(612,1);editor.process(c);ctrl(1);
+ assert(editor.getBool(575)&&!editor.getBool(612)&&editor.getInt(293)==8);
+ std::cout<<"Live pad control, motion groups and active lanes passed\n";
  std::cout<<"Motion state restore, clear and SP1/SP2 MIDI output passed\n";
 }

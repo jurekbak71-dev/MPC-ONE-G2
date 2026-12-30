@@ -43,7 +43,8 @@ void motionEdit(){
  if(getBool(NextLock)){k=m.lane=m.next(t,s);put(74,k);}
  if(!m.record||lastLane!=int(k)||lastTrack!=int(t))m.liveValue=false;
  bool moved=motionInit&&std::abs(get(Value)-lastValue)>.00001f;
- if(getBool(ErasePart))m.erase(t,-1);
+ if(getInt(Group)==Groups::Active&&activeName.load()<0){m.record=false;}
+ else if(getBool(ErasePart))m.erase(t,-1);
  else if(getBool(EraseStep)){
   if(k>=jerzy::Motion::master)m.data[m.index(t,k,s)]=0;
   else m.erase(t,s);
@@ -53,6 +54,7 @@ void motionEdit(){
   m.write(t,k,s,moved?get(Value):engine.position(t,k,s));
  }
  for(int j=Write;j<Grid;j++)if(getBool(j))put(j,0);
+ if(getInt(Group)&&(getInt(74)!=lastLane||getInt(Group)==Groups::Active))syncLane();
  motionDisplay();
 }
 void initEdit(){

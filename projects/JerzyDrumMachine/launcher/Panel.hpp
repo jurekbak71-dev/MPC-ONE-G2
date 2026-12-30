@@ -1,6 +1,7 @@
 #pragma once
 #include "../core/FactoryPattern.hpp"
 #include <vector>
+#include "../core/LaneGroups.hpp"
 #include "../core/PadLights.hpp"
 #include <cstdio>
 #include <cstring>
@@ -79,14 +80,34 @@ struct Panel {
     box(x+k*scale,y+j*scale,scale,scale,color);
   }
  }
- struct Knob {int x,y; unsigned track; const char* title; float* value; float lo,hi;};
+ struct Knob {int x,y; unsigned track; const char* title; float* value; float lo,hi; bool tile,choice;};
  std::array<Knob,32> controls{};
  int count=0;
+#include "Live.hpp"
  void knob(int col,int row,unsigned t,const char* name,float& v,float lo,float hi,const char* label=nullptr){
   int x=94+156*col,y=136+134*row+(page==5&&row==1?3:0);
   const bool held=drag==count;
-  controls[count++]={x,y,t,name,&v,lo,hi};
+  bool tile=col<4&&row<2;
+  int i=row*4+col;
+  if(tile){
+   x=171+(i%2)*312;y=111+(i/2)*68;tileIndex[i]=count;
+  }
+  controls[count++]={x,y,t,name,&v,lo,hi,tile,label!=nullptr&& &v!=&valueDial&& &v!=&laneDial};
   float u=(v-lo)/(hi-lo);
+  if(tile){
+   box(x-152,y-31,304,63,held||(control&&i==focus)?0x55bfff:0x505860);
+   box(x-149,y-28,298,57,0x2d3237);
+   txt(x-77,y-12,name,std::strlen(name)>7?2:3,0xc3cbd3);
+   char val[32];
+   if(!label){
+    if(page==3||hi>=100)std::snprintf(val,sizeof val,"%d",int(v));
+    else std::snprintf(val,sizeof val,"%.2f",double(v));
+    label=val;
+   }
+   txt(x+71,y-13,label,std::strlen(label)>8?2:std::strlen(label)>6?3:4);
+   box(x-141,y+20,int(282*u),5,0x52ec93);
+   return;
+  }
   double a=(u-.5)*4.8;
   disk(x+2,y+5,37,0x0b0a0c);disk(x,y,35,0x88868a);
   disk(x,y+1,34,0x39383c);disk(x,y-2,31,0x535256);
@@ -107,12 +128,20 @@ struct Panel {
   txt(x,y+70,label,std::strlen(label)>8?2:3,held?0xffffff:0xc2bfc4);
  }
  void key(int x,int y,int w,const char* name,bool active=false){
+  if(y>=80){
+   box(x,y,w,62,0x191b1f);box(x+2,y+2,w-4,58,active?0x52ec93:0xc6cbd0);
+   txt(x+w/2,y+20,name,std::strlen(name)*18+10>unsigned(w)?2:3,0x10191b);
+   return;
+  }
   box(x,y,w,62,0x100f12);box(x+1,y+1,w-2,58,active?0xa02239:0x38373c);
   box(x+2,y+2,w-4,2,active?0xff697e:0x615f64);
   txt(x+w/2,y+20,name,std::strlen(name)*18+6>unsigned(w)?2:3);
  }
  void draw(){
   if(e.patterns.undoTarget>=0&&e.patterns.undoTarget<11&&unsigned(e.patterns.undoTarget)!=part)e.patterns.undoTarget=-1;
+  remember();
+  if(menu){drawList();return;}
+  std::fill_n(tileIndex,8,-1);
   count=0;
   box(0,0,1280,800,0x1b191c);
   for(int i=0;i<6;++i)key(16+i*151,10,144,pages[i],unsigned(i)==page);
@@ -137,6 +166,7 @@ struct Panel {
    if(page==2)txt(920,410,"MULTI",2);
    knob(0,1,part,"DELAY",fx.delay,0,1);knob(1,1,part,"REVERB",fx.reverb,0,1);
    knob(2,1,part,"FX DRIVE",fx.drive,0,1);
+   knob(3,1,part,"SEND",shape.send,0,1);
    const char* models[]={"CLASSIC","WARM","BRIGHT"};
    knob(4,0,part,"MODEL",shape.model,0,2,models[int(shape.model)]);
    knob(5,0,part,"TONE",shape.tone,-1,1);knob(6,0,part,"PUNCH",shape.punch,0,1);
@@ -159,13 +189,13 @@ struct Panel {
    }else if(m.mode==1){
     const char* algos[]={"LPF2","LPF4","BPF2","BPF4","HPF2","HPF4","DECIM"};
     knob(0,1,10,"ALGO",m.algo,0,6,algos[int(m.algo)]);
-    knob(1,1,10,"COLOR",m.color,0,1);knob(2,1,10,"PEAK",m.peak,0,1);
+    knob(1,1,10,"COLOR",m.color,0,1);knob(2,1,10,"PEAK",m.peak,0,1);knob(3,1,10,"PAN",c.pan,-1,1);
    }else{
     const char* waves[]={"WAV","SAW SAW","SQR SQR","TRI TRI","SAW SQR","SAW TRI","SQR TRI","RING 1","RING 2","RING 3"};
     const char* filters[]={"LP","BP","HP"};const char* env[]={"D","A1D","A2D"};
     const char* shapes[]={"TRI","SAW","SQR","TRAP","PEAK","HOLD","RANDOM"};
     knob(0,1,10,"WAVE",m.shape,0,9,waves[int(m.shape)]);
-    if(m.shape==0)knob(1,1,10,"MORPH",m.morph,0,1);
+    if(m.shape==0){knob(1,1,10,"MORPH",m.morph,0,1);knob(2,1,10,"PAN",c.pan,-1,1);knob(3,1,10,"SEND",shape.send,0,1);}
     else{
      knob(1,1,10,"DETUNE",m.detune,-24,24);knob(2,1,10,"BALANCE",m.balance,0,1);
      knob(3,1,10,"FILTER",m.filter,0,2,filters[int(m.filter)]);
@@ -219,8 +249,8 @@ struct Panel {
    knob(7,1,part,"SEND",shape.send,0,1);
   }else{
    strip(0);
-   key(20,265,165,"MOTION",motion.enabled);key(194,265,132,"LIVE",motion.record);
-   key(335,265,143,"STEP REC",motion.stepRec);key(488,265,143,"CLR LANE");
+   key(20,216,304,"MOTION",motion.enabled);key(332,216,304,"LIVE REC",motion.record);
+   key(20,284,304,"STEP REC",motion.stepRec);key(332,284,304,"WRITE");
    knob(4,0,part,"SEND",shape.send,0,1);
    knob(5,0,11,"DJ FLT",bus.dj,-1,1);knob(6,0,11,"COMP DB",bus.threshold,-48,0);
    knob(7,0,11,"RATIO",bus.ratio,1,16);
@@ -232,9 +262,10 @@ struct Panel {
    char val[24];std::snprintf(val,sizeof val,"%.4g",double(Motion::scale(part,k,valueDial)));
    knob(4,1,11,"LANE",laneDial,0,Motion::count-1,Motion::specs[k].name);
    knob(5,1,11,"VALUE",valueDial,0,1,Motion::valid(part,k)?(k==18?jerzy::Effects::labels[int(Motion::scale(part,k,valueDial))]:val):"N/A");
-   key(958,231,146,"WRITE");key(1112,231,146,"NEXT");
+   key(958,231,146,"CLR LANE");key(1112,231,146,"NEXT");
    key(958,296,146,"CLR STEP");key(1112,296,146,"CLR PART");
-   std::snprintf(val,sizeof val,"STEP %u",s+1);txt(874,410,val,3,0x55ffbb);
+   key(800,378,148,"LANES");
+   std::snprintf(val,sizeof val,"STEP %u",s+1);txt(874,449,val,2,0x55ffbb);
 
   }
   if(page!=3&&(page!=2||part!=10||m.mode!=2||m.shape==0)){
@@ -246,10 +277,11 @@ struct Panel {
   key(618,501,148,"FOLLOW",follow);
   const char* modes[]={"PAD PLAY","PAD MUTE","PAD SOLO","PAD PART","PAD STEP","PAD SLOT"};
   key(779,501,188,modes[mode],mode!=0);
-  box(973,501,291,60,0x080a10);
+  key(975,501,138,"CTRL",control);
+  box(1116,501,149,60,0x080a10);
   char buf[40];
-  std::snprintf(buf,sizeof buf,"%s %s  %d BPM",motion.record?"REC":pages[page],names[part],int(tempo));
-  txt(1119,520,audio?buf:"NO AUDIO",2,motion.record?0xff6976:0xd9e8fc);
+  std::snprintf(buf,sizeof buf,"%s %d",names[part],int(tempo));
+  txt(1190,520,audio?buf:"NO AUDIO",2,motion.record?0xff6976:0xd9e8fc);
   for(unsigned i=0;i<11;i++)key(16+114*i,576,108,names[i],part==i);
   for(int i=0;i<16;i++){
    bool on=page==5?motion.get(part,motion.lane,bank*16+i)!=0:e.sequencer.track[part].pattern[bank*16+i].on;
@@ -267,10 +299,18 @@ struct Panel {
   }
  }
  void move(int y){
-  if(drag<0)return;
+  if(drag<0||drag>=count)return;
+  if(std::abs(origin-y)>3)moved=true;
+  if(!moved&&y!=origin)return;
   auto& k=controls[drag];
   *k.value=std::clamp(base+(origin-y)*(k.hi-k.lo)/240.f,k.lo,k.hi);
-  if(k.value==&laneDial){e.motion.lane=std::lround(laneDial);e.motion.liveValue=false;return;}
+  if(k.value==&laneDial){
+   auto list=Groups::list(e.motion,part,group);
+   if(list.size){
+    int start=std::max(0,list.find(unsigned(base)));
+    int n=std::clamp(start+int(std::round((origin-y)*int(list.size)/240.f)),0,int(list.size)-1);
+    e.motion.lane=list.keys[n];
+   }e.motion.liveValue=false;return;}
   if(k.value==&valueDial){
    if(e.motion.record){e.motion.liveValue=true;e.motion.live=valueDial;}
    else e.motion.write(part,e.motion.lane,bank*16+cursor,valueDial);
@@ -304,13 +344,14 @@ struct Panel {
  void midi(unsigned note,unsigned velocity){
   if(note>127)return;
   touched=true;
-  if(velocity&&mapping.next>=0){
+  if(velocity&&mapping.next>=0){control=false;
    if(mapping.learn(note))mapError=!mapping.save();
    return;
   }
   int padIndex=mapping.index(note);
   if(padIndex>=0){if(velocity)held|=1u<<padIndex;else held&=~(1u<<padIndex);}
-  if(!velocity){e.multi.off(int(note));return;}
+  if(!velocity){if(!control)e.multi.off(int(note));return;}
+  if(control&&padIndex>=0&&!grid){livePad(padIndex);return;}
   if(e.motion.stepRec&&padIndex>=0){cursor=padIndex;return;}
   if(mode&&padIndex>=0){
    unsigned n=padIndex;
@@ -330,14 +371,16 @@ struct Panel {
  void down(int x,int y,bool& run){
   drag=-1;
   if(x<0||x>=1280||y<0||y>=800)return;
+  if(menu){listTap(x,y);return;}
   if(y<80){
-   if(x>=16&&x<922){page=(x-16)/151;draw();}
+   if(x>=16&&x<922){page=(x-16)/151;focus=-1;control=false;draw();}
    else if(x>=922&&x<1043){play=!play;if(play)e.sequencer.start();else e.stop();}
-   else if(x>=1043&&x<1156)grid=true;
+   else if(x>=1043&&x<1156){grid=true;control=false;}
    else if(x>=1156)run=false;
    return;
   }
   if(y>=501&&y<563){
+   if(x>=975&&x<1113){control=!control;focus=-1;if(control)e.motion.stepRec=false;}
    if(x>=16&&x<352)bank=(x-16)/84;
    if(x>=356&&x<480)e.channel[part].mute=!e.channel[part].mute;
    if(x>=487&&x<611)e.channel[part].solo=!e.channel[part].solo;
@@ -381,19 +424,23 @@ struct Panel {
    if(x>=486&&x<638){mapping.cancel();held=0;mapping.layout=(mapping.layout+1)%3;mapError=!mapping.save();return;}
    if(x>=642&&x<794){if(mapping.next<0){held=0;mapping.begin();}else mapping.cancel();return;}
   }
-  if(page==5&&x<640&&y>=265&&y<327){
+  if(page==5&&x>=800&&x<948&&y>=378&&y<440){menu=true;return;}
+  if(page==5&&x>=20&&x<636&&y>=216&&y<346){
    auto& m=e.motion;
-   if(x>=20&&x<185)m.enabled=!m.enabled;
-   if(x>=194&&x<326){m.record=!m.record;m.target=part;m.liveValue=false;m.stepRec=false;}
-   if(x>=335&&x<478&&!m.record)m.stepRec=!m.stepRec;
-   if(x>=488&&x<631&&!m.record)m.clear(part,m.lane);
+   if(y<278){
+    if(x<324)m.enabled=!m.enabled;
+    else if(x>=332){m.record=!m.record;m.target=part;m.liveValue=false;m.stepRec=false;}
+   }else if(y>=284&&!m.record){
+    if(x<324){m.stepRec=!m.stepRec;control=false;}
+    else if(x>=332)m.write(part,m.lane,bank*16+cursor,e.position(part,m.lane,bank*16+cursor));
+   }
    return;
   }
   if(page==5&&x>=958&&x<1258&&y>=231&&y<358){
    auto& m=e.motion;unsigned s=bank*16+cursor;
    if(y<293){
     if(x>=1112){m.lane=m.next(part,s);m.liveValue=false;}
-    else if(!m.record)m.write(part,m.lane,s,e.position(part,m.lane,s));
+    else if(!m.record)m.clear(part,m.lane);
    }else if(y>=296&&!m.record){
     if(x>=1112)m.erase(part,-1);
     else if(m.lane>=Motion::master)m.data[m.index(part,m.lane,s)]=0;
@@ -403,7 +450,9 @@ struct Panel {
   }
   for(int i=0;i<count;++i){
    const auto& k=controls[i];
-   if(std::abs(x-k.x)>67||std::abs(y-k.y)>54)continue;
+   if(std::abs(x-k.x)>(k.tile?152:67)||std::abs(y-k.y)>(k.tile?31:54))continue;
+   moved=false;
+   for(int j=0;j<8;j++)if(tileIndex[j]==i)focus=j;
    drag=i;origin=y;base=*k.value;
    if(k.track<11&&!play)select(k.track);
    return;

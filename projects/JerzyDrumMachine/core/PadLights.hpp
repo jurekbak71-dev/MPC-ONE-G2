@@ -49,13 +49,14 @@ struct PadLights {
   if(pad<0||pad>=16)return;
   if(down)held.fetch_or(1u<<pad);else held.fetch_and(~(1u<<pad));
  }
+ Frame control{};
  bool standalone=false,manual=false;
  bool enabled=false;
  unsigned client=0,port=0,product=0;
  void update(const Engine& e,unsigned mode,unsigned part,unsigned bank,bool playing,bool on,int next){
   if(!enabled)return;
   if(!on){wanted=false;return;}
-  auto frame=colors(e,mode,part,bank,playing);
+  auto frame=mode==6?control:colors(e,mode,part,bank,playing);
   if(mode==0){
    auto mask=held.load();
    for(int i=0;i<16;i++)if(mask&(1u<<i))frame[i]=0x606060;

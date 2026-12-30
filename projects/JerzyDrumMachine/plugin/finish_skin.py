@@ -5,13 +5,22 @@ from PIL import Image,ImageDraw,ImageFont
 root=Path(sys.argv[1])
 params=json.loads(Path(sys.argv[2]).read_text())['params']
 path=root/'TUI.json'
-ui=json.loads(path.read_text())
+# Preserve both version fields of MPC overlays, in their original order.
+def pairs(items):
+ obj={}
+ for key,value in items:
+  if key in obj:
+   assert key=='version' and '_baseVersion' not in obj
+   key='_baseVersion'
+  obj[key]=value
+ return obj
+ui=json.loads(path.read_text(),object_pairs_hook=pairs)
 data=ui['pageData']
 defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==596
+assert len(maps)==6 and len(params)==623
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -54,7 +63,7 @@ def button(name,title,w,h,index,count):
  a['bounds']['bounds']=f'0 0 {w} {h}'
  info=a['componentData']['data']
  info.update(buttonId=index,numButtonsInGroup=count)
- font=ImageFont.truetype('DejaVuSans-Bold.ttf',30 if step else 26)
+ font=ImageFont.truetype('DejaVuSans-Bold.ttf',30 if step else 22)
  for state in ['off','on']:
   lit=state=='on'
   file=name+'_'+state+'.png'
@@ -66,16 +75,17 @@ def button(name,title,w,h,index,count):
   top=24 if step else 2
   fill='#a8243c' if lit else ('#46444a' if step else '#2d2b30')
   if step and int(title)%4==1 and not lit:fill='#59565d'
-  d.rounded_rectangle((1,top,w-2,h-3),6,fill=fill,outline='#fb6078' if lit else '#69676e')
-  d.text((w//2,(top+h)//2-2),title,font=font,anchor='mm',fill='#fffaf6')
+  if not step:fill='#52ec93' if lit else '#c6cbd0'
+  d.rounded_rectangle((1,top,w-2,h-3),6,fill=fill,outline=('#fb6078' if step else '#52ec93') if lit else '#69676e')
+  d.text((w//2,(top+h)//2-2),title,font=font,anchor='mm',fill='#fffaf6' if step else '#11191a')
   im.save(root/file)
  return a
 
 selector=copy.deepcopy(definition('toggle'))
 selector['componentsData']=[]
 for i,title in enumerate(params[73]['choices']):
- c=button('Part'+str(i),title,110,66,i,11)
- c['bounds']['bounds']=f'{116*i} 0 110 66'
+ c=button('Part'+str(i),title,94,66,i,11)
+ c['bounds']['bounds']=f'{100*i} 0 94 66'
  selector['componentsData'].append(c)
 defs.append(dict(key='PartBar',value=selector))
 for i in range(16):
@@ -137,7 +147,7 @@ for i,(tab,m) in enumerate(zip(tabs,maps)):
   for j,index in enumerate(range(318,326)):extra(j,index)
  items.append(bind(535,'ViewProbe',1,620,2,2))
  items.append(bind(527,'RunningLight',2,461,1276,16))
- items.append(bind(73,'PartBar',5,394,1270,66))
+ items.append(bind(73,'PartBar',5,394,1094,66))
  for k in range(16):
   items.append(bind((580 if i==5 else 328)+k,'DrumStep'+str(k+1),2+80*k,477,76,137))
 for kind in ['knobUni','knobBi','knobUniMenu']:
@@ -204,10 +214,97 @@ for tab in tabs:
    size=max(17,min(30 if title else 28,int(106*(width-3)/max(extent,1))))
    d['data']['textStyle']['font']['height']=float(size)
   defs.append(dict(key=key,value=obj))
+# Live controls. Use the same host handles as the original knobs.
+cycles=[73,290,292,411,295,417,415,416,596,74]
+def toggle_tile(key,title,w,h):
+ obj=copy.deepcopy(definition('toggle'))
+ a=next(c for c in obj['componentsData'] if c['componentData']['type']=='Button')
+ a['bounds']['bounds']=f'0 0 {w} {h}'
+ obj['componentsData']=[a]
+ for state in ('off','on'):
+  lit=state=='on'
+  im=Image.new('RGB',(w,h),'#1b191c')
+  d=ImageDraw.Draw(im)
+  fill=('#ff5967' if title=='LIVE REC' else '#52ec93') if lit else '#c6cbd0'
+  d.rounded_rectangle((2,3,w-3,h-4),9,fill=fill)
+  size=min(36,int((w-19)*100/max(1,ImageFont.truetype('DejaVuSans-Bold.ttf',100).getlength(title))))
+  d.text((w/2,h/2-2),title,font=ImageFont.truetype('DejaVuSans-Bold.ttf',size),anchor='mm',fill='#11191a')
+  name=key+state+'.png'
+  im.save(root/name)
+  a['componentData']['data'][state+'Image']=name
+ defs.append(dict(key=key,value=obj))
+def strip_tile(key,idx,w,h):
+ par=params[idx]
+ choice=bool(par['choices'])
+ obj=copy.deepcopy(definition('knobUniMenu' if choice else 'knobUni'))
+ frames=len(par['choices']) if choice else 41
+ file=f'live-{w}-{frames}-'+('choice' if choice else 'bar')+'.png'
+ if not (root/file).exists():
+  im=Image.new('RGB',(w,h*frames),'#1b191c')
+  draw=ImageDraw.Draw(im)
+  for n in range(frames):
+   y=n*h
+   draw.rounded_rectangle((2,y+3,w-3,y+h-4),9,fill='#30343a',outline='#565d63',width=2)
+   if choice:
+    col=['#54e89b','#70b8ff','#ffc76c','#d49bff'][n%4]
+    draw.rounded_rectangle((7,y+11,12,y+h-12),2,fill=col)
+   else:
+    draw.rectangle((12,y+h-15,w-13,y+h-11),fill='#141b20')
+    if n:draw.rectangle((12,y+h-15,12+round(n*(w-25)/(frames-1)),y+h-11),fill='#52ec93')
+  im.save(root/file)
+ for c in obj['componentsData']:
+  d=c['componentData'];a=d['data']
+  c['bounds']['bounds']=f'0 0 {w} {h}'
+  if d['type']=='Knob':
+   a.update(version=3,filmStrip=file,numFrames=frames)
+   handle=a.pop('handleName');a['dragOrientation']='Vertical';a['handleName']=handle
+  if d['type']=='Focus':
+   a.update(outlineColour='ff55bfff',outlineThickness=3.)
+  if d['type']=='Label':
+   title=a['type']=='Name'
+   c['bounds']['bounds']=f'14 6 {w-22} 31' if title else f'14 35 {w-22} 45'
+   st=a['textStyle'];st['justification']='horizontallyCentred verticallyCentred'
+   st['colour']='ffcdd3d7' if title else 'ffffffff'
+   names=[par['name']] if title else par['choices'] or (params[74]['choices'] if idx==606 else ['-00.00',par['display']])
+   st['font']['height']=float(min(27 if title else 38,int((w-26)*100/max(f.getlength(v) for v in names))))
+ obj['componentsData'].sort(key=lambda c:c['componentData']['type']=='Focus')
+ defs.append(dict(key=key,value=obj))
+def tile(item,i,w,h,kind):
+ key='Live'+kind+str(i)+'x'+str(w)
+ if key not in made:
+  made.add(key)
+  if kind=='Switch':toggle_tile(key,params[i]['name'].upper(),w,h)
+  else:strip_tile(key,i,w,h)
+ item['componentData']['type']=key
+for page,tab in enumerate(tabs):
+ items=tab['componentDefinition']['componentsData']
+ items.append(bind(607+page,'SmallSwitch',1106,394,170,66))
+ extra=[]
+ for j,item in enumerate(items):
+  idx=int(item['handle remapping']['map'][0]['value'].split()[1])
+  x,y,w,h=map(int,item['bounds']['bounds'].split())
+  if item['componentData']['type'].startswith('SmallSwitch'):
+   tile(item,idx,w,h,'Switch')
+  elif j<16 and j%4<2:
+   if idx in cycles:
+    w-=58
+    item['bounds']['bounds']=f'{x} {y} {w} {h}'
+    k=613+cycles.index(idx)
+    plus=bind(k,'SmallSwitch',x+w,y,58,h)
+    tile(plus,k,58,h,'Switch')
+    extra.append(plus)
+   tile(item,idx,w,h,'Strip')
+   if idx==74:
+    item['bounds'].update(version=2,additionalInvalidatingHandles=['IndexedEnabling/0/11/Parameter 596'])
+    for g in range(1,11):
+     sub=bind(596+g,'knobUniMenu',x,y,w,h,(596,g))
+     tile(sub,596+g,w,h,'Strip')
+     extra.append(sub)
+ items.extend(extra)
 for tab in tabs:
  for t in range(11):
-  for group in range(7):
-   current={'Parameter 73':t,'Parameter 410':group}
+  for group in range(11 if tab['tabName']=='MIX' else 7):
+   current={'Parameter 73':t,'Parameter 410':group,'Parameter 596':group}
    rects=[];hits=[]
    for item in tab['componentDefinition']['componentsData']:
     b=item['bounds']
@@ -219,4 +316,12 @@ for tab in tabs:
     assert all(x+w<=a or a+c<=x or y+h<=b0 or b0+d<=y for a,b0,c,d in rects)
     rects.append((x,y,w,h))
    assert hits==(list(range(580,596)) if tab['tabName']=='MIX' else list(range(328,344)))
-path.write_text(json.dumps(ui,indent=2))
+raw=json.dumps(ui,indent=2).replace('"_baseVersion":','"version":')
+assert json.loads(raw,object_pairs_hook=pairs)==ui
+for obj in defs:
+ for c in obj['value']['componentsData']:
+  d=c['componentData']
+  if d['type'] in ('KnobOverlay','MenuOverlay'):
+   assert list(d['data'])[:2]==['version','_baseVersion']
+   assert d['data']['version']==(2 if d['type']=='KnobOverlay' else 1)
+path.write_text(raw)

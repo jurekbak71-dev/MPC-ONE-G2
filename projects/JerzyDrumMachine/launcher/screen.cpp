@@ -26,7 +26,7 @@ int main(int argc,char** argv){
  if(argc!=2){std::fprintf(stderr,"Usage: drumlog-screen ALSA_DEVICE\n");return 2;}
  if(SDL_Init(SDL_INIT_VIDEO)<0){std::fprintf(stderr,"Video: %s\n",SDL_GetError());return 1;}
  std::fprintf(stderr,"SDL driver: %s\n",SDL_GetCurrentVideoDriver());
- SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.6.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
+ SDL_Window* w=SDL_CreateWindow("Jerzy Drumlog Launcher v0.7.0",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,1280,800,SDL_WINDOW_FULLSCREEN_DESKTOP);
  SDL_Renderer* r=w?SDL_CreateRenderer(w,-1,SDL_RENDERER_SOFTWARE):nullptr;
  if(!r){std::fprintf(stderr,"Window/renderer: %s\n",SDL_GetError());SDL_Quit();return 1;}
  SDL_RenderSetLogicalSize(r,1280,800);
@@ -105,7 +105,8 @@ int main(int argc,char** argv){
   if(panel.touched){rgb.touch(-1,false);panel.touched=false;}
   if(panel.portState!=rgb.state.load()){panel.portState=rgb.state.load();dirty=true;}
   rgb.held=panel.held;
-  rgb.update(e,panel.mode,part,bank,play,panel.lights,panel.mapping.next);
+  if(panel.control)panel.colors(rgb);
+  rgb.update(e,panel.control?6:panel.mode,part,bank,play,panel.lights,panel.mapping.next);
   int step=play?e.playhead[part]:-1;
   if(step!=previousStep){dirty=true;previousStep=step;}
   if(midi.poll(panel))dirty=true;
@@ -120,9 +121,7 @@ int main(int argc,char** argv){
     panel.move(ev.motion.y);dirty=true;
    }
    if(ev.type==SDL_MOUSEBUTTONUP&&panel.drag>=0){
-    auto t=panel.controls[panel.drag].track;
-    panel.drag=-1;dirty=true;
-    if(t<11&&!play)e.trigger(t,.85f);
+    panel.release();dirty=true;
    }
    if(ev.type==SDL_MOUSEBUTTONDOWN&&ev.button.button==SDL_BUTTON_LEFT)click(ev.button.x,ev.button.y);
   }

@@ -1,5 +1,6 @@
 #include "../core/PadOutput.hpp"
 #include "mpc_plugin.h"
+#include "../core/LaneGroups.hpp"
 #include "../core/FactoryPattern.hpp"
 class Drumlog final: public mpc::Plugin {
  jerzy::Engine engine;
@@ -10,9 +11,10 @@ class Drumlog final: public mpc::Plugin {
  jerzy::Motion pending;
  std::atomic<bool> restore{false};
 #include "Edit.hpp"
+#include "Live.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.6.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=600;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.7.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=700;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -101,9 +103,12 @@ public:
    addParam(mpc::boolParam(("mute"+id).c_str(),(label+" Mute").c_str(),false));
    addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
   }
-  initEdit();
+  initEdit();initLive();
  }
  bool formatValue(int index,float value,std::string& out)override{
+  if(index==ActiveLane){
+   int k=activeName.load();out=k<0?"Empty":jerzy::Motion::specs[k].name;return true;
+  }
   if(index==Value){
    unsigned t=getInt(73),k=getInt(74);
    if(!jerzy::Motion::valid(t,k)){out=k==5?"SP only":k==4?"BD-HT":"MULTI";return true;}
@@ -144,8 +149,12 @@ public:
    for(int i=Pads;i<Clock0;i++)last[i]=get(i);
    mapping.cancel(); // Restart unfinished learning from pad 1 on the next block.
    oldPart=-1;
+   armed=focusPad=-1;groupWas=0;
+   std::fill_n(selectedLane,11,0);std::fill_n(selectedGroup,11,0);
+   for(int j=0;j<6;j++){ctrlWas[j]=getBool(Ctrl+j);if(ctrlWas[j])armed=j;}
+   for(int i=Cycle;i<numParams();i++)if(getBool(i))set(i,0);
    motionInit=false;engine.motion.liveValue=false;probeFrames=probePeriod;
-   for(int i=Write;i<Grid;i++)set(i,0);
+   for(int i=Write;i<Grid;i++)if(getBool(i))set(i,0);
    clearHeld=getBool(75);recordGuard=getBool(72);
    for(size_t i=0;i<pending.data.size();++i)engine.motion.data[i]=pending.data[i].load();
   }
@@ -153,6 +162,9 @@ public:
  void process(mpc::ProcessContext& c) override {
   for(int t=0;t<11;t++)for(int k=0;k<16;k++)
    engine.sequencer.track[t].pattern[k].on=getBool(firstStep+t*16+k);
+  mapping.layout=getInt(Map);
+  for(int j=0;j<16;j++)mapping.saved[j]=getInt(Note0+j);
+  liveInput(c);
   edit();applyBus();
   if(mapping.layout!=getInt(Map))rgb.held=0;
   mapping.layout=getInt(Map);
@@ -236,7 +248,7 @@ public:
   engine.multi.speed=get(264);
   engine.multi.pitchLFO=get(265);
   engine.multi.cutLFO=get(266);
-  if(engine.motion.stepRec&&mapping.next<0){
+  if(!controlBlock&&engine.motion.stepRec&&mapping.next<0){
    for(int j=0;j<c.numMidiEvents;j++)if(c.midi[j].isNoteOn()){
     int n=mapping.index(c.midi[j].note());if(n>=0)put(Cursor,n+1);
    }
@@ -253,7 +265,7 @@ public:
     if(m.isNoteOn()||m.isNoteOff()){
      int n=mapping.index(m.note());
      if(n>=0||mapping.next>=0)rgb.touch(n,m.isNoteOn()&&mapping.next<0);
-     if(m.isNoteOff()){engine.multi.off(m.note());continue;}
+     if(m.isNoteOff()){if(!controlBlock||n<0)engine.multi.off(m.note());continue;}
      if(mapping.next>=0){
       if(mapping.learn(m.note())){
        for(int j=0;j<16;j++)put(Note0+j,mapping.saved[j]);
@@ -261,7 +273,7 @@ public:
       }
       continue;
      }
-     if(n>=0&&engine.motion.stepRec)continue;
+     if(n>=0&&(controlBlock||engine.motion.stepRec))continue;
      if(n>=0&&pad(36+n,m.velocity(),selected)){padChange=true;continue;}
      if(n>=0&&n<11){
       if(follow)selected=n;
@@ -280,12 +292,13 @@ public:
    notifyHostParameterChanged(73);padChange=true;
   }
   if(padChange)edit(true);
-  if(padChange||engine.motion.record)motionDisplay();
+  if(padChange||engine.motion.record){syncLane();motionDisplay();}
   int pos=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))]-16*getInt(Bank);
   put(Head,playing&&pos>=0&&pos<16?pos+1:0);
   put(NextPad,mapping.next+1);
   put(Port,getBool(RGB)?int(rgb.state.load()):0);
-  rgb.update(engine,getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);
+  showControl();
+  rgb.update(engine,armed>=0?6:getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);
  }
 };
 MPC_PLUGIN_ENTRY(Drumlog)

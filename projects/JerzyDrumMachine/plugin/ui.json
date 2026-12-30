@@ -370,6 +370,16 @@
       "name": "MIX",
       "controls": [
         {
+          "param": "Group",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Lane",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
           "param": "Part",
           "widget": "knob",
           "overlay": "menu"
@@ -378,6 +388,10 @@
           "param": "Bank",
           "widget": "knob",
           "overlay": "menu"
+        },
+        {
+          "param": "Value",
+          "widget": "knob"
         },
         {
           "param": "Step",
@@ -389,20 +403,7 @@
           "overlay": "menu"
         },
         {
-          "param": "Lane",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
-          "param": "Value",
-          "widget": "knob"
-        },
-        {
-          "param": "Step Rec",
-          "widget": "switch"
-        },
-        {
-          "param": "Live Rec",
+          "param": "Next Lock",
           "widget": "switch"
         },
         {
@@ -422,15 +423,15 @@
           "widget": "switch"
         },
         {
+          "param": "Step Rec",
+          "widget": "switch"
+        },
+        {
+          "param": "Live Rec",
+          "widget": "switch"
+        },
+        {
           "param": "Clr Motion",
-          "widget": "switch"
-        },
-        {
-          "param": "Next Lock",
-          "widget": "switch"
-        },
-        {
-          "param": "Pad RGB",
           "widget": "switch"
         },
         {

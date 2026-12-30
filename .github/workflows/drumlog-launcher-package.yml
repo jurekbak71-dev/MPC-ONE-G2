@@ -45,8 +45,8 @@ jobs:
           (cd "$D" && SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 DRUMLOG_ALSA_DEVICE=null timeout 10 /bin/sh ./start.sh) || { cat "$D/drumlog.log"; exit 1; }
           cat "$D/drumlog.log" && rm "$D/drumlog.log"
           sh -n "$D/start.sh"
-          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.6.0-EXPERIMENTAL.zip jerzy-drumlog)
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.7.0-EXPERIMENTAL.zip jerzy-drumlog)
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Launcher-v0.6.0-HARDWARE-UNTESTED
+          name: Jerzy-Drumlog-Launcher-v0.7.0-HARDWARE-UNTESTED
           path: dist/*.zip

@@ -32,12 +32,12 @@ int main(int argc,char**){
  p.down(688,526,run);p.midi(42,120);assert(part==0);
  p.down(688,526,run);p.midi(45,99);assert(part==9);
  p.down(560,525,run);assert(e.channel[9].solo);
- p.down(839,40,run);p.down(250,300,run);p.midi(39,112);
+ p.down(839,40,run);p.down(450,242,run);p.midi(39,112);
  assert(e.motion.record&&part==9&&e.motion.target==9);
- p.down(250,300,run);assert(!e.motion.record);
- p.down(400,290,run);p.midi(40,100);assert(p.cursor==4&&part==9);
+ p.down(450,242,run);assert(!e.motion.record);
+ p.down(170,312,run);p.midi(40,100);assert(p.cursor==4&&part==9);
  p.draw();p.down(874,270,run);p.move(150);assert(e.motion.get(9,0,52));
- p.down(998,300,run);assert(!e.motion.get(9,0,52));p.down(400,290,run);
+ p.down(998,300,run);assert(!e.motion.get(9,0,52));p.down(170,312,run);
  p.down(848,530,run);p.midi(37,111);assert(e.channel[1].mute);
  p.down(848,530,run);p.midi(37,111);assert(e.channel[1].solo);
  p.down(848,530,run);p.midi(37,111);assert(part==1);
