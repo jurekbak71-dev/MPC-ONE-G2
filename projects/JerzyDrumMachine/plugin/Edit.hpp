@@ -22,6 +22,39 @@ void publish(unsigned slot){
 void snapshot(){
  engine.patterns.slots[16]=BankData::capture(engine.sequencer,engine.motion);publish(16);
 }
+enum {Value=574,StepRec,Write,EraseStep,ErasePart,NextLock,Grid};
+bool motionInit=false,gridState[16]{};
+float lastValue=0;
+int lastLane=-1,lastTrack=-1;
+void motionDisplay(){
+ auto& m=engine.motion;
+ unsigned t=getInt(73),k=getInt(74),b=getInt(Bank)*16,s=b+getInt(Cursor)-1;
+ for(unsigned j=0;j<16;j++){
+  gridState[j]=m.get(t,k,b+j)!=0;put(Grid+j,gridState[j]);
+ }
+ put(Value,m.record&&m.liveValue?m.live:engine.position(t,k,s));
+ lastValue=get(Value);lastLane=k;lastTrack=t;motionInit=true;
+}
+void motionEdit(){
+ auto& m=engine.motion;
+ unsigned t=m.target,k=m.lane;
+ if(motionInit)for(int j=0;j<16;j++)if(getBool(Grid+j)!=gridState[j]){put(Cursor,j+1);break;}
+ unsigned s=getInt(Bank)*16+getInt(Cursor)-1;
+ if(getBool(NextLock)){k=m.lane=m.next(t,s);put(74,k);}
+ if(!m.record||lastLane!=int(k)||lastTrack!=int(t))m.liveValue=false;
+ bool moved=motionInit&&std::abs(get(Value)-lastValue)>.00001f;
+ if(getBool(ErasePart))m.erase(t,-1);
+ else if(getBool(EraseStep)){
+  if(k>=jerzy::Motion::master)m.data[m.index(t,k,s)]=0;
+  else m.erase(t,s);
+ }else if(m.record){
+  if(moved){m.live=get(Value);m.liveValue=true;}
+ }else if(moved||getBool(Write)){
+  m.write(t,k,s,moved?get(Value):engine.position(t,k,s));
+ }
+ for(int j=Write;j<Grid;j++)if(getBool(j))put(j,0);
+ motionDisplay();
+}
 void initEdit(){
  auto choice=[this](const char* id,std::vector<std::string> opts,int init=0){addParam(mpc::choiceParam(id,id,opts,init));};
  auto number=[this](const char* id,int lo,int hi,int value){addParam(mpc::intParam(id,id,lo,hi,value));};
@@ -71,6 +104,8 @@ void initEdit(){
   button(("Dly sync "+std::to_string(j)).c_str());
   number(("Dly div "+std::to_string(j)).c_str(),0,11,5);
  }
+ knob("Value",0,1,.5f);button("Step Rec");button("Write");button("Clr Step");button("Clr Motion");button("Next Lock");
+ for(int j=0;j<16;j++)button(("Lock "+std::to_string(j+1)).c_str());
  for(auto& x:snapshots)x.store(0);
  engine.patterns.save(engine.sequencer,engine.motion);publish(0);snapshot();
  for(int i=Pads;i<Clock0;i++)last[i]=get(i);

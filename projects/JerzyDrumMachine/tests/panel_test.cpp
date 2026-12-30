@@ -23,7 +23,7 @@ int main(int argc,char**){
    for(unsigned step=0;step<64;step++){
     p.down(53+84*(step/16),531,run);
     auto& hit=e.sequencer.track[t].pattern[step].on;bool before=hit;
-    p.down(52+78*(step%16),730,run);assert(hit!=before);
+    p.down(52+78*(step%16),730,run);if(page==5){assert(hit==before&&p.cursor==step%16);}else assert(hit!=before);
     p.down(52+78*(step%16),730,run);assert(hit==before);
    }
   }
@@ -35,6 +35,9 @@ int main(int argc,char**){
  p.down(839,40,run);p.down(250,300,run);p.midi(39,112);
  assert(e.motion.record&&part==9&&e.motion.target==9);
  p.down(250,300,run);assert(!e.motion.record);
+ p.down(400,290,run);p.midi(40,100);assert(p.cursor==4&&part==9);
+ p.draw();p.down(874,270,run);p.move(150);assert(e.motion.get(9,0,52));
+ p.down(998,300,run);assert(!e.motion.get(9,0,52));p.down(400,290,run);
  p.down(848,530,run);p.midi(37,111);assert(e.channel[1].mute);
  p.down(848,530,run);p.midi(37,111);assert(e.channel[1].solo);
  p.down(848,530,run);p.midi(37,111);assert(part==1);

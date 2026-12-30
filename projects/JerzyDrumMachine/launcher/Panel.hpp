@@ -34,7 +34,8 @@ struct Panel {
  unsigned page=0;
  bool follow=true;
  static constexpr const char* pages[]={"DRUMS","SAMPLE","MULTI","SEQ","FX","MIX"};
- static constexpr const char* lanes[]={"TUNE","DECAY","GAIN","PAN"};
+ using Motion=jerzy::Motion;
+ float laneDial=0,valueDial=0;
  int drag=-1,origin=0;
  float base=0,volume=1,tempo=120;
  static constexpr const char* names[]={"BD","SD","LT","HT","CH","OH","RS","CP","SP1","SP2","MULTI"};
@@ -218,18 +219,22 @@ struct Panel {
   }else{
    strip(0);
    key(20,265,165,"MOTION",motion.enabled);key(194,265,132,"REC",motion.record);
-   key(335,265,143,lanes[motion.lane]);key(488,265,143,"CLEAR");
+   key(335,265,143,"STEP REC",motion.stepRec);key(488,265,143,"CLR LANE");
    knob(4,0,part,"SEND",shape.send,0,1);
    knob(5,0,11,"DJ FLT",bus.dj,-1,1);knob(6,0,11,"COMP DB",bus.threshold,-48,0);
    knob(7,0,11,"RATIO",bus.ratio,1,16);
    knob(0,2,11,"LOW DB",bus.low,-12,12);knob(1,2,11,"MID DB",bus.mid,-12,12);
    knob(2,2,11,"HI DB",bus.high,-12,12);knob(3,2,11,"ATK MS",bus.attack,1,80);
    knob(4,2,11,"REL MS",bus.release,20,800);
-   for(int i=0;i<16;++i){
-    int v=motion.data[(part*4+motion.lane)*64+bank*16+i].load();
-    box(665+i*36,235,29,110,0x343238);
-    if(v)box(665+i*36,345-v*110/255,29,v*110/255,0xe45368);
-   }
+   unsigned k=motion.lane,s=bank*16+cursor;
+   laneDial=k;valueDial=motion.record&&motion.liveValue?motion.live:e.position(part,k,s);
+   char val[24];std::snprintf(val,sizeof val,"%.4g",double(Motion::scale(part,k,valueDial)));
+   knob(4,1,11,"LANE",laneDial,0,Motion::count-1,Motion::specs[k].name);
+   knob(5,1,11,"VALUE",valueDial,0,1,Motion::valid(part,k)?val:"N/A");
+   key(958,220,146,"WRITE");key(1112,220,146,"NEXT");
+   key(958,288,146,"CLR STEP");key(1112,288,146,"CLR PART");
+   std::snprintf(val,sizeof val,"STEP %u",s+1);txt(874,410,val,3,0x55ffbb);
+
   }
   if(page!=3&&(page!=2||part!=10||m.mode!=2||m.shape==0)){
    knob(6,2,11,"BPM",tempo,40,250);
@@ -246,11 +251,16 @@ struct Panel {
   txt(1119,520,audio?buf:"NO AUDIO",2,motion.record?0xff6976:0xd9e8fc);
   for(unsigned i=0;i<11;i++)key(16+114*i,576,108,names[i],part==i);
   for(int i=0;i<16;i++){
-   bool on=e.sequencer.track[part].pattern[bank*16+i].on;
+   bool on=page==5?motion.get(part,motion.lane,bank*16+i)!=0:e.sequencer.track[part].pattern[bank*16+i].on;
    int x=16+i*78;
-   if(play&&e.playhead[part]==int(bank*16+i))box(x+8,642,60,10,0x39ff8b);
+   if(play&&e.playhead[page==5?Motion::owner(part,motion.lane):part]==int(bank*16+i))box(x+8,642,60,10,0x39ff8b);
    disk(x+36,666,10,on?0xfb445a:0x552931);
    box(x,679,76,108,on?0xa02239:i%4==0?0x55535a:0x39383e);
+   if(page==5){
+    unsigned v=motion.get(part,motion.lane,bank*16+i);
+    if(v)box(x+4,771-v*80/255,68,4,0xffdc92);
+    if(unsigned(i)==cursor)box(x,679,76,6,0x55ffbb);
+   }
    std::snprintf(buf,sizeof buf,"%u",1+bank*16+i);
    txt(x+37,721,buf,4);
   }
@@ -259,6 +269,12 @@ struct Panel {
   if(drag<0)return;
   auto& k=controls[drag];
   *k.value=std::clamp(base+(origin-y)*(k.hi-k.lo)/240.f,k.lo,k.hi);
+  if(k.value==&laneDial){e.motion.lane=std::lround(laneDial);e.motion.liveValue=false;return;}
+  if(k.value==&valueDial){
+   if(e.motion.record){e.motion.liveValue=true;e.motion.live=valueDial;}
+   else e.motion.write(part,e.motion.lane,bank*16+cursor,valueDial);
+   return;
+  }
   if(page==3){
    int id=int(k.value-vals),v=int(std::round(*k.value));*k.value=v;
    auto& seq=e.sequencer;auto& tr=seq.track[part];auto& h=tr.pattern[bank*16+cursor];
@@ -294,6 +310,7 @@ struct Panel {
   int padIndex=mapping.index(note);
   if(padIndex>=0){if(velocity)held|=1u<<padIndex;else held&=~(1u<<padIndex);}
   if(!velocity){e.multi.off(int(note));return;}
+  if(e.motion.stepRec&&padIndex>=0){cursor=padIndex;return;}
   if(mode&&padIndex>=0){
    unsigned n=padIndex;
    if(mode==4)flip(n);
@@ -329,6 +346,7 @@ struct Panel {
   }
   if(y>=576&&y<638&&x>=16&&x<1270){select((x-16)/114);return;}
   if(y>=649&&y<789&&x>=16&&x<1264){
+   if(page==5){cursor=(x-16)/78;return;}
    flip((x-16)/78);
    if(e.sequencer.track[part].pattern[bank*16+cursor].on&&!play)e.trigger(part,.85f);
    return;
@@ -362,12 +380,24 @@ struct Panel {
    if(x>=486&&x<638){mapping.cancel();held=0;mapping.layout=(mapping.layout+1)%3;mapError=!mapping.save();return;}
    if(x>=642&&x<794){if(mapping.next<0){held=0;mapping.begin();}else mapping.cancel();return;}
   }
-  if(page==5&&y>=265&&y<327){
+  if(page==5&&x<640&&y>=265&&y<327){
    auto& m=e.motion;
    if(x>=20&&x<185)m.enabled=!m.enabled;
-   if(x>=194&&x<326){m.record=!m.record;m.target=part;}
-   if(x>=335&&x<478&&!m.record)m.lane=(m.lane+1)%4;
+   if(x>=194&&x<326){m.record=!m.record;m.target=part;m.liveValue=false;m.stepRec=false;}
+   if(x>=335&&x<478&&!m.record)m.stepRec=!m.stepRec;
    if(x>=488&&x<631&&!m.record)m.clear(part,m.lane);
+   return;
+  }
+  if(page==5&&x>=958&&x<1258&&y>=220&&y<350){
+   auto& m=e.motion;unsigned s=bank*16+cursor;
+   if(y<282){
+    if(x>=1112){m.lane=m.next(part,s);m.liveValue=false;}
+    else if(!m.record)m.write(part,m.lane,s,e.position(part,m.lane,s));
+   }else if(y>=288&&!m.record){
+    if(x>=1112)m.erase(part,-1);
+    else if(m.lane>=Motion::master)m.data[m.index(part,m.lane,s)]=0;
+    else m.erase(part,s);
+   }
    return;
   }
   for(int i=0;i<count;++i){

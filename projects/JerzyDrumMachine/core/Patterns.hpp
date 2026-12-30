@@ -6,9 +6,9 @@
 namespace jerzy {
 struct Patterns {
  // Compact, endian-independent program image. Slot 16 holds the live editor.
- static constexpr size_t size=2+11*(4+64*11);
+ static constexpr size_t legacySize=2+11*(4+64*11),size=legacySize+11*64*(Motion::count-4);
  using Image=std::array<uint8_t,size>;
- std::array<Image,17> slots{};
+ std::vector<Image> slots=std::vector<Image>(17);
  unsigned slot=0;
  int undoTarget=-1;
  Image beforeClear{},afterClear{};
@@ -33,9 +33,11 @@ struct Patterns {
     const auto& h=tr.pattern[s];
     out[p++]=h.on;out[p++]=std::lround(100*h.velocity);out[p++]=std::lround(100*h.probability);
     out[p++]=h.ratchet;out[p++]=50+h.offset;out[p++]=h.alternate;out[p++]=100+h.ramp;
-    for(unsigned k=0;k<4;k++)out[p++]=motion.data[(t*4+k)*64+s].load();
+    for(unsigned k=0;k<4;k++)out[p++]=motion.data[(t*Motion::count+k)*64+s].load();
    }
   }
+  for(unsigned t=0;t<11;t++)for(unsigned i=256;i<Motion::stride;i++)
+   out[p++]=motion.data[t*Motion::stride+i].load();
   return out;
  }
  static bool apply(const Image& in,Sequencer& seq,Motion& motion){
@@ -50,9 +52,11 @@ struct Patterns {
     h.on=in[p++]!=0;h.velocity=std::min(100,int(in[p++]))/100.f;h.probability=std::min(100,int(in[p++]))/100.f;
     h.ratchet=std::clamp(int(in[p++]),1,4);h.offset=std::min(99,int(in[p++]))-50;
     h.alternate=std::min(22,int(in[p++]));h.ramp=std::min(200,int(in[p++]))-100;
-    for(unsigned k=0;k<4;k++)motion.data[(t*4+k)*64+s]=in[p++];
+    for(unsigned k=0;k<4;k++)motion.data[(t*Motion::count+k)*64+s]=in[p++];
    }
   }
+  for(unsigned t=0;t<11;t++)for(unsigned i=256;i<Motion::stride;i++)
+   motion.data[t*Motion::stride+i]=in[p++];
   seq.rewind();return true;
  }
  void save(const Sequencer& seq,const Motion& motion){slots[slot]=capture(seq,motion);}
@@ -63,23 +67,24 @@ struct Patterns {
  static void clear(Sequencer& seq,Motion& motion,unsigned part){
   for(unsigned t=0;t<11;t++)if(t==part||part==11){
    for(auto& h:seq.track[t].pattern)h={};
-   for(unsigned k=0;k<4;k++)motion.clear(t,k);
+   for(unsigned k=0;k<(part==11?Motion::count:Motion::master);k++)motion.clear(t,k);
    seq.sync(t);
   }
  }
  bool writeFile(const std::string& path)const{
   std::string tmp=path+".tmp";
   auto* f=std::fopen(tmp.c_str(),"wb");if(!f)return false;
-  bool ok=std::fwrite("JDP1",1,4,f)==4&&std::fputc(int(slot),f)!=EOF;
+  bool ok=std::fwrite("JDP2",1,4,f)==4&&std::fputc(int(slot),f)!=EOF;
   for(unsigned i=0;i<16;i++)ok=ok&&std::fwrite(slots[i].data(),1,size,f)==size;
   if(std::fclose(f)||!ok||std::rename(tmp.c_str(),path.c_str())){std::remove(tmp.c_str());return false;}
   return true;
  }
  bool readFile(const std::string& path){
   auto* f=std::fopen(path.c_str(),"rb");if(!f)return false;
-  char header[5]={};bool ok=std::fread(header,1,4,f)==4&&std::string(header)=="JDP1";
+  char header[5]={};bool ok=std::fread(header,1,4,f)==4&&(std::string(header)=="JDP1"||std::string(header)=="JDP2");
+  size_t bytes=header[3]=='1'?legacySize:size;
   int n=std::fgetc(f);Patterns copy;
-  for(unsigned i=0;i<16;i++)ok=ok&&std::fread(copy.slots[i].data(),1,size,f)==size;
+  for(unsigned i=0;i<16;i++)ok=ok&&std::fread(copy.slots[i].data(),1,bytes,f)==bytes;
   std::fclose(f);if(!ok||n<0||n>15)return false;
   copy.slot=n;*this=copy;return true;
  }

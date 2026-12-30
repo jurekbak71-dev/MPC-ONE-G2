@@ -23,17 +23,17 @@ public:
  Patterns patterns;
  bool copied=false;
  Sequencer::Track clipboard;
- std::array<unsigned char,256> copiedMotion{};
+ std::array<unsigned char,Motion::master*64> copiedMotion{};
  void copyPart(unsigned from){
   if(from>=11)return;
   clipboard=sequencer.track[from];
-  for(int i=0;i<256;i++)copiedMotion[i]=motion.data[from*256+i].load();
+  for(int i=0;i<int(Motion::master*64);i++)copiedMotion[i]=motion.data[from*Motion::stride+i].load();
   copied=true;
  }
  void pastePart(unsigned to){
   if(!copied||to>=11)return;
   sequencer.track[to]=clipboard;
-  for(int i=0;i<256;i++)motion.data[to*256+i]=copiedMotion[i];
+  for(int i=0;i<int(Motion::master*64);i++)motion.data[to*Motion::stride+i]=copiedMotion[i];
   sequencer.sync(to);
  }
  void randomPart(unsigned t){
@@ -69,7 +69,7 @@ private:
 public:
  void prepare(double sr) {
   rate=std::isfinite(sr)?std::clamp(sr,8000.,384000.):48000.;
-  bus.prepare(unsigned(rate));playhead.fill(-1);
+  bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& m:mods)m.n=0;
   transientDecay=std::exp(-1./(.019*rate));toneSpeed=1-std::exp(-9000./rate);
   sequencer.prepare(rate);multi.sr=rate;multi.reset();fx.prepare(unsigned(rate));active=false;
   for(auto& v:voices) v.prepare(rate);
@@ -97,16 +97,92 @@ public:
   if(part==10){multi.hit(velocity,pitch,duration,key);return;}
   voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0,int(shapes[part].model));
  }
- void stop() {bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& s:shapes)s.lp=s.transient=0;active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
+ void stop() {bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& m:mods)m.n=0;for(auto& s:shapes)s.lp=s.transient=0;active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
+ float& control(unsigned t,unsigned k){
+  switch(k){
+   case 0:return channel[t].tune;
+   case 1:return channel[t].decayPercent;
+   case 2:return channel[t].gain;
+   case 3:return channel[t].pan;
+   case 4:return channel[t].character;
+   case 5:return channel[t].attack;
+   case 6:return shapes[t].tone;
+   case 7:return shapes[t].punch;
+   case 8:return shapes[t].send;
+   case 9:return shapes[t].model;
+   case 10:return inserts[t].drive;
+   case 11:return inserts[t].cut;
+   case 12:return inserts[t].res;
+   case 13:return inserts[t].filterKind;
+   case 14:return inserts[t].delay;
+   case 15:return inserts[t].time;
+   case 16:return inserts[t].feedback;
+   case 17:return inserts[t].sync;
+   case 18:return inserts[t].division;
+   case 19:return inserts[t].delayKind;
+   case 20:return inserts[t].reverb;
+   case 21:return inserts[t].room;
+   case 22:return inserts[t].space;
+   case 23:return multi.note;
+   case 24:return multi.index;
+   case 25:return multi.ratio;
+   case 26:return multi.noise;
+   case 27:return multi.mod;
+   case 28:return multi.attack;
+   case 29:return multi.release;
+   case 30:return multi.color;
+   case 31:return multi.peak;
+   case 32:return multi.morph;
+   case 33:return multi.detune;
+   case 34:return multi.balance;
+   case 35:return multi.cutoff;
+   case 36:return multi.resonance;
+   case 37:return multi.keytrack;
+   case 38:return multi.pitchEG;
+   case 39:return multi.cutEG;
+   case 40:return multi.speed;
+   case 41:return multi.pitchLFO;
+   case 42:return multi.cutLFO;
+   case 43:return multi.envTime;
+   case 44:return bus.dj;
+   case 45:return bus.threshold;
+   case 46:return bus.ratio;
+   case 47:return bus.attack;
+   case 48:return bus.release;
+   case 49:return bus.low;
+   case 50:return bus.mid;
+   case 51:return bus.high;
+   default:return channel[t].gain;
+  }
+ }
+ float position(unsigned t,unsigned k,unsigned s){
+  unsigned v=motion.get(t,k,s);
+  return v?(v-1)/254.f:Motion::norm(t,k,control(t,k));
+ }
+ struct Lock {float* ptr;float base,value;};
+ struct Overrides {
+  Lock locks[Motion::count];unsigned n=0;
+  void apply(){for(unsigned i=0;i<n;i++){auto& l=locks[i];l.base=*l.ptr;*l.ptr=l.value;}}
+  void restore(){for(unsigned i=0;i<n;i++){auto& l=locks[i];*l.ptr=l.base;}}
+ };
+ std::array<Overrides,11> mods{};
+ void advance(unsigned t,unsigned s){
+  playhead[t]=int(s);active=true;
+  auto& m=mods[t];m.n=0;
+  for(unsigned k=0;k<Motion::count;k++){
+   if(!Motion::valid(t,k)||Motion::owner(t,k)!=t)continue;
+   if(motion.record&&k==motion.lane&&t==Motion::owner(motion.target,k))
+    motion.write(t,k,s,motion.liveValue?motion.live:Motion::norm(t,k,control(t,k)));
+   unsigned v=motion.get(t,k,s);
+   if(v&&motion.enabled)m.locks[m.n++]={&control(t,k),0,Motion::scale(t,k,(v-1)/254.f)};
+  }
+  m.apply();automated[t]=channel[t];m.restore();
+ }
  Frame process() {
-  sequencer.process([this](unsigned t,unsigned,float v){trigger(t,v,-1,true);},
-   [this](unsigned t,unsigned s){
-    playhead[t]=int(s);active=true;
-    auto& ch=automated[t]=channel[t];
-    float v[]={ch.tune,ch.decayPercent,ch.gain,ch.pan};
-    motion.step(t,s,v);
-    ch.tune=v[0];ch.decayPercent=v[1];ch.gain=v[2];ch.pan=v[3];
-   });
+  sequencer.process([this](unsigned t,unsigned,float v){
+    mods[t].apply();trigger(t,v,-1,true);mods[t].restore();
+   },[this](unsigned t,unsigned s){advance(t,s);});
+  if(active&&motion.enabled)for(auto& m:mods)m.apply();
   Frame out,wet; bool solo=false;
   for(const auto& c:channel) solo|=c.solo;
   for(unsigned i=0;i<11;++i) {
@@ -133,7 +209,7 @@ public:
    x*=1+sh.punch*sh.transient*1.8f;sh.transient=flushTail(sh.transient*transientDecay);
    const auto& c=channel[i];
    bool silenced=c.mute||(solo&&!c.solo);
-   const auto& mix=active?automated[i]:c;
+   const auto& mix=c;
    float pan=bounded(mix.pan,-1,1),g=bounded(mix.gain,0,1);
    float l=x*g*std::sqrt((1-pan)*.5f),r=x*g*std::sqrt((1+pan)*.5f);
    auto& effect=inserts[i];
@@ -145,6 +221,7 @@ public:
    }
   }
   bus.process(wet.left,wet.right);out.left+=wet.left;out.right+=wet.right;
+  if(active&&motion.enabled)for(auto& m:mods)m.restore();
   fx.process(out.left,out.right);
   out.left=flushTail(std::tanh(out.left));out.right=flushTail(std::tanh(out.right));return out;
  }

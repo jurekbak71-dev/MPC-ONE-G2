@@ -67,6 +67,17 @@ int main(){
   for(int i=0;i<sr/8+2;++i)e.process();
   assert(e.automated[0].tune==12);
   e.motion.clear(0,0);e.sequencer.start();e.process();assert(e.automated[0].tune==0);
+  e.stop();
+  for(unsigned k=0;k<jerzy::Motion::count;k++){
+   unsigned t=k==5?8:k>=jerzy::Motion::multi&&k<jerzy::Motion::master?10:0;
+   float& base=e.control(t,k);float initial=base;
+   e.motion.lane=k;e.motion.target=t;e.motion.record=true;e.motion.liveValue=true;e.motion.live=.8f;
+   e.advance(t,63);assert(e.motion.get(t,k,63)==204);
+   e.motion.record=false;e.advance(t,63);e.mods[t].apply();
+   assert(base==jerzy::Motion::scale(t,k,203.f/254));
+   e.mods[t].restore();assert(base==initial);e.motion.clear(t,k);
+  }
+  e.stop();e.motion.liveValue=false;e.motion.lane=0;
   bool running=true,playing=false;unsigned bank=0,part=0;
   Panel panel(e,part,bank,playing);
   for(unsigned page=0;page<6;++page){

@@ -11,7 +11,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==574
+assert len(maps)==6 and len(params)==596
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -139,7 +139,7 @@ for i,(tab,m) in enumerate(zip(tabs,maps)):
  items.append(bind(527,'RunningLight',2,461,1276,16))
  items.append(bind(73,'PartBar',5,394,1270,66))
  for k in range(16):
-  items.append(bind(328+k,'DrumStep'+str(k+1),2+80*k,477,76,137))
+  items.append(bind((580 if i==5 else 328)+k,'DrumStep'+str(k+1),2+80*k,477,76,137))
 for kind in ['knobUni','knobBi','knobUniMenu']:
  obj=copy.deepcopy(definition('Mini'+kind))
  for c in obj['componentsData']:
@@ -213,10 +213,10 @@ for tab in tabs:
     b=item['bounds']
     if any(int(h.split('/')[1])!=current[h.split('/')[-1]] for h in b.get('additionalInvalidatingHandles',[])):continue
     index=int(item['handle remapping']['map'][0]['value'].split()[1])
-    if 328<=index<344:hits.append(index)
+    if 328<=index<344 or 580<=index<596:hits.append(index)
     x,y,w,h=map(int,b['bounds'].split())
     assert x>=0 and y>=0 and x+w<=1280 and y+h<=628
     assert all(x+w<=a or a+c<=x or y+h<=b0 or b0+d<=y for a,b0,c,d in rects)
     rects.append((x,y,w,h))
-   assert hits==list(range(328,344))
+   assert hits==(list(range(580,596)) if tab['tabName']=='MIX' else list(range(328,344)))
 path.write_text(json.dumps(ui,indent=2))

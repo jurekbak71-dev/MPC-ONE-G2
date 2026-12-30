@@ -5,7 +5,7 @@ int main(){
  Drumlog a,b;a.prepare(44100,256);b.prepare(44100,256);
  mpc::ProcessContext c;c.numFrames=256;c.transport.valid=true;c.transport.playing=true;
  float left[256]={},right[256]={};float* out[]={left,right};c.outputs=out;c.numOutputs=2;
- assert(a.numParams()==574);
+ assert(a.numParams()==596);
  a.set(1,1);a.set(72,1);a.set(24,12);a.process(c);a.set(72,0);
  std::vector<uint8_t> expected;a.saveExtraState(expected);assert(expected.at(1)==255);
  a.setNormalised(72,.37f);a.setNormalised(75,.2f);
@@ -91,5 +91,20 @@ int main(){
  b.set(73,0);b.process(c);assert(b.getBool(531)&&b.getInt(532)==9);
  c.numMidiEvents=1;b.process(c);assert(!b.getBool(268));
  assert(b.getInt(530)==2&&b.getInt(551)==17);
+ // Touch selection and hardware pad selection must never change a note.
+ editor.set(73,0);editor.set(292,0);editor.set(74,10);editor.process(c);
+ bool note=editor.getBool(332);editor.set(584,1);editor.process(c);
+ assert(editor.getInt(293)==5&&!editor.getBool(584)&&editor.getBool(332)==note);
+ editor.set(574,.75f);editor.process(c);assert(editor.getBool(584)&&editor.getBool(332)==note);
+ editor.set(74,6);editor.process(c);assert(!editor.getBool(584));
+ editor.set(574,.1f);editor.process(c);editor.set(579,1);editor.process(c);
+ assert(editor.getInt(74)==10&&std::abs(editor.get(574)-.75f)<.003f);
+ editor.set(575,1);hit.data[1]=43;c.numMidiEvents=1;bool old=editor.getBool(335);
+ editor.process(c);c.numMidiEvents=0;assert(editor.getInt(293)==8&&editor.getBool(335)==old);
+ editor.set(576,1);editor.process(c);assert(editor.getBool(587));
+ auto motionBank=editor.internalSaveState();assert(b.internalLoadState(motionBank.data(),motionBank.size()));
+ b.reset();b.process(c);assert(b.getBool(587)&&b.getBool(584));
+ editor.set(577,1);editor.process(c);assert(!editor.getBool(587)&&editor.getBool(584));
+ editor.set(578,1);editor.process(c);assert(!editor.getBool(584)&&editor.getBool(332)==note);
  std::cout<<"Motion state restore, clear and SP1/SP2 MIDI output passed\n";
 }

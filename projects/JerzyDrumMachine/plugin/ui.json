@@ -375,42 +375,18 @@
           "overlay": "menu"
         },
         {
-          "param": "Pad Mode",
-          "widget": "knob",
-          "overlay": "menu"
-        },
-        {
           "param": "Bank",
           "widget": "knob",
           "overlay": "menu"
         },
         {
-          "param": "Pad RGB",
-          "widget": "switch"
-        },
-        {
-          "param": "Tune",
+          "param": "Step",
           "widget": "knob"
         },
         {
-          "param": "Decay",
-          "widget": "knob"
-        },
-        {
-          "param": "Gain",
-          "widget": "knob"
-        },
-        {
-          "param": "Pan",
-          "widget": "knob"
-        },
-        {
-          "param": "Motion",
-          "widget": "switch"
-        },
-        {
-          "param": "Record",
-          "widget": "switch"
+          "param": "Pad Mode",
+          "widget": "knob",
+          "overlay": "menu"
         },
         {
           "param": "Lane",
@@ -418,19 +394,43 @@
           "overlay": "menu"
         },
         {
+          "param": "Value",
+          "widget": "knob"
+        },
+        {
+          "param": "Step Rec",
+          "widget": "switch"
+        },
+        {
+          "param": "Live Rec",
+          "widget": "switch"
+        },
+        {
+          "param": "Motion",
+          "widget": "switch"
+        },
+        {
+          "param": "Write",
+          "widget": "switch"
+        },
+        {
+          "param": "Clr Step",
+          "widget": "switch"
+        },
+        {
           "param": "Clear Lane",
           "widget": "switch"
         },
         {
-          "param": "Mute",
+          "param": "Clr Motion",
           "widget": "switch"
         },
         {
-          "param": "Solo",
+          "param": "Next Lock",
           "widget": "switch"
         },
         {
-          "param": "Pad Follow",
+          "param": "Pad RGB",
           "widget": "switch"
         },
         {

@@ -13,7 +13,11 @@ struct PadLights {
   for(int i=0;i<16;++i){
    const auto& c=e.channel[i<11?i:0];
    bool selected=unsigned(i)==part;
-   if(mode==4){
+   if(e.motion.stepRec){
+    int step=bank*16+i;
+    auto clock=Motion::owner(part,e.motion.lane);
+    a[i]=playing&&e.playhead[clock]==step?0x007f00:e.motion.get(part,e.motion.lane,step)?0x7f0000:0;
+   }else if(mode==4){
     int step=bank*16+i;
     a[i]=playing&&e.playhead[part]==step?0x007f00:e.sequencer.track[part].pattern[step].on?0x7f0000:0;
    }else if(mode==5)a[i]=unsigned(i)==e.patterns.slot?0x007f00:e.patterns.slots[i][0]?0x38007f:0;
