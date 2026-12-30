@@ -71,7 +71,8 @@ struct Panel {
   static_assert(sizeof(font)/7==sizeof(chars)-1);
   x-=int(std::strlen(str))*3*scale;
   for(;*str;++str,x+=6*scale){
-   auto g=std::strchr(chars,*str=='/'?'-':*str);
+   char glyph=(*str>='a'&&*str<='z')?char(*str-'a'+'A'):*str;
+   auto g=std::strchr(chars,glyph);
    if(*str=='/'){for(int z=0;z<7*scale;z++)box(x+(7*scale-z)*4/7,y+z,scale,1,color);continue;}
    if(!g)continue;
    for(int j=0;j<7;j++)for(int k=0;k<5;k++)if(font[g-chars][j]&(16>>k))
@@ -82,7 +83,7 @@ struct Panel {
  std::array<Knob,32> controls{};
  int count=0;
  void knob(int col,int row,unsigned t,const char* name,float& v,float lo,float hi,const char* label=nullptr){
-  int x=94+156*col,y=136+134*row;
+  int x=94+156*col,y=136+134*row+(page==5&&row==1?3:0);
   const bool held=drag==count;
   controls[count++]={x,y,t,name,&v,lo,hi};
   float u=(v-lo)/(hi-lo);
@@ -108,7 +109,7 @@ struct Panel {
  void key(int x,int y,int w,const char* name,bool active=false){
   box(x,y,w,62,0x100f12);box(x+1,y+1,w-2,58,active?0xa02239:0x38373c);
   box(x+2,y+2,w-4,2,active?0xff697e:0x615f64);
-  txt(x+w/2,y+20,name);
+  txt(x+w/2,y+20,name,std::strlen(name)*18+6>unsigned(w)?2:3);
  }
  void draw(){
   if(e.patterns.undoTarget>=0&&e.patterns.undoTarget<11&&unsigned(e.patterns.undoTarget)!=part)e.patterns.undoTarget=-1;
@@ -218,7 +219,7 @@ struct Panel {
    knob(7,1,part,"SEND",shape.send,0,1);
   }else{
    strip(0);
-   key(20,265,165,"MOTION",motion.enabled);key(194,265,132,"REC",motion.record);
+   key(20,265,165,"MOTION",motion.enabled);key(194,265,132,"LIVE",motion.record);
    key(335,265,143,"STEP REC",motion.stepRec);key(488,265,143,"CLR LANE");
    knob(4,0,part,"SEND",shape.send,0,1);
    knob(5,0,11,"DJ FLT",bus.dj,-1,1);knob(6,0,11,"COMP DB",bus.threshold,-48,0);
@@ -230,9 +231,9 @@ struct Panel {
    laneDial=k;valueDial=motion.record&&motion.liveValue?motion.live:e.position(part,k,s);
    char val[24];std::snprintf(val,sizeof val,"%.4g",double(Motion::scale(part,k,valueDial)));
    knob(4,1,11,"LANE",laneDial,0,Motion::count-1,Motion::specs[k].name);
-   knob(5,1,11,"VALUE",valueDial,0,1,Motion::valid(part,k)?val:"N/A");
-   key(958,220,146,"WRITE");key(1112,220,146,"NEXT");
-   key(958,288,146,"CLR STEP");key(1112,288,146,"CLR PART");
+   knob(5,1,11,"VALUE",valueDial,0,1,Motion::valid(part,k)?(k==18?jerzy::Effects::labels[int(Motion::scale(part,k,valueDial))]:val):"N/A");
+   key(958,231,146,"WRITE");key(1112,231,146,"NEXT");
+   key(958,296,146,"CLR STEP");key(1112,296,146,"CLR PART");
    std::snprintf(val,sizeof val,"STEP %u",s+1);txt(874,410,val,3,0x55ffbb);
 
   }
@@ -388,12 +389,12 @@ struct Panel {
    if(x>=488&&x<631&&!m.record)m.clear(part,m.lane);
    return;
   }
-  if(page==5&&x>=958&&x<1258&&y>=220&&y<350){
+  if(page==5&&x>=958&&x<1258&&y>=231&&y<358){
    auto& m=e.motion;unsigned s=bank*16+cursor;
-   if(y<282){
+   if(y<293){
     if(x>=1112){m.lane=m.next(part,s);m.liveValue=false;}
     else if(!m.record)m.write(part,m.lane,s,e.position(part,m.lane,s));
-   }else if(y>=288&&!m.record){
+   }else if(y>=296&&!m.record){
     if(x>=1112)m.erase(part,-1);
     else if(m.lane>=Motion::master)m.data[m.index(part,m.lane,s)]=0;
     else m.erase(part,s);
