@@ -211,7 +211,11 @@ for tab in tabs:
    width=int(component['bounds']['bounds'].split()[2])
    candidates=[par['name']] if title else par['choices'] or [par['display'],'-00.00']
    extent=max(f.getlength(v) for v in candidates)
-   size=max(17,min(30 if title else 28,int(106*(width-3)/max(extent,1))))
+   short={314:'Feedback',252:'Wave',257:'Res',40:'Tune',41:'Decay',43:'Snappy',44:'Detune',45:'Detune',46:'Attack',49:'Attack',56:'N Mod'}
+   if title and idx in short:
+    d['data'].update(type='Text',text=short[idx])
+    extent=f.getlength(short[idx])
+   size=max(22,min(30 if title else 28,int(106*(width-3)/max(extent,1))))
    d['data']['textStyle']['font']['height']=float(size)
   defs.append(dict(key=key,value=obj))
 # Live controls. Use the same host handles as the original knobs.
@@ -266,7 +270,7 @@ def strip_tile(key,idx,w,h):
    st=a['textStyle'];st['justification']='horizontallyCentred verticallyCentred'
    st['colour']='ffcdd3d7' if title else 'ffffffff'
    names=[par['name']] if title else par['choices'] or (params[74]['choices'] if idx==606 else ['-00.00',par['display']])
-   st['font']['height']=float(min(27 if title else 38,int((w-26)*100/max(f.getlength(v) for v in names))))
+   st['font']['height']=float(max(22,min(27 if title else 38,int((w-26)*100/max(f.getlength(v) for v in names)))))
  obj['componentsData'].sort(key=lambda c:c['componentData']['type']=='Focus')
  defs.append(dict(key=key,value=obj))
 def tile(item,i,w,h,kind):
@@ -316,6 +320,9 @@ for tab in tabs:
     assert all(x+w<=a or a+c<=x or y+h<=b0 or b0+d<=y for a,b0,c,d in rects)
     rects.append((x,y,w,h))
    assert hits==(list(range(580,596)) if tab['tabName']=='MIX' else list(range(328,344)))
+# Drop only intermediate styling templates. All live controls and overlays stay.
+used={c['componentData']['type'] for tab in tabs for c in tab['componentDefinition']['componentsData']}
+defs[:]=[d for d in defs if d['key'] in used or 'overlay' in d['key'].lower()]
 raw=json.dumps(ui,indent=2).replace('"_baseVersion":','"version":')
 assert json.loads(raw,object_pairs_hook=pairs)==ui
 for obj in defs:

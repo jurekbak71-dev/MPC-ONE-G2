@@ -173,8 +173,11 @@ public:
   else if(mapping.next<0)mapping.begin();
   if(getBool(RGB)){
    probeFrames-=c.numFrames;
-   if(probeFrames<=0){put(Probe,1-getInt(Probe));probeFrames=probePeriod;}
-  }else probeFrames=0;
+   // The port belongs to the device. Refresh it on UI ticks, after state restoration.
+   if(probeFrames<=0){
+    put(Probe,1-getInt(Probe));put(Port,int(rgb.state.load()));probeFrames=probePeriod;
+   }
+  }else{probeFrames=0;put(Port,0);}
   for(int t=0;t<11;t++){
    int id=Insert0+t*6;auto& fx=engine.inserts[t];
    fx.sync=getBool(Clock0+t*2);fx.division=getInt(Clock0+t*2+1);
@@ -296,7 +299,6 @@ public:
   int pos=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))]-16*getInt(Bank);
   put(Head,playing&&pos>=0&&pos<16?pos+1:0);
   put(NextPad,mapping.next+1);
-  put(Port,getBool(RGB)?int(rgb.state.load()):0);
   showControl();
   rgb.update(engine,armed>=0?6:getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);
  }
