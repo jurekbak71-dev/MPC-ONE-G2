@@ -49,7 +49,11 @@ void motionEdit(){
   if(k>=jerzy::Motion::master)m.data[m.index(t,k,s)]=0;
   else m.erase(t,s);
  }else if(m.record){
-  if(moved){m.live=get(Value);m.liveValue=true;}
+  if(moved){
+   m.live=get(Value);m.liveValue=true;m.touched[k]=true;m.values[k]=m.live;
+   int h=engine.playhead[jerzy::Motion::owner(t,k)];
+   if(playing&&h>=0)m.write(t,k,h,m.live);
+  }
  }else if(moved||getBool(Write)){
   m.write(t,k,s,moved?get(Value):engine.position(t,k,s));
  }
@@ -119,7 +123,7 @@ void writeHits(){
  for(int t=0;t<11;t++)for(int k=0;k<16;k++)put(firstStep+t*16+k,engine.sequencer.track[t].pattern[k].on);
 }
 void recall(int slot){
- engine.patterns.slot=slot;engine.patterns.recall(engine.sequencer,engine.motion);
+ undoReady=false;engine.patterns.slot=slot;engine.patterns.recall(engine.sequencer,engine.motion);
  writeHits();snapshot();put(Slot,slot+1);put(Swing,engine.sequencer.swing);
 }
 void edit(bool refresh=false){

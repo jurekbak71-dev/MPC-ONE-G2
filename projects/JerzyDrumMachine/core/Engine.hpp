@@ -171,7 +171,9 @@ public:
   auto& m=mods[t];m.n=0;
   for(unsigned k=0;k<Motion::count;k++){
    if(!Motion::valid(t,k)||Motion::owner(t,k)!=t)continue;
-   if(motion.record&&k==motion.lane&&t==Motion::owner(motion.target,k))
+   if(motion.record&&motion.touchOnly&&motion.touched[k]&&t==Motion::owner(motion.target,k))
+    motion.write(t,k,s,motion.values[k]);
+   if(motion.record&&!motion.touchOnly&&k==motion.lane&&t==Motion::owner(motion.target,k))
     motion.write(t,k,s,motion.liveValue?motion.live:Motion::norm(t,k,control(t,k)));
    unsigned v=motion.get(t,k,s);
    if(v&&motion.enabled)m.locks[m.n++]={&control(t,k),0,Motion::scale(t,k,(v-1)/254.f)};

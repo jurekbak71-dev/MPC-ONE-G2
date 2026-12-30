@@ -67,6 +67,9 @@ struct Motion {
  std::vector<std::atomic<unsigned char>> data=std::vector<std::atomic<unsigned char>>(11*stride);
  bool enabled=true,record=false,stepRec=false,liveValue=false;
  unsigned target=0,lane=0;
+ bool touchOnly=false;
+ std::array<bool,count> touched{};
+ std::array<float,count> values{};
  float live=0;
  Motion(){for(auto& x:data)x.store(0);}
  // The master bus follows BD. Multi-only lanes belong to part 10.

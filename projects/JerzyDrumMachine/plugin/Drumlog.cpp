@@ -1,20 +1,29 @@
+#ifdef DRUMLOG_STANDALONE
+#include "../core/PadLights.hpp"
+#else
 #include "../core/PadOutput.hpp"
+#endif
 #include "mpc_plugin.h"
 #include "../core/LaneGroups.hpp"
 #include "../core/FactoryPattern.hpp"
 class Drumlog final: public mpc::Plugin {
+#ifdef DRUMLOG_STANDALONE
+public:
+#endif
  jerzy::Engine engine;
  jerzy::PadLights rgb;
  std::array<int,11> tuneId{},decayId{};
+ bool resumeState=false;
  bool playing=false,clearHeld=false,recordGuard=false;
  int firstStep=0;
  jerzy::Motion pending;
  std::atomic<bool> restore{false};
 #include "Edit.hpp"
 #include "Live.hpp"
+#include "Performance.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.7.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=700;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.8.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=800;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -71,8 +80,13 @@ public:
   addParam(mpc::choiceParam("lane","Lane",lanes));
   addParam(mpc::boolParam("clear_lane","Clear Lane",false));
   jerzy::factoryPattern(engine);
+#ifdef DRUMLOG_STANDALONE
+  engine.loadContent("Content");
+  rgb.start("Content",true);
+#else
   engine.loadContent(mpc::contentFolder());
   rgb.start(mpc::contentFolder());
+#endif
   firstStep=numParams();
   const char* shortNames[]={"BD","SD","LT","HT","CH","OH","RS","CP","SP1","SP2","MULTI"};
   for(int t=0;t<11;t++)for(int k=0;k<16;k++){
@@ -103,9 +117,13 @@ public:
    addParam(mpc::boolParam(("mute"+id).c_str(),(label+" Mute").c_str(),false));
    addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
   }
-  initEdit();initLive();
+  initEdit();initLive();initPerformance();
  }
  bool formatValue(int index,float value,std::string& out)override{
+  if(index>=Dynamic&&index<Dynamic+9){
+   int id=routed[index-Dynamic];if(!id)return false;
+   out=param(id).display(param(id).toPlain(value));return true;
+  }
   if(index==ActiveLane){
    int k=activeName.load();out=k<0?"Empty":jerzy::Motion::specs[k].name;return true;
   }
@@ -141,6 +159,7 @@ public:
  void reset() override {
   engine.stop();playing=false;rgb.held=0;
   if(restore.exchange(false)){
+   resumeState=true;
    if(restoringBank){
     engine.patterns=staging;
     BankData::apply(staging.slots[16],engine.sequencer,engine.motion);
@@ -152,7 +171,9 @@ public:
    armed=focusPad=-1;groupWas=0;
    std::fill_n(selectedLane,11,0);std::fill_n(selectedGroup,11,0);
    for(int j=0;j<6;j++){ctrlWas[j]=getBool(Ctrl+j);if(ctrlWas[j])armed=j;}
-   for(int i=Cycle;i<numParams();i++)if(getBool(i))set(i,0);
+   for(int i=Cycle;i<AutoBank;i++)if(getBool(i))set(i,0);
+   for(int i=Copy16;i<Dynamic;i++)if(i!=OnlyLocks)set(i,0);
+   primed=undoReady=haveClip=false;priorTrack=-1;std::fill_n(routed,9,0);
    motionInit=false;engine.motion.liveValue=false;probeFrames=probePeriod;
    for(int i=Write;i<Grid;i++)if(getBool(i))set(i,0);
    clearHeld=getBool(75);recordGuard=getBool(72);
@@ -165,7 +186,11 @@ public:
   mapping.layout=getInt(Map);
   for(int j=0;j<16;j++)mapping.saved[j]=getInt(Note0+j);
   liveInput(c);
-  edit();applyBus();
+  if(getInt(Bank)!=oldBank)put(AutoBank,0);
+  if(getInt(MultiPage)&&getInt(73)!=10&&oldPart==getInt(73))put(73,10);
+  route(false);edit();route(true);applyBus();
+  bankCommands();
+  bool clearing=getBool(ClearPoint)||getBool(Clear16)||getBool(ErasePart)||getBool(EraseStep)||getBool(75);
   if(mapping.layout!=getInt(Map))rgb.held=0;
   mapping.layout=getInt(Map);
   for(int j=0;j<16;j++)mapping.saved[j]=getInt(Note0+j);
@@ -187,7 +212,11 @@ public:
   }
   bool run=getBool(1)&&c.transport.valid&&c.transport.playing;
   if(c.transport.tempoValid)engine.sequencer.tempo(c.transport.bpm);
-  if(run&&!playing)engine.sequencer.start();
+  if(run&&!playing){
+   if(resumeState&&getInt(Head))engine.sequencer.resume(getInt(73),16*getInt(Bank)+getInt(Head)-1);
+   else engine.sequencer.start();
+  }
+  resumeState=false;
   if(!run&&playing)engine.stop();
   playing=run;
   for(unsigned n=0;n<11;++n){engine.channel[n].gain=get(2+2*n);engine.channel[n].pan=get(3+2*n);
@@ -253,10 +282,13 @@ public:
   engine.multi.cutLFO=get(266);
   if(!controlBlock&&engine.motion.stepRec&&mapping.next<0){
    for(int j=0;j<c.numMidiEvents;j++)if(c.midi[j].isNoteOn()){
-    int n=mapping.index(c.midi[j].note());if(n>=0)put(Cursor,n+1);
+    int n=padIndex(c.midi[j].note(),true);if(n>=0)put(Cursor,n+1);
    }
   }
+  captureMotion();
   motionEdit();
+  if(clearing){rememberClear(false);snapshot();}
+  for(int j=Copy16;j<Dynamic;j++)if(j!=OnlyLocks&&getBool(j))put(j,0);
   float master=get(0);int event=0;
   const int initialPart=getInt(73);
   int selected=initialPart;
@@ -266,7 +298,7 @@ public:
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
     if(m.isNoteOn()||m.isNoteOff()){
-     int n=mapping.index(m.note());
+     int n=padIndex(m.note(),m.isNoteOn());
      if(n>=0||mapping.next>=0)rgb.touch(n,m.isNoteOn()&&mapping.next<0);
      if(m.isNoteOff()){if(!controlBlock||n<0)engine.multi.off(m.note());continue;}
      if(mapping.next>=0){
@@ -294,7 +326,12 @@ public:
    set(73,float(selected));
    notifyHostParameterChanged(73);padChange=true;
   }
-  if(padChange)edit(true);
+  int head=engine.playhead[getInt(73)];
+  if(getBool(AutoBank)&&playing&&head>=0&&head/16!=getInt(Bank)){
+   put(Bank,head/16);padChange=true;
+  }
+  if(padChange||getInt(Bank)!=oldBank||getInt(Cursor)!=oldCursor)edit(true);
+  route(true);
   if(padChange||engine.motion.record){syncLane();motionDisplay();}
   int pos=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))]-16*getInt(Bank);
   put(Head,playing&&pos>=0&&pos<16?pos+1:0);
@@ -303,4 +340,6 @@ public:
   rgb.update(engine,armed>=0?6:getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);
  }
 };
+#ifndef DRUMLOG_STANDALONE
 MPC_PLUGIN_ENTRY(Drumlog)
+#endif

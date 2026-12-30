@@ -49,6 +49,18 @@ public:
  void prepare(double sr){sampleRate=std::clamp(sr,8000.,384000.);stop();}
  void tempo(double bpmIn){if(std::isfinite(bpmIn))bpm=std::clamp(bpmIn,20.,300.);}
  void start(){now=wake=0;restart=longest();clocks={};rng=1234567;running=true;}
+ // Continue a project restored during transport from the displayed step.
+ void resume(unsigned part,unsigned step){
+  start();
+  double elapsed=step*track[part].span();
+  for(unsigned i=0;i<tracks;i++){
+   unsigned ticks=unsigned(elapsed/track[i].span());
+   clocks[i].step=ticks%std::max(1u,track[i].length);
+   clocks[i].cycle=ticks/std::max(1u,track[i].length);
+   clocks[i].origin=ticks*track[i].span()-elapsed;
+  }
+  restart-=std::fmod(elapsed,restart);
+ }
  void stop(){running=false;}
  void sync(unsigned part){if(part<tracks){clocks[part]={};clocks[part].origin=now;wake=now;}}
  void changed(){wake=now;}

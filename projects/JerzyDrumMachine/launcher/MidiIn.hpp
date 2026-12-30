@@ -22,7 +22,7 @@ public:
  ~MidiIn(){if(seq)snd_seq_close(seq);}
  MidiIn(const MidiIn&)=delete;
  MidiIn& operator=(const MidiIn&)=delete;
- bool poll(Panel& p){
+ template<class Receiver> bool poll(Receiver& p){
   if(!seq)return false;
   bool received=false;
   for(int n=0;n<64;++n){
