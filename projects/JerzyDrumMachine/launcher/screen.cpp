@@ -112,7 +112,7 @@ int main(int argc,char** argv){
     panel.move(ev.motion.y);dirty=true;
    }
    if(ev.type==SDL_MOUSEBUTTONUP&&panel.drag>=0){
-    panel.drag=-1;dirty=true;
+    panel.release();dirty=true;
    }
    if(ev.type==SDL_MOUSEBUTTONDOWN&&ev.button.button==SDL_BUTTON_LEFT)click(ev.button.x,ev.button.y);
   }

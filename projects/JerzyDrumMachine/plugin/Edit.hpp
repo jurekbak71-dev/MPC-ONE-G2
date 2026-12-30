@@ -50,8 +50,9 @@ void motionEdit(){
   else m.erase(t,s);
  }else if(m.record){
   if(moved){
-   m.live=get(Value);m.liveValue=true;m.touched[k]=true;m.values[k]=m.live;
+   m.live=get(Value);m.liveValue=true;m.values[k]=m.live;
    int h=engine.playhead[jerzy::Motion::owner(t,k)];
+   m.touched[k]=playing&&h<0;
    if(playing&&h>=0)m.write(t,k,h,m.live);
   }
  }else if(moved||getBool(Write)){

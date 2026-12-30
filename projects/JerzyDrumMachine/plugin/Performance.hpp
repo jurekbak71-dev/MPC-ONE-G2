@@ -3,6 +3,8 @@ enum {AutoBank=623,BankMidi,Copy16,Paste16,DoubleLen,OnlyLocks,Clear16,UndoLocks
 using M=jerzy::Motion;
 std::array<jerzy::Sequencer::Step,16> clip{};
 unsigned char locks[M::master][16]{};
+std::array<jerzy::Sequencer::Step,16> erasedSteps{};
+int erasedTrack=-1,erasedOffset=0;
 bool haveClip=false,undoReady=false,primed=false;
 std::array<unsigned char,11*M::stride> removed{};
 std::atomic<int> routed[9]{};
@@ -10,7 +12,7 @@ float routedValue[9]{},previous[M::count]{};
 int priorTrack=-1;
 void initPerformance(){
  addParam(mpc::boolParam("autoBank","Auto",false));
- addParam(mpc::choiceParam("bankMidi","A-D MIDI",{"Off","0-63","36-99"}));
+ addParam(mpc::choiceParam("bankMidi","A-D MIDI",{"Off","0-63","36-99","CTRL"}));
  for(auto n:{"Copy 16","Paste 16","Double","Locks Only","Clear 16","Undo CLR","Clr Point"})
   addParam(mpc::boolParam(n,n,false));
  for(int i=0;i<9;i++)addParam(mpc::floatParam(("route"+std::to_string(i)).c_str(),"Route",0,1,0));
@@ -31,7 +33,7 @@ void route(bool refresh){
  }
 }
 int padIndex(int note,bool press){
- if(getInt(BankMidi)&&!controlBlock&&mapping.next<0&&(getInt(Pads)==4||getBool(StepRec))){
+ if(getInt(BankMidi)>0&&getInt(BankMidi)<3&&!controlBlock&&mapping.next<0&&(getInt(Pads)==4||getBool(StepRec))){
   int q=note-(getInt(BankMidi)==2?36:0);
   if(q<0||q>=64)return -1;
   if(press){put(AutoBank,0);put(Bank,q/16);}
@@ -45,6 +47,7 @@ void rememberClear(bool before){
   if(before)removed[j]=m.data[j].load();
   else if(m.data[j].load())removed[j]=0;
  }
+ if(before)erasedTrack=-1;
  undoReady=!before;
 }
 void bankCommands(){
@@ -61,12 +64,20 @@ void bankCommands(){
  }
  if(getBool(UndoLocks)&&undoReady){
   for(size_t j=0;j<removed.size();j++)if(removed[j]&&!m.data[j].load())m.data[j]=removed[j];
+  if(erasedTrack>=0){
+   auto& row=seq.track[erasedTrack];
+   for(unsigned j=0;j<16;j++)if(!row.pattern[erasedOffset+j].on)row.pattern[erasedOffset+j]=erasedSteps[j];
+  }
   undoReady=false;dirty=true;
  }
  if(getBool(ClearPoint)||getBool(Clear16)||getBool(ErasePart)||getBool(EraseStep)||getBool(75))rememberClear(true);
  if(getBool(ClearPoint))m.data[M::index(t,getInt(74),b+getInt(Cursor)-1)]=0;
  if((getBool(Paste16)&&haveClip)||getBool(Clear16)){
   bool del=getBool(Clear16);
+  if(del&&!only){
+   erasedTrack=t;erasedOffset=b;
+   std::copy_n(tr.pattern.begin()+b,16,erasedSteps.begin());
+  }
   for(unsigned j=0;j<16;j++){
    if(!only)tr.pattern[b+j]=del?jerzy::Sequencer::Step{}:clip[j];
    for(unsigned k=0;k<M::master;k++)if(M::valid(t,k))m.data[M::index(t,k,b+j)]=del?0:locks[k][j];
@@ -100,7 +111,7 @@ void captureMotion(){
    float norm=M::norm(t,k,v);
    int pos=m.stepRec?16*getInt(Bank)+getInt(Cursor)-1:engine.playhead[M::owner(t,k)];
    if(pos>=0)m.write(t,k,pos,norm);
-   if(m.record){m.touched[k]=true;m.values[k]=norm;}
+   if(m.record){m.touched[k]=pos<0;m.values[k]=norm;}
    else{
     put(id,previous[k]);
     if(id==Tune)put(tuneId[t],previous[k]);

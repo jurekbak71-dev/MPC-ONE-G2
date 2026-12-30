@@ -9,6 +9,7 @@ struct Surface {
  jerzy::Engine& e=instrument.engine;
  std::vector<uint32_t> art=std::vector<uint32_t>(surfaceSize),pixels=std::vector<uint32_t>(1280*800);
  mpc::MidiEvent events[64]{};
+ bool listOpen=false,moved=false;
  int count=0,page=0,drag=-1,origin=0,group=0;
  bool grid=false,playing=false,save=false,dirty=true,loaded=false;
  float base=0,bpm=120;
@@ -65,6 +66,19 @@ struct Surface {
   return result;
  }
  void draw(){
+  if(listOpen){
+   box(0,0,1280,800,0x15161a);
+   text(0,16,1280,"MOTION    /    "+label(596)+"    /    TAP HERE TO CLOSE");
+   auto l=jerzy::LaneGroups::list(e.motion,instrument.getInt(73),instrument.getInt(596));
+   for(unsigned j=0;j<l.size;j++){
+    int x=j%5*256,y=64+j/5*66;
+    bool selected=int(l.keys[j])==instrument.getInt(74);
+    box(x+3,y+3,250,60,selected?0x25ff7b:0xc2c5ca);
+    text(x+6,y+16,244,jerzy::Motion::specs[l.keys[j]].name,0x151820);
+   }
+   if(!l.size)text(0,360,1280,"NO ACTIVE LANES");
+   return;
+  }
   static constexpr const char* titles[]={"DRUMS","SAMPLE","MULTI","SEQ","FX","MIX"};
   box(0,0,1280,800,0x15161a);
   for(int j=0;j<9;j++){
@@ -95,7 +109,15 @@ struct Surface {
   text(912,738,354,instrument.getBool(72)?"LIVE REC":instrument.getBool(575)?"STEP REC":label(74),0x60ffab);
  }
  void down(int x,int y,bool& run){
-  dirty=true;drag=-1;
+  dirty=true;drag=-1;moved=false;
+  if(listOpen){
+   if(y>=64){
+    unsigned j=(y-64)/66*5+x/256;
+    auto l=jerzy::LaneGroups::list(e.motion,instrument.getInt(73),instrument.getInt(596));
+    if(j<l.size)instrument.set(74,l.keys[j]);
+   }
+   listOpen=false;return;
+  }
   if(y<80){
    int j=x/142;if(j<6){page=j;if(j==2)instrument.set(73,10);if(j==1&&instrument.getInt(73)<8)instrument.set(73,8);}
    else if(j==6){playing=!playing;instrument.set(1,playing);}
@@ -113,8 +135,15 @@ struct Surface {
    return;
   }
  }
+ void release(){
+  if(!moved&&(drag==74||(drag>=597&&drag<=606)))listOpen=true;
+  else if(!moved&&drag>=0&&instrument.param(drag).kind==mpc::Param::Kind::Choice)instrument.stepControl(drag,1);
+  drag=-1;dirty=true;
+ }
  void move(int y){
   if(drag<0)return;
+  if(std::abs(y-origin)<5&&!moved)return;
+  moved=true;
   instrument.setNormalised(drag,std::clamp(base+(origin-y)/190.f,0.f,1.f));dirty=true;
  }
 };

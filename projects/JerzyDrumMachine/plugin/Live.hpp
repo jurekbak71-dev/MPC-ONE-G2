@@ -83,6 +83,9 @@ void stepControl(int id,int dir){
 }
 void controlPad(int n){
  if(armed<0)return;
+ if(getInt(BankMidi)==3&&n>=12){
+  put(AutoBank,0);put(Bank,n-12);return;
+ }
  if(n%4<2){
   focusPad=(3-n/4)*2+n%4;
   int id=gridMap[armed][focusPad];
@@ -127,4 +130,5 @@ void showControl(){
  }
  f[6]=getBool(Mute)?0x007f22:0x282828;f[7]=getBool(Solo)?0x007f22:0x282828;
  f[15]=0x7f3000;f[2]=f[3]=0x003f7f;
+ if(getInt(BankMidi)==3)for(int j=0;j<4;j++)f[12+j]=j==getInt(Bank)?0x007f22:0x151515;
 }

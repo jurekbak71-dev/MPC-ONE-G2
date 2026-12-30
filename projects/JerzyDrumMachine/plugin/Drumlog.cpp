@@ -326,7 +326,7 @@ public:
    set(73,float(selected));
    notifyHostParameterChanged(73);padChange=true;
   }
-  int head=engine.playhead[getInt(73)];
+  int head=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))];
   if(getBool(AutoBank)&&playing&&head>=0&&head/16!=getInt(Bank)){
    put(Bank,head/16);padChange=true;
   }

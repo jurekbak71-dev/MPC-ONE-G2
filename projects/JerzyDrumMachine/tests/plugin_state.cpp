@@ -134,12 +134,20 @@ int main(){
  fire(625);live.set(292,3);live.process(c);fire(626);
  assert(live.getBool(587)&&live.getBool(335)&&live.getInt(294)==64);
  fire(628);fire(629);assert(!live.getBool(587)&&live.getBool(335));
+ live.set(628,0);fire(629);assert(!live.getBool(335));fire(630);assert(live.getBool(335));
  live.set(575,0);live.set(292,0);live.process(c);
+ live.set(624,3);fire(607);
+ for(int j=0;j<4;j++){
+  hit.data[1]=48+j;c.numMidiEvents=1;live.process(c);assert(live.getInt(292)==j&&live.getBool(607));
+ }
+ c.numMidiEvents=0;live.set(607,0);live.set(292,0);live.process(c);
  fire(627);assert(live.getInt(294)==64);
  live.set(73,1);live.process(c);assert(live.getInt(294)==32);
  fire(1);fire(72);live.set(306,-6);live.set(307,60);live.process(c);
  assert(live.getBool(580));live.set(74,0);live.process(c);assert(live.getBool(580));
  live.set(74,2);live.process(c);assert(!live.getBool(580));
+ live.set(74,0);for(int j=0;j<28;j++)live.process(c);
+ assert(live.getBool(580)&&!live.getBool(581));
  std::cout<<"A-D, step and multi-lane recording, clear undo and duplication passed\n";
  std::cout<<"Live pad control, motion groups and active lanes passed\n";
  std::cout<<"Motion state restore, clear and SP1/SP2 MIDI output passed\n";
