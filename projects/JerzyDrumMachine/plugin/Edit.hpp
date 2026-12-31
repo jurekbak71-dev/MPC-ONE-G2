@@ -35,7 +35,7 @@ void motionDisplay(){
  put(Value,m.record&&m.liveValue?m.live:engine.position(t,k,s));
  lastValue=get(Value);lastLane=k;lastTrack=t;motionInit=true;
 }
-void motionEdit(){
+void motionEdit(bool clearing=false){
  auto& m=engine.motion;
  unsigned t=m.target,k=m.lane;
  if(motionInit)for(int j=0;j<16;j++)if(getBool(Grid+j)!=gridState[j]){put(Cursor,j+1);break;}
@@ -48,6 +48,8 @@ void motionEdit(){
  else if(getBool(EraseStep)){
   if(k>=jerzy::Motion::master)m.data[m.index(t,k,s)]=0;
   else m.erase(t,s);
+ }else if(clearing){
+  m.liveValue=false;m.touched.fill(false);
  }else if(m.record){
   if(moved){
    m.live=get(Value);m.liveValue=true;m.values[k]=m.live;
@@ -141,7 +143,13 @@ void edit(bool refresh=false){
  engine.patterns.slot=getInt(Slot)-1;
  if(command(Load)){recall(engine.patterns.slot);replace=true;}
  if(command(ClearAll)||command(ClearPart)){
-  engine.patterns.clearOrUndo(seq,engine.motion,command(ClearAll)?11:t);replace=dirty=true;
+  unsigned part=command(ClearAll)?11:t;
+  auto& bank=engine.patterns;
+  auto current=BankData::capture(seq,engine.motion);
+  if(bank.undoTarget!=int(part)||current!=bank.afterClear){bank.beforeClear=current;bank.undoTarget=int(part);}
+  BankData::clear(seq,engine.motion,part);bank.afterClear=BankData::capture(seq,engine.motion);
+  engine.motion.touched.fill(false);engine.motion.liveValue=false;primed=false;
+  undoReady=false;replace=dirty=true;
  }
  if(command(Copy))engine.copyPart(t);
  if(command(Paste)&&engine.copied){engine.pastePart(t);replace=dirty=true;}

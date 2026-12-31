@@ -62,6 +62,11 @@ void bankCommands(){
   }
   haveClip=true;
  }
+ if(getBool(UndoLocks)&&!undoReady&&engine.patterns.undoTarget>=0){
+  auto& bank=engine.patterns;
+  if(BankData::capture(seq,m)==bank.afterClear){BankData::apply(bank.beforeClear,seq,m);dirty=true;}
+  bank.undoTarget=-1;
+ }
  if(getBool(UndoLocks)&&undoReady){
   for(size_t j=0;j<removed.size();j++)if(removed[j]&&!m.data[j].load())m.data[j]=removed[j];
   if(erasedTrack>=0){

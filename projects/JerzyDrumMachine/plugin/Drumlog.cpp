@@ -306,8 +306,9 @@ public:
     int n=padIndex(c.midi[j].note(),true);if(n>=0)put(Cursor,n+1);
    }
   }
-  captureMotion();
-  motionEdit();
+  if(clearing){engine.motion.touched.fill(false);engine.motion.liveValue=false;primed=false;}
+  else captureMotion();
+  motionEdit(clearing);
   if(clearing){rememberClear(false);snapshot();}
   for(int j=Copy16;j<Dynamic;j++)if(j!=OnlyLocks&&getBool(j))put(j,0);
   float master=get(0);int event=0;

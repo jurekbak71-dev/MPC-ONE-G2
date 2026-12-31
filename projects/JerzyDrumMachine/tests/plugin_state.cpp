@@ -46,7 +46,8 @@ int main(){
  assert(editor.getBool(343)&&editor.getInt(294)==64);
  c.midi=nullptr;c.numMidiEvents=0;editor.set(291,16);editor.set(318,1);editor.process(c);
  editor.set(321,1);editor.process(c);assert(!editor.getBool(343));
- editor.set(321,1);editor.process(c);assert(editor.getBool(343));
+ editor.set(321,1);editor.process(c);assert(!editor.getBool(343));
+ editor.set(630,1);editor.process(c);assert(editor.getBool(343));
  editor.set(323,1);editor.process(c);editor.set(321,1);editor.process(c);assert(!editor.getBool(343));
  editor.set(73,2);editor.process(c);editor.set(324,1);editor.process(c);assert(editor.getBool(343));
  editor.set(73,1);editor.process(c);assert(!editor.getBool(343));
@@ -96,6 +97,7 @@ int main(){
  editor.set(73,0);editor.set(292,0);editor.set(74,10);editor.process(c);
  bool note=editor.getBool(332);editor.set(584,1);editor.process(c);
  assert(editor.getInt(293)==5&&!editor.getBool(584)&&editor.getBool(332)==note);
+ editor.set(574,.6f);editor.process(c);assert(!editor.getBool(584));
  editor.set(575,1);editor.set(574,.75f);editor.process(c);editor.set(575,0);assert(editor.getBool(584)&&editor.getBool(332)==note);
  editor.set(74,6);editor.process(c);assert(!editor.getBool(584));
  editor.set(575,1);editor.set(574,.1f);editor.process(c);editor.set(575,0);editor.set(579,1);editor.process(c);
