@@ -127,7 +127,7 @@ void liveInput(mpc::ProcessContext& c){
  controlBlock=armed>=0;
  if(controlBlock)for(int j=0;j<c.numMidiEvents;j++){
   auto& ev=c.midi[j];int n=mapping.index(ev.note());
-  if(ev.isNoteOn()&&n>=0)controlPad(n);
+  if(ev.isNoteOn()&&n>=0&&editMidi(ev))controlPad(n);
  }
  if(armed>=0)for(int k=0;k<8;k++){
   int id=gridMap[armed][k];

@@ -55,7 +55,7 @@ void motionEdit(){
    m.touched[k]=playing&&h<0;
    if(playing&&h>=0)m.write(t,k,h,m.live);
   }
- }else if(moved||getBool(Write)){
+ }else if((moved&&m.stepRec)||getBool(Write)){
   m.write(t,k,s,moved?get(Value):engine.position(t,k,s));
  }
  for(int j=Write;j<Grid;j++)if(getBool(j))put(j,0);
@@ -118,7 +118,7 @@ void initEdit(){
  for(int i=Pads;i<Clock0;i++)last[i]=get(i);
 }
 void put(int i,float v){
- if(std::abs(get(i)-v)>.0001f){set(i,v);notifyHostParameterChanged(i);}
+ if(std::abs(get(i)-v)>.0001f){set(i,v);displayDirty=true;}
 }
 void writeHits(){
  for(int t=0;t<11;t++)for(int k=0;k<16;k++)put(firstStep+t*16+k,engine.sequencer.track[t].pattern[k].on);

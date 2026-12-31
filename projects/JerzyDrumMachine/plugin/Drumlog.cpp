@@ -14,6 +14,21 @@ public:
  jerzy::PadLights rgb;
  std::array<int,11> tuneId{},decayId{};
  bool resumeState=false;
+ bool displayDirty=false;
+ // VST2 has no physical-pad origin flag. Reserve MIDI channel 16 for editing.
+ bool editMidi(const mpc::MidiEvent& event) const {
+#ifdef DRUMLOG_STANDALONE
+  (void)event;return true;
+#else
+  return event.channel()==15;
+#endif
+ }
+ int addParam(mpc::Param p){
+  int i=numParams();
+  // Only stable sound parameters are exposed as automatable. UI aliases and commands are not.
+  p.automatable=i==0||(i>=2&&i<=70)||(i>=252&&i<=266)||(i>=268&&i<290)||(i>=Insert0&&i<Count)||(i>=Voices&&i<Head)||(i>=Clock0&&i<Value);
+  return mpc::Plugin::addParam(p);
+ }
  bool playing=false,clearHeld=false,recordGuard=false;
  int firstStep=0;
  jerzy::Motion pending;
@@ -22,8 +37,8 @@ public:
 #include "Live.hpp"
 #include "Performance.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.9.0";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=900;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.9.1";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=901;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -287,7 +302,7 @@ public:
   engine.multi.pitchLFO=get(265);
   engine.multi.cutLFO=get(266);
   if(!controlBlock&&engine.motion.stepRec&&mapping.next<0){
-   for(int j=0;j<c.numMidiEvents;j++)if(c.midi[j].isNoteOn()){
+   for(int j=0;j<c.numMidiEvents;j++)if(c.midi[j].isNoteOn()&&editMidi(c.midi[j])){
     int n=padIndex(c.midi[j].note(),true);if(n>=0)put(Cursor,n+1);
    }
   }
@@ -304,10 +319,11 @@ public:
    while(event<c.numMidiEvents&&c.midi[event].sampleOffset<=i){
     const auto& m=c.midi[event++];
     if(m.isNoteOn()||m.isNoteOff()){
-     int n=padIndex(m.note(),m.isNoteOn());
+     bool editing=editMidi(m);
+     int n=editing?padIndex(m.note(),m.isNoteOn()):mapping.index(m.note());
      if(n>=0||mapping.next>=0)rgb.touch(n,m.isNoteOn()&&mapping.next<0);
-     if(m.isNoteOff()){if(!controlBlock||n<0)engine.multi.off(m.note());continue;}
-     if(mapping.next>=0){
+     if(m.isNoteOff()){if(!editing||!controlBlock||n<0)engine.multi.off(m.note());continue;}
+     if(editing&&mapping.next>=0){
       if(controlBlock)continue;
       if(mapping.learn(m.note())){
        for(int j=0;j<16;j++)put(Note0+j,mapping.saved[j]);
@@ -315,8 +331,8 @@ public:
       }
       continue;
      }
-     if(n>=0&&(controlBlock||engine.motion.stepRec))continue;
-     if(n>=0&&pad(36+n,m.velocity(),selected)){padChange=true;continue;}
+     if(editing&&n>=0&&(controlBlock||engine.motion.stepRec))continue;
+     if(editing&&n>=0&&pad(36+n,m.velocity(),selected)){padChange=true;continue;}
      if(n>=0&&n<11){
       if(follow)selected=n;
       engine.trigger(unsigned(n),m.velocity()/127.f);
@@ -330,8 +346,7 @@ public:
   }
 
   if(selected!=initialPart&&getInt(73)==initialPart){
-   set(73,float(selected));
-   notifyHostParameterChanged(73);padChange=true;
+   put(73,float(selected));padChange=true;
   }
   int head=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))];
   if(getBool(AutoBank)&&playing&&head>=0&&head/16!=getInt(Bank)){
@@ -343,6 +358,7 @@ public:
   int pos=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))]-16*getInt(Bank);
   put(Head,playing&&pos>=0&&pos<16?pos+1:0);
   put(NextPad,mapping.next+1);
+  if(displayDirty){displayDirty=false;requestDisplayUpdate();}
   showControl();
   rgb.update(engine,armed>=0?6:getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);
  }
