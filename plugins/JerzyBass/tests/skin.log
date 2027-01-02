@@ -1,0 +1,35 @@
+OK     TUI.json: Q-Link group rectangles enclose their controls evenly
+OK     TUI.json: 6 text styles complete (font name, style, height)
+OK     TUI.json: pictures take 14 MB decoded in all (4 files)
+OK     TUI.json: all parameter handles are within 0..22
+OK     TUI.json: image dial.png present
+OK     TUI.json: image meter.png present
+OK     TUI.json: image pad0_off.png present
+OK     TUI.json: image pad0_on.png present
+OK     TUI.json: image pad1_off.png present
+OK     TUI.json: image pad1_on.png present
+OK     TUI.json: image pad2_off.png present
+OK     TUI.json: image pad2_on.png present
+OK     TUI.json: image pad3_off.png present
+OK     TUI.json: image pad3_on.png present
+OK     TUI.json: image pad4_off.png present
+OK     TUI.json: image pad4_on.png present
+OK     TUI.json: image pad5_off.png present
+OK     TUI.json: image pad5_on.png present
+OK     TUI.json: image pad6_off.png present
+OK     TUI.json: image pad6_on.png present
+OK     TUI.json: image pad7_off.png present
+OK     TUI.json: image pad7_on.png present
+OK     TUI.json: image panel.png present
+OK     TUI.json: image switch0_off.png present
+OK     TUI.json: image switch0_on.png present
+OK     TUI.json: image switch1_off.png present
+OK     TUI.json: image switch1_on.png present
+OK     TUI.json: image switch2_off.png present
+OK     TUI.json: image switch2_on.png present
+OK     TUI.json: image switch3_off.png present
+OK     TUI.json: image switch3_on.png present
+OK     TUI.json: image touch.png present
+OK     TUI.json: 1 tab
+OK     Q-Links.json: 1 tab map, all values in range
+errors 0 warnings 0

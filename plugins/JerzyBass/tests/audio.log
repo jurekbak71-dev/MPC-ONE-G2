@@ -1,0 +1,25 @@
+Preset 0: RMS 0.11720, tail 0.0000000 at 44.1 kHz; 48 kHz PASS
+Preset 1: RMS 0.12862, tail 0.0000000 at 44.1 kHz; 48 kHz PASS
+Preset 2: RMS 0.04913, tail 0.0000000 at 44.1 kHz; 48 kHz PASS
+Preset 3: RMS 0.05180, tail 0.0000000 at 44.1 kHz; 48 kHz PASS
+Preset 4: RMS 0.04721, tail 0.0000000 at 44.1 kHz; 48 kHz PASS
+Preset 5: RMS 0.10164, tail 0.0000000 at 44.1 kHz; 48 kHz PASS
+Param 0 changed signal RMS 0.041145
+Param 1 changed signal RMS 0.008408
+Param 2 changed signal RMS 0.027753
+Param 3 changed signal RMS 0.027061
+Param 4 changed signal RMS 0.022872
+Param 5 changed signal RMS 0.005879
+Param 6 changed signal RMS 0.028188
+Param 7 changed signal RMS 0.011988
+Param 8 changed signal RMS 0.000162
+Param 11 changed signal RMS 0.072030
+Param 12 changed signal RMS 0.015195
+Param 13 changed signal RMS 0.000881
+Param 14 changed signal RMS 0.061940
+Param 15 changed signal RMS 0.004068
+Param 16 changed signal RMS 0.020241
+Param 17 changed signal RMS 0.009653
+Param 18 changed signal RMS 0.001414
+Param 20 changed signal RMS 0.040633
+PASS: sample-offset, six presets, 18 parameter audio-response tests, velocity, stereo, 44.1/48 kHz, finite, no clipping and release.
