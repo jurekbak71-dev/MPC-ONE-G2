@@ -5,7 +5,7 @@ umask 077
 log=./drumlog.log
 if ! ( : > "$log" ) 2>/dev/null; then log=$(mktemp /tmp/drumlog-log.XXXXXX); fi
 exec >>"$log" 2>&1
-echo "Jerzy Drumlog Launcher v0.10.0"
+echo "Jerzy Drumlog Launcher v0.10.1"
 date
 pwd
 uname -a

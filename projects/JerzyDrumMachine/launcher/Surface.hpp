@@ -112,8 +112,8 @@ struct Surface {
   text(4,738,190,"- "+std::to_string(int(bpm))+" +");
   text(202,738,208,status);
   if(page==6){
-   static const char* names[]={"IRON","BLACK","CLOCK","DESERT","USER","STORE"};
-   for(int j=0;j<6;j++){box(410+144*j,717,140,68,j==confirm?0x9b4422:0x33404a);text(410+144*j,736,140,names[j]);}
+   static const char* names[]={"IRON","BLACK","CLOCK","DESERT","USER","STORE","DRUMS"};
+   for(int j=0;j<7;j++){box(410+123*j,717,119,68,j==confirm?0x9b4422:0x33404a);text(410+123*j,736,119,names[j]);}
    return;
   }
   text(430,738,220,"STEP "+std::to_string(instrument.getInt(292)*16+instrument.getInt(293)));
@@ -130,7 +130,7 @@ struct Surface {
    }
    listOpen=false;return;
   }
-  if(page==6&&y>=717&&y<785&&x>=410&&x<1274){songFile((x-410)/144);return;}
+  if(page==6&&y>=717&&y<785&&x>=410&&x<1271){songFile((x-410)/123);return;}
   confirm=-1;
   if(y<80){
    int j=x/142;if(j<6){page=j;if(page<6)instrument.selectCtrlPage(page);if(j==2)instrument.set(73,10);if(j==1&&instrument.getInt(73)<8)instrument.set(73,8);}

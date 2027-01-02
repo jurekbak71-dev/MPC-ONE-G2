@@ -1,5 +1,6 @@
 #pragma once
 #include "Voice.hpp"
+#include "Acoustic.hpp"
 #include "Multi.hpp"
 #include "Effects.hpp"
 #include "Motion.hpp"
@@ -10,6 +11,7 @@ namespace jerzy {
 class Engine {
 public:
  Bus bus;
+ Acoustic acoustic;
  std::array<int,11> playhead{};
  struct Shape {float model=0,tone=0,punch=0,send=1,lp=0,transient=0;};
  std::array<Shape,11> shapes{};
@@ -53,6 +55,7 @@ public:
    auto& w=files[i];
    if(w.load(folder+(i?"/SP2.wav":"/SP1.wav")))bindSample(i,w.data.data(),w.data.size(),w.rate);
   }
+  acoustic.load(folder);
   multi.user.load(folder+"/USER.wav");
  }
  bool ready(unsigned i)const{return i<2&&samples[i].count>0;}
@@ -69,7 +72,7 @@ private:
 public:
  void prepare(double sr) {
   rate=std::isfinite(sr)?std::clamp(sr,8000.,384000.):48000.;
-  bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& m:mods)m.n=0;
+  acoustic.reset();bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& m:mods)m.n=0;
   transientDecay=std::exp(-1./(.019*rate));toneSpeed=1-std::exp(-9000./rate);
   sequencer.prepare(rate);multi.sr=rate;multi.reset();fx.prepare(unsigned(rate));active=false;
   for(auto& v:voices) v.prepare(rate);
@@ -95,9 +98,12 @@ public:
    s.fall=std::exp(-1./(rate*duration*.5));return;
   }
   if(part==10){multi.hit(velocity,pitch,duration,key);return;}
+  if(acoustic.enabled&&acoustic.ready){
+   acoustic.trigger(part,rate,pitch,duration,velocity,int(shapes[part].model),c.character);return;
+  }
   voices[part].trigger(kinds[part],velocity,freq[part]*pitch,decay[part]*duration,part<4?channel[part].character:0,int(shapes[part].model));
  }
- void stop() {bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& m:mods)m.n=0;for(auto& s:shapes)s.lp=s.transient=0;active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
+ void stop() {acoustic.reset();bus.prepare(unsigned(rate));playhead.fill(-1);for(auto& m:mods)m.n=0;for(auto& s:shapes)s.lp=s.transient=0;active=false;multi.reset();fx.reset();for(auto& effect:inserts)effect.reset();sequencer.stop(); for(auto& v:voices)v.prepare(rate); for(auto& s:samples)s.playing=false;}
  float& control(unsigned t,unsigned k){
   switch(k){
    case 0:return channel[t].tune;
@@ -204,6 +210,9 @@ public:
      }else s.env*=s.fall;
      if(s.pos>=double(s.count))s.playing=false;
     }
+   } else if(i<8&&acoustic.enabled&&acoustic.ready){
+    x=acoustic.process(i);
+    if(!i&&channel[0].character>0)x+=channel[0].character*(.76f*std::tanh(x*(2+12*channel[0].character))-x);
    } else x=i==10?multi.process():voices[i].process();
    auto& sh=shapes[i];
    sh.lp=flushTail(sh.lp+toneSpeed*(x-sh.lp));

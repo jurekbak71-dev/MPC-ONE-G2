@@ -22,7 +22,7 @@ jobs:
           repository: inmusic-software/mpc-plugin-builder-sdk
           ref: 0e1866d2bb7d7527b4a1bde532aa754516bd0544
           path: sdk
-      - run: apt-get update && apt-get install -y fonts-dejavu-core g++ binutils zip libsdl2-dev libasound2-dev python3-pil
+      - run: apt-get update && apt-get install -y fonts-dejavu-core libfluidsynth3 timgm6mb-soundfont g++ binutils zip libsdl2-dev libasound2-dev python3-pil
       - run: |
           # Check the SDK reader result explicitly (GCC 12 -Wmaybe-uninitialized).
           sed -i 's/uint32_t bits; getU32(bits); float plain;/uint32_t bits = 0; if (!getU32(bits)) return false; float plain;/' sdk/framework/mpc_plugin.h
@@ -41,6 +41,11 @@ jobs:
           python3 "$P/../content.py" "$D/Content"
           g++ -Isdk/framework -std=c++17 -O2 "$P/../tests/rock.cpp" "$P/rgb.cpp" -pthread -o rock
           (cd "$D" && for i in 0 1 2 3; do ../../rock "$i"; done)
+          python3 "$P/../acoustic.py" "$D/Content"
+          mkdir -p drums
+          g++ -std=c++17 -Isdk/framework -O2 "$P/../tests/drums.cpp" "$P/rgb.cpp" -pthread -o drumgen
+          ./drumgen 0
+          python3 -c 'import struct;open("dist/jerzy-drumlog/Acoustic.jds","wb").write(struct.pack("<f",108)+open("drums/beat0","rb").read())'
           chmod +x "$D/start.sh"
           python3 - <<'PY'
           from PIL import Image,ImageDraw
@@ -59,8 +64,8 @@ jobs:
           (cd "$D" && SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 DRUMLOG_ALSA_DEVICE=null timeout 10 /bin/sh ./start.sh) || { cat "$D/drumlog.log"; exit 1; }
           cat "$D/drumlog.log" && rm "$D/drumlog.log"
           sh -n "$D/start.sh"
-          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.10.0-EXPERIMENTAL.zip jerzy-drumlog)
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.10.1-EXPERIMENTAL.zip jerzy-drumlog)
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Launcher-v0.10.0-HARDWARE-UNTESTED
+          name: Jerzy-Drumlog-Launcher-v0.10.1-HARDWARE-UNTESTED
           path: dist/*.zip

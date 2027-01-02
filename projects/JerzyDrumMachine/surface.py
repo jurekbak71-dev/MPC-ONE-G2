@@ -79,8 +79,9 @@ def items(p):
   return
  for j,i in enumerate(side[p]):
   yield ('value' if i in (290,292,293,73,533,530) else 'key',i,880+198*(j%2),96*(j//2),196,96,names[p].split()[j].replace('_',' '),1,1,-1,0)
- pitch=92 if p==3 else 103
+ pitch=92 if p in (0,3) else 103
  for j,name in enumerate(parts):yield ('key',73,5+j*pitch,385,pitch-1,55,name,j,11,-1,0)
+ if p==0:yield ('key',695,1017,385,119,55,'ACOUSTIC',1,1,-1,0)
  if p==3:yield ('key',1,1017,385,119,55,'SONG',1,1,-1,0)
  yield ('key',607+p,1138,385,137,55,'CTRL',1,1,-1,0)
  for j in range(4):yield ('key',292,5+66*j,441,65,56,'ABCD'[j],j,4,-1,0)

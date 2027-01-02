@@ -11,7 +11,7 @@
   if(confirm!=n){confirm=n;status="TAP AGAIN";return;}
   confirm=-1;
   if(n==5){status=saveSong()?"SAVED":"DISK ERROR";return;}
-  std::string file=n<4?"Rock"+std::to_string(n+1)+".jds":"User.jds";
+  std::string file=n==6?"Acoustic.jds":n<4?"Rock"+std::to_string(n+1)+".jds":"User.jds";
   std::ifstream in(file,std::ios::binary|std::ios::ate);
   auto bytes=in.tellg();
   if(bytes<16||bytes>2000000){status="NO SONG";return;}
