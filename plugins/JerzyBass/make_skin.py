@@ -126,32 +126,32 @@ song_children=[image('song_panel','song_panel.png','0 0 1280 628')]
 roles=[('REST',(106,110,117)),('ROOT',(42,168,113)),('THIRD',(38,156,165)),('FIFTH',(44,129,203)),('SEVENTH',(129,89,181)),('OCTAVE',(190,144,72)),('GHOST',(185,78,99)),('PASSING',(207,109,53))]
 for i,(label,col) in enumerate(roles):
     for on in (False,True):
-        im=Image.new('RGBA',(51,35),(0,0,0,0));d=ImageDraw.Draw(im)
-        d.rounded_rectangle((1,1,49,33),radius=5,fill=col if on else (47,57,67),outline=(170,178,184) if on else (73,86,96),width=1)
-        if on:d.rounded_rectangle((8,9,42,26),radius=4,fill=tuple(min(255,v+32) for v in col))
+        im=Image.new('RGBA',(51,48),(0,0,0,0));d=ImageDraw.Draw(im)
+        d.rounded_rectangle((1,1,49,46),radius=5,fill=col if on else (47,57,67),outline=(170,178,184) if on else (73,86,96),width=1)
+        if on:d.rounded_rectangle((8,12,42,35),radius=4,fill=tuple(min(255,v+32) for v in col))
         im.save(skins/f'grid{i}_{"on" if on else "off"}.png')
-    riff_children.append(text(f'role{i}',label,f'5 {36+i*37} 136 35',22))
+    riff_children.append(text(f'role{i}',label,f'5 {31+i*48} 136 48',22))
 for col in range(16):
     x=142+54*col
     riff_children.append(text(f'step_label{col}',str(col+1),f'{x} 4 51 30',22))
     for role in range(8):
-        y=36+role*37
-        riff_children.append(entry(f'grid_{col}_{role}','Button',g.button_data(f'grid{role}_on.png',f'grid{role}_off.png',role,8),f'{x} {y} 51 35','No','Show','Always',[('Data',f'Parameter {69+col}')]))
+        y=31+role*48
+        riff_children.append(entry(f'grid_{col}_{role}','Button',g.button_data(f'grid{role}_on.png',f'grid{role}_off.png',role,8),f'{x} {y} 51 48','No','Show','Always',[('Data',f'Parameter {69+col}')]))
 def knob_at(dst,idx,x,y):
     dst.append(entry(params[idx]['id'],'compact',obj(('version',1),('handleName','Data')),f'{x} {y} 124 105','Yes','Show','Always',[('Data',f'Parameter {idx}')]))
-riff_knobs=[(idx,8+144*i,337) for i,idx in enumerate(range(49,56))]
+riff_knobs=[(idx,8+144*i,416) for i,idx in enumerate(range(49,56))]
 for idx,x,y in riff_knobs:knob_at(riff_children,idx,x,y)
-riff_children.append(text('step_live_label','PLAY STEP','5 445 144 25',22))
-riff_children.append(text('step_live','', '5 471 144 27',23,85,'Value'))
+riff_children.append(text('step_live_label','PLAY STEP','5 522 144 24',22))
+riff_children.append(text('step_live','', '5 546 144 25',23,85,'Value'))
 def add_button(dst,name,label,pidx,bid,n,x,y,w,h):
     for active in (False,True):button(name,label,w,h,active)
     dst.append(entry(name,'Button',g.button_data(name+'_on.png',name+'_off.png',bid,n),f'{x} {y} {w} {h}','No','Show','Always',[('Data',f'Parameter {pidx}')]))
 riff_buttons=[
- ('riff_clear','CLEAR',56,1,1,156,445,165,55),('riff_reset','RESET',57,1,1,327,445,165,55),('riff_copy','COPY',58,1,1,498,445,165,55),('riff_paste','PASTE',59,1,1,669,445,165,55),('riff_gen','GENERATE',46,1,1,840,445,167,55),
- ('riff_stop','STOP',44,0,3,8,508,156,55),('riff_preview','PREVIEW',44,1,3,170,508,156,55),('riff_sync','SYNC',44,2,3,332,508,156,55),('riff_loop','LOOP',45,1,1,494,508,156,55),('riff_export','EXPORT MIDI',47,1,1,656,508,203,55)]
+ ('riff_clear','CLEAR',56,1,1,156,522,165,48),('riff_reset','RESET',57,1,1,327,522,165,48),('riff_copy','COPY',58,1,1,498,522,165,48),('riff_paste','PASTE',59,1,1,669,522,165,48),('riff_gen','GENERATE',46,1,1,840,522,167,48),
+ ('riff_stop','STOP',44,0,3,8,571,156,48),('riff_preview','PREVIEW',44,1,3,170,571,156,48),('riff_sync','SYNC',44,2,3,332,571,156,48),('riff_loop','LOOP',45,1,1,494,571,156,48),('riff_export','EXPORT MIDI',47,1,1,656,571,203,48)]
 for args in riff_buttons:add_button(riff_children,*args)
-riff_children.extend([text('export_status_name','MIDI EXPORT','864 507 145 26',22),text('export_status','','864 535 145 26',22,48,'Value'),text('riff_hint','F3 SONG: PROGRESSION / SECTION / STYLE','8 571 1000 43',23)])
-riff_tab=obj(('version',1),('tabName','RIFF'),('fnKeyIndex',1),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],riff_children,'ff171e25')),('qlinkBoundsData',[f'{8+250*c} 337 242 105' for c in range(4)]))
+riff_children.extend([text('export_status_name','EXPORT','864 571 145 24',22),text('export_status','','864 595 145 24',22,48,'Value')])
+riff_tab=obj(('version',1),('tabName','RIFF'),('fnKeyIndex',1),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],riff_children,'ff171e25')),('qlinkBoundsData',[f'{8+288*c} 416 {268 if c<3 else 124} 105' for c in range(4)]))
 # F3: eight chord slots, eight section order slots, all generator parameters.
 song_ids=list(range(23,31))+list(range(61,69))+list(range(31,39))+list(range(39,44))
 song_knobs=[(idx,6+127*(i%8),6+108*(i//8)) for i,idx in enumerate(song_ids)]
@@ -161,7 +161,7 @@ song_buttons=[
  ('song_loop','LOOP',45,1,1,6,510,192,55),('song_export','EXPORT MIDI',47,1,1,204,510,220,55)]
 for args in song_buttons:add_button(song_children,*args)
 song_children.extend([text('song_status','MIDI EXPORT','430 510 220 26',22),text('song_status_val','','430 538 220 26',22,48,'Value'),text('song_hint','SONG ON: PLAY PARTS 1-8 IN ORDER','8 574 1000 38',23)])
-song_tab=obj(('version',1),('tabName','SONG'),('fnKeyIndex',2),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],song_children,'ff171e25')),('qlinkBoundsData',[f'{6+254*c} 6 250 210' for c in range(4)]))
+song_tab=obj(('version',1),('tabName','SONG'),('fnKeyIndex',2),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],song_children,'ff171e25')),('qlinkBoundsData',[f'{6+254*c} 6 251 213' for c in range(4)]))
 tui=obj(('pageData',obj(('version',1),('componentDefinitions',obj(('version',2),('importFiles',[]),('localComponentDefinitions',[obj(('key',n),('value',v)) for n,v in defs]))),('replacementStrings',replace),('info',obj(('version',1),('type','CompleteDescription'))),('tabs',[tab,riff_tab,song_tab]))))
 qmaps=[list(range(16)),list(range(49,56))+[31,32,34,35,36,37,38,39,40],list(range(23,31))+list(range(61,69))]
 maps=[]
@@ -208,15 +208,14 @@ preview=riff_bg.convert('RGBA');d=ImageDraw.Draw(preview)
 roles_now=[0]*16
 if (root/'grid-preview.txt').exists():roles_now=list(map(int,(root/'grid-preview.txt').read_text().split()))[:16]
 for row,(label,col) in enumerate(roles):
-    center(d,(73,53+row*37),label,22,'white')
+    center(d,(73,55+row*48),label,22,'white')
 for col in range(16):
     x=142+54*col;center(d,(x+25,19),str(col+1),22,'white')
     for role in range(8):
-        preview.alpha_composite(Image.open(skins/f'grid{role}_{"on" if role==roles_now[col] else "off"}.png'),(x,36+role*37))
+        preview.alpha_composite(Image.open(skins/f'grid{role}_{"on" if role==roles_now[col] else "off"}.png'),(x,31+role*48))
 preview_compact(preview,riff_knobs);preview_buttons(preview,riff_buttons)
-center(d,(77,458),'PLAY STEP',22,'white');center(d,(77,484),'0',23,(189,233,255))
-center(d,(936,520),'MIDI EXPORT',22,'white');center(d,(936,548),'Ready',22,(189,233,255))
-center(d,(508,592),'F3 SONG: PROGRESSION / SECTION / STYLE',23,'white')
+center(d,(77,534),'PLAY STEP',22,'white');center(d,(77,558),'0',23,(189,233,255))
+center(d,(936,583),'EXPORT',22,'white');center(d,(936,607),'Ready',22,(189,233,255))
 preview.save(root/'GUI-riff-preview.png')
 preview=song_bg.convert('RGBA');d=ImageDraw.Draw(preview);preview_compact(preview,song_knobs);preview_buttons(preview,song_buttons)
 center(d,(540,522),'MIDI EXPORT',22,'white');center(d,(540,550),'Ready',22,(189,233,255))
