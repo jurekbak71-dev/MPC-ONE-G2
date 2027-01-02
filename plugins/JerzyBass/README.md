@@ -1,11 +1,12 @@
-# Jerzy Bass 0.1.0 (development)
-Original modal string bass instrument for MPC, not a sampled instrument and not a measured model of branded bass guitars.
-- 8 voices, 24 damped string modes, velocity-dependent excitation, pickup position, string noise, five techniques, three model profiles, six factory programs.
-- MIDI note on/off, pitch bend, sustain pedal, note glissando (optional overlap-only), all notes/sound off.
-- Amp saturation, compressor, simple cabinet low-pass, bass/treble EQ, touch morph (brightness + amp drive).
-- One screen: 16 Q-Link knobs, five technique radio pads and three model radio pads, four switches, morph strip and stereo output meter (mono duplicated). No input meter; instrument has zero inputs.
-- Parameter 21/22 are non-automatable output telemetry. Hardware display refresh and actual physical pad behavior are unverified. Pad buttons use documented radio groups and change the same parameter as the corresponding knob. System MIDI Learn only.
-- Model/technique, pluck, pickup, sustain and string noise are applied on subsequent note-on; others change the active sound. Slide is a retriggered note glide, not physical hammer-on/pull-off. No sample layer, measured cabinet impulse responses, string-by-string fret allocation or advanced articulation scripting yet.
-- Two original riffs can be rendered by tests/riffs.cpp directly from this DSP.
-- Reproduce with official SDK pinned to 0e1866d2bb7d7527b4a1bde532aa754516bd0544. GitHub Actions builds both ARM variants and validates manifests and skins. No physical MPC test claimed.
-- To install only a successful target artifact: place its exact manufacturer/name folder as direct child of the drive root's `VST2 Plugins` folder, enable External Plugin Support on MPC OS 3.11. Never copy native test .so.
+# Jerzy Bass 0.2.0
+Multisampled bass instrument for MPC. The modal oscillator engine of 0.1.0 is replaced by a 58-record sample bank.
+- 25 Yamaha RBX finger/pick notes (FreePats YR); 27 Karoryfer Swagbass finger notes across 3 actual velocity layers and 2 round-robin repetitions on two roots; 6 real recorded string/muted percussion sounds. Both collections CC0, exact sources and credits in Content/Sample-Licenses.txt.
+- 8 voices, cubic interpolation, pitch correction measured from samples, velocity-dependent amplitude and spectrum, sample articulation and natural envelope; no oscillator or synthetic noise in normal playback.
+- Finger models P-style/Fretless use Swagbass; J-style uses Yamaha finger samples. Model names are tonal profiles, not authentic measurements of those named instruments. Pick has one actual recording per root, not true velocity layers. Slap/Pop use real picked bass + real muted slap percussion, not fully recorded pitched slap/pop. Mute uses finger sample damping and palm noise.
+- Reduced default compression and amp drive; same 23 parameters, 6 programs, unchanged single-screen interface.
+- MIDI note on/off, pitch bend, sustain pedal, note glissando (optional overlap-only), all notes/sound off; morph, amp, EQ, cabinet low-pass.
+- Bank loads only in prepare; no file I/O or allocation in audio callback. Missing or corrupt bank gives silence and a diagnostic instead of synthetic fallback.
+- Reproduce bank with make_bank.py (Python, numpy, ffmpeg), exact pinned sources in workflow. Official SDK pinned to 0e1866d2bb7d7527b4a1bde532aa754516bd0544.
+- tests/audition.cpp and tests/performance.cpp validate audio and MIDI; tests/riffs.cpp renders original rock, funk, finger and velocity demonstrations.
+- Actual hardware and subjective realism not verified. Pitched slap/pop and more velocity/round-robin samples for all articulations remain future work.
+- Install only a successful target artifact: place its exact manufacturer/name folder as direct child of the drive root's VST2 Plugins folder; enable External Plugin Support on MPC OS 3.11.

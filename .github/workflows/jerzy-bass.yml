@@ -14,13 +14,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk.git ../mpc-sdk && git -C ../mpc-sdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
-      - run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu g++-arm-linux-gnueabihf qemu-user
-      - run: python3 -m pip install Pillow
+      - run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu g++-arm-linux-gnueabihf qemu-user ffmpeg
+      - run: python3 -m pip install Pillow numpy
+      - name: Build sample bank from pinned CC0 recordings
+        run: |
+          set -euo pipefail
+          git init ../yr
+          git -C ../yr remote add origin https://github.com/freepats/electric-bass-YR.git
+          git -C ../yr fetch --depth 1 origin 8dcb7ea9116f417273ef8c030d15e7b3aa654301
+          git -C ../yr checkout FETCH_HEAD
+          git init ../swag
+          git -C ../swag remote add origin https://github.com/sfzinstruments/karoryfer.swagbass.git
+          git -C ../swag fetch --depth 1 origin 9d10fcae71af1975988ddecd5af1c95d372c7355
+          git -C ../swag checkout FETCH_HEAD
+          python3 plugins/JerzyBass/make_bank.py --yr ../yr --swag ../swag
       - name: Native ABI and DSP tests
         run: |
           set -euo pipefail
           SDK="$(realpath ../mpc-sdk)"
           cd plugins/JerzyBass
+          export MPC_PLUGIN_FOLDER="$PWD"
           mkdir -p build
           g++ -std=c++17 -O2 -shared -fPIC -I"$SDK/framework" src/JerzyBass.cpp -Wl,--version-script="$SDK/tools/exports.map" -o build/bass.so
           g++ -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host
@@ -42,7 +55,9 @@ jobs:
           set -euo pipefail
           SDK="$(realpath ../mpc-sdk)"
           cd plugins/JerzyBass
-          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.1.0'
+          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.2.0'
+          export MPC_PLUGIN_FOLDER="$(realpath "$DIR")"
+          test -s "$MPC_PLUGIN_FOLDER/Content/BassBank.bin"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host64
           arm-linux-gnueabihf-g++ -std=c++17 -O2 -mfpu=neon -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host32
           qemu-aarch64 -L /usr/aarch64-linux-gnu build/host64 "$DIR/VST/jerzy-bass-arm64.so" describe > build/arm64-description.json
@@ -51,8 +66,8 @@ jobs:
           qemu-arm -L /usr/arm-linux-gnueabihf build/host32 "$DIR/VST/jerzy-bass-arm32.so" test --notes 28,40 | tee build/arm32.log
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Bass-0.1.0-MPC
-          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.1.0/'
+          name: Jerzy-Bass-0.2.0-MPC
+          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.2.0/'
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

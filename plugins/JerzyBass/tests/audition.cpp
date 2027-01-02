@@ -34,6 +34,13 @@ int main(){
     for(int n:{28,40,52}){auto d=render(p,44100,n);f.write(reinterpret_cast<char*>(d.data()), d.size()*sizeof(float));}
   }
   assert(rms(render(0,44100,28,125),1000,10000)>rms(render(0,44100,28,30),1000,10000));
+  float lastRms=0;
+  for(int vel:{25,50,80,110,127}){
+    float r=rms(render(0,44100,28,vel),1000,10000);
+    printf("Velocity %d RMS %.6f\n",vel,r);
+    assert(r>lastRms);lastRms=r;
+  }
+  assert(rms(render(0,44100,28,127),1000,10000)>4*rms(render(0,44100,28,25),1000,10000));
   auto a=render(0);
   for(auto [param,val]:std::vector<std::pair<int,float>>{{0,.2f},{1,1},{2,2},{3,.1f},{4,1},{5,.1f},{6,.05f},{7,15},{8,1},{11,.9f},{12,.9f},{13,2},{14,10},{15,10},{16,0},{17,0},{18,0},{20,1}}){
     float d=diff(a,render(0,44100,28,95,param,val));printf("Param %d changed signal RMS %.6f\n",param,d);assert(d>0.00005f);
