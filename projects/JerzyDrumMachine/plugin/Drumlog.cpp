@@ -318,7 +318,7 @@ public:
   else captureMotion();
   motionEdit(clearing);
   if(clearing){rememberClear(false);snapshot();}
-  for(int j=Copy16;j<Dynamic;j++)if(j!=OnlyLocks&&getBool(j))put(j,0);
+  for(int j=Copy16;j<Dynamic;j++)if(j!=OnlyLocks&&getNormalised(j)!=0){set(j,0);displayDirty=true;}
   float master=get(0);int event=0;
   const int initialPart=getInt(73);
   int selected=initialPart;

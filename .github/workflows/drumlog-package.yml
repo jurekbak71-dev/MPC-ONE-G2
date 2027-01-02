@@ -37,6 +37,10 @@ jobs:
           sdk/.sdk-tools/host_sim "$P"/plugin/build/native/*.so test --playing --notes 36,44,45,46,60
           D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.10.0"
           .venv/bin/python "$P/content.py" "$D/Content"
+          g++ -std=c++17 -Isdk/framework -O2 "$P/tests/rock.cpp" "$P/launcher/rgb.cpp" -pthread -o rock
+          ln -s sdk/.sdk-tools/host_sim host
+          for i in 0 1 2 3; do ./rock "$i"; done
+          python3 "$P/rockpack.py" "$D" "$P"/plugin/build/native/*.so
           cp "$P/plugin/assets/"*.png "$D/Plugin Skins/"
           .venv/bin/python "$P/plugin/finish_skin.py" "$D/Plugin Skins" "$P/plugin/build/params.json"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -Isdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host64

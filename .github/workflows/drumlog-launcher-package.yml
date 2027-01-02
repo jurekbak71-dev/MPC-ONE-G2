@@ -24,6 +24,8 @@ jobs:
           path: sdk
       - run: apt-get update && apt-get install -y fonts-dejavu-core g++ binutils zip libsdl2-dev libasound2-dev python3-pil
       - run: |
+          # Check the SDK reader result explicitly (GCC 12 -Wmaybe-uninitialized).
+          sed -i 's/uint32_t bits; getU32(bits); float plain;/uint32_t bits = 0; if (!getU32(bits)) return false; float plain;/' sdk/framework/mpc_plugin.h
           P=projects/JerzyDrumMachine/launcher
           D=dist/jerzy-drumlog
           mkdir -p "$D"
@@ -37,6 +39,8 @@ jobs:
           rm -f "$D/Patterns.jdp"
           cp "$P/launcher.json" "$P/start.sh" "$D/"
           python3 "$P/../content.py" "$D/Content"
+          g++ -Isdk/framework -std=c++17 -O2 "$P/../tests/rock.cpp" "$P/rgb.cpp" -pthread -o rock
+          (cd "$D" && for i in 0 1 2 3; do ../../rock "$i"; done)
           chmod +x "$D/start.sh"
           python3 - <<'PY'
           from PIL import Image,ImageDraw
