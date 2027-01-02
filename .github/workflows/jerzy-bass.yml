@@ -14,7 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git clone https://github.com/inmusic-software/mpc-plugin-builder-sdk.git ../mpc-sdk && git -C ../mpc-sdk checkout 0e1866d2bb7d7527b4a1bde532aa754516bd0544
-      - run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu g++-arm-linux-gnueabihf qemu-user ffmpeg
+      - run: sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 update && sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y g++-aarch64-linux-gnu g++-arm-linux-gnueabihf
+      - run: command -v ffmpeg || sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y ffmpeg
       - run: python3 -m pip install Pillow numpy
       - name: Build sample bank from pinned CC0 recordings
         run: |
@@ -58,6 +59,13 @@ jobs:
           python3 ../mpc-sdk/tools/build.py plugins/JerzyBass --target all --toolchain gcc
           python3 ../mpc-sdk/tools/validate.py plugins/JerzyBass
           find plugins/JerzyBass/build -name '*.so' -exec file {} \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jerzy-Bass-0.4.0-MPC
+          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.4.0/'
+          if-no-files-found: error
+      - name: Install emulator independently
+        run: command -v qemu-aarch64 && command -v qemu-arm || sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y --no-install-recommends qemu-user
       - name: ARM64 and ARM32 host simulator under QEMU
         run: |
           set -euo pipefail
@@ -85,11 +93,6 @@ jobs:
           arm-linux-gnueabihf-g++ -std=c++17 -O2 -pthread -mfpu=neon -I"$SDK/framework" tests/grid_song.cpp -o build/grid32
           MPC_PLUGIN_FOLDER="$PWD/build/riff-arm32" qemu-arm -L /usr/arm-linux-gnueabihf build/grid32 | tee build/grid32.log
           rm -f "$DIR"/Content/Jerzy-Bass-Riff-*.mid
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Jerzy-Bass-0.4.0-MPC
-          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.4.0/'
-          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
