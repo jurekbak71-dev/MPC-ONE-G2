@@ -101,7 +101,7 @@ int main(int argc,char** argv){
   int step=play?e.playhead[part]:-1;
   if(step!=previousStep){dirty=true;previousStep=step;}
   if(midi.poll(panel))dirty=true;
-  if((app.armed>=0||(panel.page==5&&e.motion.record&&play))&&Sint32(SDL_GetTicks()-refresh)>=0){
+  if(((panel.page==6&&play)||app.armed>=0||(panel.page==5&&e.motion.record&&play))&&Sint32(SDL_GetTicks()-refresh)>=0){
    dirty=true;refresh=SDL_GetTicks()+80;
   }
   SDL_Event ev;

@@ -49,6 +49,9 @@ private:
  }
 public:
  void prepare(double sr){sampleRate=std::clamp(sr,8000.,384000.);stop();}
+ double elapsed()const{return now;}
+ double duration()const{return longest();}
+ void carry(double extra){now=extra;wake=0;}
  void tempo(double bpmIn){if(std::isfinite(bpmIn))bpm=std::clamp(bpmIn,20.,300.);}
  void start(){now=wake=0;restart=longest();clocks={};rng=1234567;running=true;}
  // Continue a project restored during transport from the displayed step.

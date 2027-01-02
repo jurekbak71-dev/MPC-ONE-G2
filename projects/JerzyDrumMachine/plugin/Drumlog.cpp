@@ -36,9 +36,10 @@ public:
 #include "Edit.hpp"
 #include "Live.hpp"
 #include "Performance.hpp"
+#include "Song.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.9.1";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=901;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.10.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=1000;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -132,7 +133,7 @@ public:
    addParam(mpc::boolParam(("mute"+id).c_str(),(label+" Mute").c_str(),false));
    addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
   }
-  initEdit();initLive();initPerformance();initGroove();
+  initEdit();initLive();initPerformance();initGroove();initSong();
  }
  bool formatValue(int index,float value,std::string& out)override{
   if(index>=Dynamic&&index<Dynamic+9){
@@ -177,7 +178,7 @@ public:
   pending.load(src,header);restore.store(true);
  }
  void reset() override {
-  engine.stop();playing=false;rgb.held=0;
+  engine.stop();playing=false;clearSong();rgb.held=0;
   if(restore.exchange(false)){
    resumeState=true;
    if(restoringBank){
@@ -239,7 +240,14 @@ public:
   }
   resumeState=false;
   if(!run&&playing)engine.stop();
+  if(!run){queued=pos=-1;pass=0;chaining=finished=false;}
+  if(run&&getBool(Song)&&!chaining)beginSong();
+  if(!getBool(Song)&&chaining){chaining=false;pos=-1;pass=0;if(finished&&run)engine.sequencer.start();finished=false;}
   playing=run;
+  for(int j=0;j<16;j++){
+   bool was=lit[j];
+   if(getBool(Launch+j)&&!was){requestSlot(j);break;}
+  }
   for(unsigned n=0;n<11;++n){engine.channel[n].gain=get(2+2*n);engine.channel[n].pan=get(3+2*n);
    engine.channel[n].mute=getBool(268+2*n);
    engine.channel[n].solo=getBool(269+2*n);
@@ -339,8 +347,9 @@ public:
       engine.trigger(unsigned(n),m.velocity()/127.f);
      }else if(n>=11||m.note()>46)engine.trigger(10,m.velocity()/127.f,m.note());
     }
-    if(m.isAllNotesOff()){rgb.held=0;engine.stop();playing=false;}
+    if(m.isAllNotesOff()){rgb.held=0;engine.stop();playing=false;clearSong();}
    }
+   if(playing&&(queued>=0||chaining))songTick();
    auto f=engine.process();
    if(c.numOutputs>0)c.outputs[0][i]=f.left*master;
    if(c.numOutputs>1)c.outputs[1][i]=f.right*master;
@@ -359,6 +368,7 @@ public:
   int pos=engine.playhead[engine.motion.stepRec?jerzy::Motion::owner(getInt(73),getInt(74)):unsigned(getInt(73))]-16*getInt(Bank);
   put(Head,playing&&pos>=0&&pos<16?pos+1:0);
   put(NextPad,mapping.next+1);
+  songDisplay();
   if(displayDirty){displayDirty=false;requestDisplayUpdate();}
   showControl();
   rgb.update(engine,armed>=0?6:getInt(Pads),getInt(73),getInt(Bank),playing,getBool(RGB),mapping.next);

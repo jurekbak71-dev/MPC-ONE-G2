@@ -20,7 +20,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==654
+assert len(maps)==6 and len(params)==695
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -71,7 +71,7 @@ def add(kind,i,x,y,w,h,title,n,count,sel,v):
  else:
   value=kind=='value'
   obj=copy.deepcopy(definition('knobUniMenu' if params[i]['choices'] else 'knobUni'))
-  if i==533:obj['ignoreMousePresses']=True
+  if i==533 or 674<=i<=677:obj['ignoreMousePresses']=True
   for c in obj['componentsData']:
    d=c['componentData'];a=d['data']
    rect=f'0 0 {w} {h}'
@@ -113,6 +113,18 @@ for i,file,w,h,frames in [(527,'Run17.png',1278,16,17),(535,None,2,2,0)]:
  if file:c['componentData']['data'].update(filmStrip=file,numFrames=frames)
  else:c['componentData']['data']['textStyle']['font']['height']=1.
  obj['componentsData']=[c];register('read'+str(i),obj)
+tabs.append(copy.deepcopy(tabs[3]))
+tabs[-1].update(tabName='SONG',fnKeySubIndex=1)
+qm=qdata['Screen Mode Q-Links']['map']
+qm.append(copy.deepcopy(qm[3]))
+qm[-1]['SubTab']=2
+def cell(p,row):
+ if (p,row[6]) in [(3,'SONG'),(6,'BACK SEQ')]:
+  r=list(row);r[7]=int(p==3);r[8]=2
+  c=add(*r)
+  c['handle remapping']['map'][0]['value']='CurrentSubTab'
+  return c
+ return add(*row)
 for p,tab in enumerate(tabs):
  q=qdata['Screen Mode Q-Links']['map'][p]
  q['Bank Direction']='Column'
@@ -121,7 +133,8 @@ for p,tab in enumerate(tabs):
  body=tab['componentDefinition']
  bg=f'Panel{p}.png';panel.bg(p).save(root/bg)
  for state in ['focussed','unfocussed']:body['backgroundData'][state]['image']=bg
- body['componentsData']=[add(*row) for row in panel.items(p)]+[bind(527,'read527',1,497,1278,16),bind(648+p,'read535',1278,495,2,2)]
+ body['componentsData']=[cell(p,row) for row in panel.items(p)]+[bind(527,'read527',1,497,1278,16),bind(651 if p==6 else 648+p,'read535',1278,495,2,2)]
+tabs.insert(4,tabs.pop());qm.insert(4,qm.pop())
 ql.write_text(json.dumps(qdata,indent=2))
 # Drop only intermediate styling templates. All live controls and overlays stay.
 used={c['componentData']['type'] for tab in tabs for c in tab['componentDefinition']['componentsData']}

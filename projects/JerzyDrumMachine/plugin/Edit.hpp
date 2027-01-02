@@ -141,7 +141,7 @@ void edit(bool refresh=false){
  bool replace=false,dirty=false;
  if(t!=oldPart&&engine.patterns.undoTarget!=11)engine.patterns.undoTarget=-1;
  engine.patterns.slot=getInt(Slot)-1;
- if(command(Load)){recall(engine.patterns.slot);replace=true;}
+ if(command(Load)){int n=engine.patterns.slot;put(Load,0);requestSlot(n);replace=true;}
  if(command(ClearAll)||command(ClearPart)){
   unsigned part=command(ClearAll)?11:t;
   auto& bank=engine.patterns;
@@ -220,7 +220,7 @@ bool pad(int note,int velocity,int& selected){
   if(!bank)put(firstStep+16*selected+n,h.on);
   if(h.on&&tr.length<unsigned(bank*16+n+1)){tr.length=bank*16+n+1;engine.sequencer.rewind();}
   put(Cursor,n+1);snapshot();
- }else if(mode==5){if(!engine.motion.record)recall(n);}
+ }else if(mode==5){if(!engine.motion.record)requestSlot(n);}
  else if(n<11){
   if(mode==3){if(!engine.motion.record)selected=n;}
   else{

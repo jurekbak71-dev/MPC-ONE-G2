@@ -14,6 +14,7 @@ struct Surface {
  bool grid=false,playing=false,save=false,dirty=true,loaded=false;
  float base=0,bpm=120;
  const char* status="READY";
+#include "SongFiles.hpp"
  Surface(){
   std::ifstream file("Surface.bin",std::ios::binary);
   loaded=bool(file.read(reinterpret_cast<char*>(art.data()),surfaceSize*4));
@@ -36,10 +37,11 @@ struct Surface {
   c.transport.valid=true;c.transport.playing=playing;c.transport.tempoValid=true;c.transport.bpm=bpm;
   c.midi=events;c.numMidiEvents=count;
   int learn=instrument.mapping.next;
-  instrument.selectCtrlPage(page);
+  if(page<6)instrument.selectCtrlPage(page);
   if(instrument.armed==3)for(int j=0;j<count;j++)
    if(events[j].isNoteOn()&&instrument.mapping.index(events[j].note())==14)save=true;
   instrument.process(c);count=0;
+  if(instrument.finished&&playing){playing=false;instrument.set(1,0);dirty=true;}
   if(learn>=0&&!instrument.getBool(529)&&instrument.mapping.layout==2&&!instrument.mapping.save())status="MAP ERROR";
   if(save){save=false;status=e.patterns.writeFile("Patterns.jdp")?"SAVED":"DISK ERROR";}
   for(int j=0;j<256;j++){b[2*j]=l[j];b[2*j+1]=r[j];}
@@ -109,6 +111,11 @@ struct Surface {
   blit(1,577,1278,16,lightsBase+instrument.getInt(527)*1278*16);
   text(4,738,190,"- "+std::to_string(int(bpm))+" +");
   text(202,738,208,status);
+  if(page==6){
+   static const char* names[]={"IRON","BLACK","CLOCK","DESERT","USER","STORE"};
+   for(int j=0;j<6;j++){box(410+144*j,717,140,68,j==confirm?0x9b4422:0x33404a);text(410+144*j,736,140,names[j]);}
+   return;
+  }
   text(430,738,220,"STEP "+std::to_string(instrument.getInt(292)*16+instrument.getInt(293)));
   text(660,738,244,"PAD "+label(290));
   text(912,738,354,instrument.getBool(72)?"LIVE REC":instrument.getBool(575)?"STEP REC":label(74),0x60ffab);
@@ -123,8 +130,10 @@ struct Surface {
    }
    listOpen=false;return;
   }
+  if(page==6&&y>=717&&y<785&&x>=410&&x<1274){songFile((x-410)/144);return;}
+  confirm=-1;
   if(y<80){
-   int j=x/142;if(j<6){page=j;instrument.selectCtrlPage(page);if(j==2)instrument.set(73,10);if(j==1&&instrument.getInt(73)<8)instrument.set(73,8);}
+   int j=x/142;if(j<6){page=j;if(page<6)instrument.selectCtrlPage(page);if(j==2)instrument.set(73,10);if(j==1&&instrument.getInt(73)<8)instrument.set(73,8);}
    else if(j==6){playing=!playing;instrument.set(1,playing);}
    else if(j==7)grid=true;
    else run=false;
@@ -132,7 +141,12 @@ struct Surface {
   }
   if(y>=710&&x<200){bpm=std::clamp(bpm+(x<100?-1:1),20.f,300.f);return;}
   for(auto& c:cells)if(visible(c)&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h){
-   int i=c.id;if(i==533)return;
+   int i=c.id;if(i==533||(i>=674&&i<=677))return;
+   if(page==3&&x>=1017&&x<1136&&c.y==465){
+    if(instrument.armed>=0)instrument.put(607+instrument.armed,0);
+    page=6;return;
+   }
+   if(page==6&&c.y==469&&x>=1097){page=3;return;}
    if(c.total>1)instrument.set(i,c.n);
    else if(c.value&&i>=641){drag=i;origin=y;base=instrument.getNormalised(i);}
    else if(c.value)instrument.stepControl(i,1);
