@@ -55,7 +55,7 @@ def button(name,label,w,h,active):
     d.rounded_rectangle((5,5,w-6,h-6),radius=7,fill=(48,64,61) if active else (48,54,60),outline=(87,103,109),width=2)
     d.line((12,8,w-12,8),fill=(132,144,148),width=2)
     d.ellipse((10,h//2-6,22,h//2+6),fill=(31,240,116) if active else (245,61,65))
-    center(d,(w/2+6,h/2),label,23 if w>120 else 19,(255,255,255))
+    center(d,(w/2+6,h/2),label,(19 if name.startswith('riff_') and len(label)>7 and w<180 else 23) if w>120 else 19,(255,255,255))
     im.save(skins/(name+('_on.png' if active else '_off.png')))
 def track(im,v):
     d=ImageDraw.Draw(im);w,h=im.size
