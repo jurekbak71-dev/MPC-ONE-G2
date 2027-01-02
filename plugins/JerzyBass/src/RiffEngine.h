@@ -8,8 +8,8 @@
 #include <cstdio>
 
 namespace jb {
-constexpr int PPQ=480, BAR=1920, MAX_NOTES=256;
-struct Note { int tick=0,length=0,note=0,vel=0; };
+constexpr int PPQ=480, BAR=1920, MAX_NOTES=2048;
+struct Note { int tick=0,length=0,note=0,vel=0,art=-1,step=-1; };
 struct Pattern { std::array<Note,MAX_NOTES> notes{}; int count=0,ticks=4*BAR; };
 struct Config {
     std::array<int,8> chords{22,1,8,3,0,0,0,0};
@@ -51,6 +51,13 @@ inline Pattern generate(const Config& c) {
     for(int b=0;b<bars;++b) {
         int chord=keys[b%nk],next=keys[(b+1)%nk],r=rootNote(chord,std::clamp(c.octave,0,2)),nr=rootNote(next,std::clamp(c.octave,0,2));
         int q=(chord-1)/12;auto mask=masks[style][tier];
+        // Recurrent one/two-bar rhythmic motifs, with idiomatic final-bar fills.
+        if(tier>0 && b%2==1){
+            if(style==1)mask=uint16_t(mask ^ 0x1020u);
+            if(style==5)mask=uint16_t(mask ^ 0x2020u);
+            if(style==0&&section==2)mask=uint16_t(mask | 0x4000u);
+            if(style==4&&b%4==3)mask=uint16_t(mask | 0xC000u);
+        }
         // Last bar of outro lands on root; chorus deliberately more forceful.
         if(section==4&&b==bars-1)mask=1;
         mask|=1; // chord change always anchored
@@ -61,7 +68,7 @@ inline Pattern generate(const Config& c) {
             if(hit)slots[count++]=s;
         }
         for(int i=0;i<count && p.count<MAX_NOTES;++i){
-            int s=slots[i],n=r;float roll=rand01(rng);
+            int s=slots[i],n=r,art=-1;float roll=rand01(rng);
             if(s!=0){
                 float excursion=c.complexity*(style==6?.90f:style==4?.30f:.65f);
                 if(roll<excursion*.32f)n=r+third[q];
@@ -81,10 +88,15 @@ inline Pattern generate(const Config& c) {
             int available=std::max(12,nextTick-tick-22);
             float gate=std::array<float,7>{.83f,.57f,.86f,.86f,.65f,.82f,.92f}[style];
             if(section==4&&b==bars-1)gate=.94f;
+            // Short, weak muted notes instead of uniform robotic attacks.
+            if(s%4!=0 && (style==1||style==4||style==0) && rand01(rng)<.12f+.17f*c.complexity){
+                art=4;gate=.27f;n=r;
+            }
             int length=std::max(12,int(available*gate));
             int vel=std::clamp(int(91 + (s==0?13:s%4==0?4:-6)*c.dynamics+
               (rand01(rng)*2-1)*c.dynamics*23 + (section==2?7:section==0?-8:0)),28,127);
-            p.notes[p.count++]={tick,length,n,vel};
+            if(art==4)vel=std::min(vel,57);
+            p.notes[p.count++]={tick,length,n,vel,art,b*16+s};
         }
     }
     return p;

@@ -47,6 +47,8 @@ jobs:
           mkdir -p build/riff-test/Content
           cp Content/BassBank.bin build/riff-test/Content/
           MPC_PLUGIN_FOLDER="$PWD/build/riff-test" build/riff_generator | tee build/riff.log
+          g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/grid_song.cpp -o build/grid_song
+          MPC_PLUGIN_FOLDER="$PWD/build/riff-test" build/grid_song | tee build/grid.log
           # Never package exports accidentally triggered by host's random parameter sweep.
           rm -f Content/Jerzy-Bass-Riff-*.mid
           python3 make_skin.py "$SDK"
@@ -61,7 +63,7 @@ jobs:
           set -euo pipefail
           SDK="$(realpath ../mpc-sdk)"
           cd plugins/JerzyBass
-          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.3.0'
+          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.4.0'
           export MPC_PLUGIN_FOLDER="$(realpath "$DIR")"
           test -s "$MPC_PLUGIN_FOLDER/Content/BassBank.bin"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host64
@@ -78,11 +80,15 @@ jobs:
           mkdir -p build/riff-arm32/Content
           cp Content/BassBank.bin build/riff-arm32/Content/
           MPC_PLUGIN_FOLDER="$PWD/build/riff-arm32" qemu-arm -L /usr/arm-linux-gnueabihf build/riff32 | tee build/riff32.log
+          aarch64-linux-gnu-g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/grid_song.cpp -o build/grid64
+          MPC_PLUGIN_FOLDER="$PWD/build/riff-arm64" qemu-aarch64 -L /usr/aarch64-linux-gnu build/grid64 | tee build/grid64.log
+          arm-linux-gnueabihf-g++ -std=c++17 -O2 -pthread -mfpu=neon -I"$SDK/framework" tests/grid_song.cpp -o build/grid32
+          MPC_PLUGIN_FOLDER="$PWD/build/riff-arm32" qemu-arm -L /usr/arm-linux-gnueabihf build/grid32 | tee build/grid32.log
           rm -f "$DIR"/Content/Jerzy-Bass-Riff-*.mid
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Bass-0.3.0-MPC
-          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.3.0/'
+          name: Jerzy-Bass-0.4.0-MPC
+          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.4.0/'
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -93,3 +99,4 @@ jobs:
             plugins/JerzyBass/build/*description.json
             plugins/JerzyBass/GUI-preview.png
             plugins/JerzyBass/GUI-riff-preview.png
+            plugins/JerzyBass/GUI-song-preview.png

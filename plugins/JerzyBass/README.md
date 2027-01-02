@@ -1,4 +1,13 @@
-# Jerzy Bass 0.3.0
+# Jerzy Bass 0.4.0
+
+## 0.4.0 — tile grid, arrangement and expanded sample bank
+- F2 RIFF: 16 columns of eight selectable musical roles; manual pitch, velocity, gate, microtiming and articulation per step; clear/reset/copy/paste bar. Five independently editable section patterns, 1–16 bars each; persistent edits in state. Generated notes preserved unless overridden. Manual pitches remain absolute when the chord changes.
+- F3 SONG: chord progression, style, section and variation; eight arrangement slots, each repeats the selected section and shares the global progression and bar length. Up to 128 bars. Preview/sync and exact MIDI export include manual edits and arrangement. F1 BASS stays unchanged.
+- Bank expands to 187 records: 156 Swagbass finger notes (13 roots, 3 dynamic layers, 4 real round robins), 25 Yamaha and 6 noise recordings; improved velocity and brightness curves and natural sustain. Pick, slap/pop and fretless remain limited as described below.
+- Improved generated phrasing with varied rhythm and muted ghost notes; standard MIDI exports pitches, velocity and timing, not internal articulation.
+- Tests/grid_song.cpp validates edit state, copy/paste, reset, section independence and byte-exact SONG MIDI export. Hardware touchscreen and direct MIDI routing remain unverified/unsupported.
+
+## Previous versions
 Multisampled bass instrument for MPC. The modal oscillator engine of 0.1.0 is replaced by a 58-record sample bank.
 - 25 Yamaha RBX finger/pick notes (FreePats YR); 27 Karoryfer Swagbass finger notes across 3 actual velocity layers and 2 round-robin repetitions on two roots; 6 real recorded string/muted percussion sounds. Both collections CC0, exact sources and credits in Content/Sample-Licenses.txt.
 - 8 voices, cubic interpolation, pitch correction measured from samples, velocity-dependent amplitude and spectrum, sample articulation and natural envelope; no oscillator or synthetic noise in normal playback.

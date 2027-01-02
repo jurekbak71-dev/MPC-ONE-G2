@@ -4,6 +4,7 @@ import argparse, pathlib, struct, subprocess, numpy as np
 p=argparse.ArgumentParser()
 p.add_argument('--yr',type=pathlib.Path,required=True)
 p.add_argument('--swag',type=pathlib.Path,required=True)
+p.add_argument('--legacy',action='store_true',help='small 0.3.0 bank for comparison')
 p.add_argument('--out',type=pathlib.Path,default=pathlib.Path(__file__).parent/'Content/BassBank.bin')
 a=p.parse_args()
 records=[]
@@ -37,9 +38,11 @@ def add(path,art,root,layer=1,rr=0):
 for art,kind in enumerate(['finger','pick']):
     for root,name in enumerate(['E','F','F#','G','G#','A','A#','B','C','C#','D','D#']+(['E2'] if art else []),28):
         add(a.yr/'samples'/kind/(name+'.flac'),art,root)
-for name,root in [('eb2',27),('gb2',30),('a2',33),('c3',36),('eb3',39),('gb3',42),('a3',45)]:
+roots=[('eb2',27),('gb2',30),('a2',33),('c3',36),('eb3',39),('gb3',42),('a3',45)]
+if not a.legacy: roots += [('c4',48),('eb4',51),('gb4',54),('a4',57),('c5',60),('eb5',63)]
+for name,root in roots:
     for layer,v in enumerate(['p','f','fff']):
-        for rr in range(2 if name in ['a2','eb3'] else 1):
+        for rr in range((2 if name in ['a2','eb3'] else 1) if a.legacy else 4):
             add(a.swag/'notes'/f'{name}_{v}_rr{rr+1}.wav',5,root,layer,rr)
 for art,name in [(6,'mutedslap'),(7,'palm'),(8,'fingering')]:
     for rr in range(2):add(a.swag/'noises'/f'noise_{name}_rr{rr+1}.wav',art,36,1,rr)

@@ -108,46 +108,69 @@ children.extend([text('touch_name','TOUCH MORPH','10 553 245 45',24,20),entry('t
  text('R','R','675 422 31 27',23),image('meter_r','meter.png','711 422 280 27',22)])
 replace=[obj(('key',f'Parameter {p["index"]}'),('value',p['choices'])) for p in params if p['choices']]
 tab=obj(('version',1),('tabName','BASS'),('fnKeyIndex',0),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],children,'ff171e25')),('qlinkBoundsData',[f'{9+162*c} 7 153 469' for c in range(4)]))
-# Riff page: 8 chord slots + 8 Q-Link controls, separate controls for audition/export.
-riff_ids=list(range(23,39))
-riff_bg=bg.copy(); rd=ImageDraw.Draw(riff_bg)
-rd.rounded_rectangle((662,4,1018,480),radius=11,fill=(25,32,38),outline=(174,114,65),width=2)
-for i in range(5):
-    x=672+172*(i%2);y=7+118*(i//2)
-    rd.rounded_rectangle((x,y,x+153,y+115),radius=8,outline=(77,86,94),width=1)
-rd.rounded_rectangle((4,486,1018,624),radius=11,fill=(31,38,44),outline=(174,114,65),width=2)
-riff_bg.save(skins/'riff_panel.png')
+# RIFF grid and SONG/arrangement. SDK radio groups: one real parameter per step.
+compact_children=[
+ entry('focus','Focus',g.focus_data('ff35b9ff'),'0 0 124 105','No','Show','WhenFocussed'),
+ entry('name','Label',g.label_data('Name','ffffffff',22,'horizontallyCentred verticallyCentred',weight='Bold'),'0 0 124 27','No','Show','Always'),
+ entry('dial','Knob',g.knob_filmstrip_data('dial.png',frames,'Vertical'),'35 23 54 54','No','Show','Always'),
+ entry('value','Label',g.label_data('Value','ffbde9ff',22,'horizontallyCentred verticallyCentred',weight='Bold'),'0 79 124 26','No','Show','Always')]
+defs.append(('compact',g.component_definition(g.control_actions('knob overlay'),compact_children,'00000000')))
+def panel(name):
+    im=Image.new('RGB',(1280,628),(17,22,28));d=ImageDraw.Draw(im)
+    d.rounded_rectangle((4,4,1018,624),radius=10,fill=(27,35,42),outline=(174,114,65),width=2)
+    im.save(skins/name);return im
+riff_bg=panel('riff_panel.png');song_bg=panel('song_panel.png')
 riff_children=[image('riff_panel','riff_panel.png','0 0 1280 628')]
-riff_knobs=[]
-for i,pidx in enumerate(riff_ids):
-    x=9+162*(i%4);y=7+118*(i//4)
-    riff_knobs.append((pidx,x,y))
-for i,pidx in enumerate(range(39,44)):
-    riff_knobs.append((pidx,672+172*(i%2),7+118*(i//2)))
-for pidx,x,y in riff_knobs:
-    riff_children.append(entry(params[pidx]['id'],'dial',obj(('version',1),('handleName','Data')),f'{x} {y} 153 115','Yes','Show','Always',[('Data',f'Parameter {pidx}')]))
-riff_buttons=[
- ('riff_stop','STOP',44,0,3,9,493,156,55),
- ('riff_preview','PREVIEW',44,1,3,171,493,156,55),
- ('riff_sync','SYNC',44,2,3,333,493,156,55),
- ('riff_export','EXPORT MIDI',47,1,1,495,493,203,55),
- ('riff_loop','LOOP',45,1,1,672,371,156,55),
- ('riff_new','GENERATE',46,1,1,844,371,156,55)]
-for name,label,pidx,bid,n,x,y,w,h in riff_buttons:
+song_children=[image('song_panel','song_panel.png','0 0 1280 628')]
+# tile colors encode the musical function; rows use one radio group per step.
+roles=[('REST',(106,110,117)),('ROOT',(42,168,113)),('THIRD',(38,156,165)),('FIFTH',(44,129,203)),('SEVENTH',(129,89,181)),('OCTAVE',(190,144,72)),('GHOST',(185,78,99)),('PASSING',(207,109,53))]
+for i,(label,col) in enumerate(roles):
+    for on in (False,True):
+        im=Image.new('RGBA',(51,35),(0,0,0,0));d=ImageDraw.Draw(im)
+        d.rounded_rectangle((1,1,49,33),radius=5,fill=col if on else (47,57,67),outline=(170,178,184) if on else (73,86,96),width=1)
+        if on:d.rounded_rectangle((8,9,42,26),radius=4,fill=tuple(min(255,v+32) for v in col))
+        im.save(skins/f'grid{i}_{"on" if on else "off"}.png')
+    riff_children.append(text(f'role{i}',label,f'5 {36+i*37} 136 35',22))
+for col in range(16):
+    x=142+54*col
+    riff_children.append(text(f'step_label{col}',str(col+1),f'{x} 4 51 30',22))
+    for role in range(8):
+        y=36+role*37
+        riff_children.append(entry(f'grid_{col}_{role}','Button',g.button_data(f'grid{role}_on.png',f'grid{role}_off.png',role,8),f'{x} {y} 51 35','No','Show','Always',[('Data',f'Parameter {69+col}')]))
+def knob_at(dst,idx,x,y):
+    dst.append(entry(params[idx]['id'],'compact',obj(('version',1),('handleName','Data')),f'{x} {y} 124 105','Yes','Show','Always',[('Data',f'Parameter {idx}')]))
+riff_knobs=[(idx,8+144*i,337) for i,idx in enumerate(range(49,56))]
+for idx,x,y in riff_knobs:knob_at(riff_children,idx,x,y)
+riff_children.append(text('step_live_label','PLAY STEP','5 445 144 25',22))
+riff_children.append(text('step_live','', '5 471 144 27',23,85,'Value'))
+def add_button(dst,name,label,pidx,bid,n,x,y,w,h):
     for active in (False,True):button(name,label,w,h,active)
-    riff_children.append(entry(name,'Button',g.button_data(name+'_on.png',name+'_off.png',bid,n),f'{x} {y} {w} {h}','No','Show','Always',[('Data',f'Parameter {pidx}')]))
-riff_children.extend([text('chord_hint','1 CHORD / BAR','844 264 155 32',18),
- text('chord_hint2','SKIP --','844 300 155 32',18),
- text('export_status_name','MIDI EXPORT','710 492 292 27',21),
- text('export_status','', '710 521 292 27',21,48,'Value'),
- text('riff_hint','PREVIEW: LOCAL  /  SYNC: MPC TRANSPORT','10 557 990 45',24)])
-riff_tab=obj(('version',1),('tabName','RIFF'),('fnKeyIndex',1),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],riff_children,'ff171e25')),('qlinkBoundsData',[f'{9+162*c} 7 153 469' for c in range(4)]))
-tui=obj(('pageData',obj(('version',1),('componentDefinitions',obj(('version',2),('importFiles',[]),('localComponentDefinitions',[obj(('key',n),('value',v)) for n,v in defs]))),('replacementStrings',replace),('info',obj(('version',1),('type','CompleteDescription'))),('tabs',[tab,riff_tab]))))
-qmap={g.slot_qlink(i//4,i%4):i for i in range(16)}
-rmap={g.slot_qlink(i//4,i%4):pidx for i,pidx in enumerate(riff_ids)}
-ql=obj(('version',4),('info',obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',obj(('version',4),('map',[obj(('Tab',1),('SubTab',1),('Bank Direction','Column'),('Q-Links',obj(*[(f'Q-Link {q}',qmap[q]) for q in range(1,17)]))),obj(('Tab',2),('SubTab',1),('Bank Direction','Column'),('Q-Links',obj(*[(f'Q-Link {q}',rmap[q]) for q in range(1,17)])))]))),('Program Mode Q-Links',obj(*[(f'Q-Link {i+1}',i) for i in range(16)])))
+    dst.append(entry(name,'Button',g.button_data(name+'_on.png',name+'_off.png',bid,n),f'{x} {y} {w} {h}','No','Show','Always',[('Data',f'Parameter {pidx}')]))
+riff_buttons=[
+ ('riff_clear','CLEAR',56,1,1,156,445,165,55),('riff_reset','RESET',57,1,1,327,445,165,55),('riff_copy','COPY',58,1,1,498,445,165,55),('riff_paste','PASTE',59,1,1,669,445,165,55),('riff_gen','GENERATE',46,1,1,840,445,167,55),
+ ('riff_stop','STOP',44,0,3,8,508,156,55),('riff_preview','PREVIEW',44,1,3,170,508,156,55),('riff_sync','SYNC',44,2,3,332,508,156,55),('riff_loop','LOOP',45,1,1,494,508,156,55),('riff_export','EXPORT MIDI',47,1,1,656,508,203,55)]
+for args in riff_buttons:add_button(riff_children,*args)
+riff_children.extend([text('export_status_name','MIDI EXPORT','864 507 145 26',22),text('export_status','','864 535 145 26',22,48,'Value'),text('riff_hint','F3 SONG: PROGRESSION / SECTION / STYLE','8 571 1000 43',23)])
+riff_tab=obj(('version',1),('tabName','RIFF'),('fnKeyIndex',1),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],riff_children,'ff171e25')),('qlinkBoundsData',[f'{8+250*c} 337 242 105' for c in range(4)]))
+# F3: eight chord slots, eight section order slots, all generator parameters.
+song_ids=list(range(23,31))+list(range(61,69))+list(range(31,39))+list(range(39,44))
+song_knobs=[(idx,6+127*(i%8),6+108*(i//8)) for i,idx in enumerate(song_ids)]
+for idx,x,y in song_knobs:knob_at(song_children,idx,x,y)
+song_buttons=[
+ ('song_mode','SONG ON',60,1,1,6,446,192,55),('song_gen','GENERATE',46,1,1,204,446,192,55),('song_stop','STOP',44,0,3,402,446,192,55),('song_play','PREVIEW',44,1,3,600,446,192,55),('song_sync','SYNC',44,2,3,798,446,192,55),
+ ('song_loop','LOOP',45,1,1,6,510,192,55),('song_export','EXPORT MIDI',47,1,1,204,510,220,55)]
+for args in song_buttons:add_button(song_children,*args)
+song_children.extend([text('song_status','MIDI EXPORT','430 510 220 26',22),text('song_status_val','','430 538 220 26',22,48,'Value'),text('song_hint','SONG ON: PLAY PARTS 1-8 IN ORDER','8 574 1000 38',23)])
+song_tab=obj(('version',1),('tabName','SONG'),('fnKeyIndex',2),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],song_children,'ff171e25')),('qlinkBoundsData',[f'{6+254*c} 6 250 210' for c in range(4)]))
+tui=obj(('pageData',obj(('version',1),('componentDefinitions',obj(('version',2),('importFiles',[]),('localComponentDefinitions',[obj(('key',n),('value',v)) for n,v in defs]))),('replacementStrings',replace),('info',obj(('version',1),('type','CompleteDescription'))),('tabs',[tab,riff_tab,song_tab]))))
+qmaps=[list(range(16)),list(range(49,56))+[31,32,34,35,36,37,38,39,40],list(range(23,31))+list(range(61,69))]
+maps=[]
+for t,ids in enumerate(qmaps):
+    qmap={g.slot_qlink(i//4,i%4):idx for i,idx in enumerate(ids)}
+    maps.append(obj(('Tab',t+1),('SubTab',1),('Bank Direction','Column'),('Q-Links',obj(*[(f'Q-Link {q}',qmap[q]) for q in range(1,17)]))))
+ql=obj(('version',4),('info',obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',obj(('version',4),('map',maps))),('Program Mode Q-Links',obj(*[(f'Q-Link {i+1}',i) for i in range(16)])))
 (skins/'TUI.json').write_text(g.dump_json(tui)+'\n');(skins/'Q-Links.json').write_text(g.dump_json(ql)+'\n')
-print('Two pages, separate 16-Q-Link mappings; BASS preserved, RIFF controls within safe width 1025.')
+print('Three pages, 16 grid columns, 8 harmonic roles, independent Q-Link maps.')
 # Static visual proof; not hardware screenshot
 preview=bg.convert('RGBA'); d=ImageDraw.Draw(preview)
 dial=Image.open(skins/'dial.png')
@@ -169,17 +192,33 @@ for j,y in enumerate([385,422]):
     preview.alpha_composite(Image.open(skins/'meter.png').crop((0,0,280,27)),(711,y))
 preview.save(root/'GUI-preview.png')
 
-# Static visual proof of RIFF page, using actual skin images and parameter defaults.
+# Render previews from the same skin, using runtime grid values from test when available.
+def preview_compact(im,knobs):
+    d=ImageDraw.Draw(im)
+    for idx,x,y in knobs:
+        p=params[idx];center(d,(x+62,y+13),p['name'],22,'white')
+        v=(p['default']-p['min'])/max(.0001,p['max']-p['min']);k=round(v*(frames-1))
+        im.alpha_composite(dial.crop((0,k*72,72,k*72+72)).resize((54,54),Image.Resampling.LANCZOS),(x+35,y+23))
+        st=p['choices'][round(p['default'])] if p['choices'] else f'{p["default"]:.2f}'.rstrip('0').rstrip('.')
+        center(d,(x+62,y+92),st,22,(189,233,255))
+def preview_buttons(im,buttons):
+    for name,label,pidx,bid,n,x,y,w,h in buttons:
+        im.alpha_composite(Image.open(skins/(name+('_on.png' if params[pidx]['default']==bid else '_off.png'))),(x,y))
 preview=riff_bg.convert('RGBA');d=ImageDraw.Draw(preview)
-for pidx,x,y in riff_knobs:
-    p=params[pidx];center(d,(x+76,y+13),p['name'],22,'white')
-    v=(p['default']-p['min'])/max(.0001,p['max']-p['min']);k=round(v*(frames-1))
-    preview.alpha_composite(dial.crop((0,k*72,72,k*72+72)),(x+40,y+25))
-    st=p['choices'][round(p['default'])] if p['choices'] else f'{p["default"]:.2f}'.rstrip('0').rstrip('.')
-    center(d,(x+76,y+106),st,22,(189,233,255))
-for name,label,pidx,bid,n,x,y,w,h in riff_buttons:
-    preview.alpha_composite(Image.open(skins/(name+('_on.png' if params[pidx]['default']==bid else '_off.png'))),(x,y))
-center(d,(921,280),'1 CHORD / BAR',18,'white');center(d,(921,316),'SKIP --',18,'white')
-center(d,(856,505),'MIDI EXPORT',21,'white');center(d,(856,534),'Ready',21,(189,233,255))
-center(d,(505,580),'PREVIEW: LOCAL  /  SYNC: MPC TRANSPORT',24,'white')
+roles_now=[0]*16
+if (root/'grid-preview.txt').exists():roles_now=list(map(int,(root/'grid-preview.txt').read_text().split()))[:16]
+for row,(label,col) in enumerate(roles):
+    center(d,(73,53+row*37),label,22,'white')
+for col in range(16):
+    x=142+54*col;center(d,(x+25,19),str(col+1),22,'white')
+    for role in range(8):
+        preview.alpha_composite(Image.open(skins/f'grid{role}_{"on" if role==roles_now[col] else "off"}.png'),(x,36+role*37))
+preview_compact(preview,riff_knobs);preview_buttons(preview,riff_buttons)
+center(d,(77,458),'PLAY STEP',22,'white');center(d,(77,484),'0',23,(189,233,255))
+center(d,(936,520),'MIDI EXPORT',22,'white');center(d,(936,548),'Ready',22,(189,233,255))
+center(d,(508,592),'F3 SONG: PROGRESSION / SECTION / STYLE',23,'white')
 preview.save(root/'GUI-riff-preview.png')
+preview=song_bg.convert('RGBA');d=ImageDraw.Draw(preview);preview_compact(preview,song_knobs);preview_buttons(preview,song_buttons)
+center(d,(540,522),'MIDI EXPORT',22,'white');center(d,(540,550),'Ready',22,(189,233,255))
+center(d,(508,593),'SONG ON: PLAY PARTS 1-8 IN ORDER',23,'white')
+preview.save(root/'GUI-song-preview.png')

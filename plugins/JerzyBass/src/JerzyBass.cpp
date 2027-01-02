@@ -6,6 +6,7 @@
 #include <cstring>
 #include <vector>
 #include "RiffEngine.h"
+#include "StepGrid.h"
 #include <thread>
 #include <atomic>
 #include <chrono>
@@ -13,7 +14,7 @@
 
 class JerzyBass final : public mpc::Plugin {
     enum P { Volume, Model, Art, Position, Pickup, Tone, Sustain, Release, Noise,
-             Slide, Bend, Drive, Comp, Cab, Low, High, AmpOn, CompOn, CabOn, Legato, Morph, PeakL, PeakR, Ch1, Ch2, Ch3, Ch4, Ch5, Ch6, Ch7, Ch8, Section, Style, Bars, Density, Complexity, Swing, Human, Octave, Dynamics, Passing, Variation, RiffArt, LocalBpm, PlayMode, Loop, NewRiff, Export, ExportStatus, Count };
+             Slide, Bend, Drive, Comp, Cab, Low, High, AmpOn, CompOn, CabOn, Legato, Morph, PeakL, PeakR, Ch1, Ch2, Ch3, Ch4, Ch5, Ch6, Ch7, Ch8, Section, Style, Bars, Density, Complexity, Swing, Human, Octave, Dynamics, Passing, Variation, RiffArt, LocalBpm, PlayMode, Loop, NewRiff, Export, ExportStatus, EditBar, EditStep, EditPitch, EditVel, EditGate, EditShift, EditArt, ClearBar, ResetBar, CopyBar, PasteBar, SongMode, Song1, Song2, Song3, Song4, Song5, Song6, Song7, Song8, Step1, Step2, Step3, Step4, Step5, Step6, Step7, Step8, Step9, Step10, Step11, Step12, Step13, Step14, Step15, Step16, PlayPos, Count };
     static constexpr int V=8;
     static constexpr float pi=3.14159265358979323846f;
     struct Sample { int art=0,root=0,layer=0,rr=0; float tune=0; std::vector<int16_t> pcm; };
@@ -32,7 +33,51 @@ class JerzyBass final : public mpc::Plugin {
     uint32_t seed=1234567;
     int clock=0,meterClock=0; float meter=0;
     std::array<float,Count> p{};
-    jb::Pattern riff{},exportCopy{};
+    jb::Pattern riff{},exportCopy{},baseRiff{};
+    std::array<std::atomic<uint32_t>,jb::CELLS> edits{};
+    std::array<uint32_t,16> clipboard{};bool hasClipboard=false,editorReady=false;
+    int editSection=-1,editBar=-1,editStep=-1;
+    int lastClear=0,lastReset=0,lastCopy=0,lastPaste=0;
+    std::array<int,16> shown{};
+    std::array<int,5> shownDetail{};
+    jb::Cell getCell(int sec,int bar,int step) const {
+        auto c=jb::unpack(edits[jb::index(sec,bar,step)].load(std::memory_order_relaxed));
+        return c.valid?c:jb::cellFor(baseRiff,bar,step);
+    }
+    void putCell(int sec,int bar,int step,const jb::Cell& c){edits[jb::index(sec,bar,step)].store(jb::pack(c),std::memory_order_relaxed);}
+    void showDetail(int sec,int bar,int step){
+        auto c=getCell(sec,bar,step);shownDetail={c.note,c.vel,c.gate,c.shift,c.art+1};
+        for(int i=0;i<5;++i)set(EditPitch+i,shownDetail[i]);
+    }
+    void showEditor(const jb::Config& c,int bar,int step){
+        for(int i=0;i<16;++i){shown[i]=jb::roleFor(c,bar,getCell(c.section,bar,i));set(Step1+i,shown[i]);}
+        showDetail(c.section,bar,step);
+        editSection=c.section;editBar=bar;editStep=step;editorReady=true;
+    }
+    bool editGrid(const jb::Config& c,bool regenerated){
+        int bar=std::clamp(int(p[EditBar])-1,0,15),step=std::clamp(int(p[EditStep])-1,0,15);
+        bool newPage=!editorReady||regenerated||editSection!=c.section||editBar!=bar;
+        bool dirty=false;
+        if(!newPage){
+            for(int i=0;i<16;++i)if(int(p[Step1+i])!=shown[i]){
+                int role=int(p[Step1+i]);auto cell=getCell(c.section,bar,i);
+                cell.note=jb::pitchForRole(c,bar,role);if(role==6){cell.vel=53;cell.gate=25;cell.art=4;}else if(cell.art==4&&cell.vel<=65){cell.art=-1;cell.vel=90;cell.gate=70;}
+                putCell(c.section,bar,i,cell);step=i;set(EditStep,i+1);dirty=true;
+            }
+            if(step==editStep&&!dirty){
+                bool detail=false;for(int j=0;j<5;++j)if(int(p[EditPitch+j])!=shownDetail[j])detail=true;
+                if(detail){jb::Cell cell{int(p[EditPitch])?std::clamp(int(p[EditPitch]),28,64):0,int(p[EditVel]),int(p[EditGate]),int(p[EditShift]),int(p[EditArt])-1,true};putCell(c.section,bar,step,cell);dirty=true;}
+            }
+        }
+        auto trigger=[&](int param,int& last){int v=int(p[param]);bool x=v!=last;last=v;return x;};
+        if(trigger(ClearBar,lastClear)){for(int i=0;i<16;++i)putCell(c.section,bar,i,jb::Cell{});dirty=true;}
+        if(trigger(ResetBar,lastReset)){for(int i=0;i<16;++i)edits[jb::index(c.section,bar,i)].store(0);dirty=true;}
+        if(trigger(CopyBar,lastCopy)){for(int i=0;i<16;++i)clipboard[i]=jb::pack(getCell(c.section,bar,i));hasClipboard=true;}
+        if(trigger(PasteBar,lastPaste)&&hasClipboard){for(int i=0;i<16;++i)edits[jb::index(c.section,bar,i)].store(clipboard[i]);dirty=true;}
+        if(newPage||dirty||step!=editStep)showEditor(c,bar,step);
+        return dirty;
+    }
+
     std::array<float,Count> prior{};
     bool riffReady=false,riffActive=false,riffFinished=false,riffInhibit=false;
     int riffIndex=0,oldMode=0,lastNew=0,lastExport=0,oldStatus=0;
@@ -74,8 +119,20 @@ class JerzyBass final : public mpc::Plugin {
         if(int(p[NewRiff])!=lastNew){lastNew=int(p[NewRiff]);p[Variation]=1+(int(p[Variation])%128);set(Variation,p[Variation]);changed=true;}
         for(int j=Ch1;j<=Passing;++j)if(p[j]!=prior[j])changed=true;
         if(p[Variation]!=prior[Variation])changed=true;
+        bool arrangement=p[SongMode]!=prior[SongMode];for(int j=Song1;j<=Song8;++j)if(p[j]!=prior[j])arrangement=true;
         prior=p;
-        if(changed){riff=jb::generate(config());riffReady=true;seek(0);expected=-1;riffFinished=false;riffInhibit=false;}
+        auto c=config();
+        if(changed)baseRiff=jb::generate(c);
+        bool edited=editGrid(c,changed);
+        if(changed||edited||arrangement){
+            if(p[SongMode]){std::array<int,8> order{};for(int j=0;j<8;++j)order[j]=int(p[Song1+j]);riff=jb::song(order,c,edits);}
+            else riff=jb::apply(baseRiff,c,edits);
+            riffReady=true;
+            // Editing stays in time; generation or song structure change starts at current sync location.
+            double old=phase;seek(edited&&!changed&&!arrangement?std::fmod(old,double(riff.ticks)):0.);
+            if(changed||arrangement)expected=-1;
+            riffFinished=false;riffInhibit=false;
+        }
         double bpm=ctx.transport.tempoValid&&std::isfinite(ctx.transport.bpm)?std::clamp(ctx.transport.bpm,30.,300.):p[LocalBpm];
         int es=exportState.load(std::memory_order_acquire);
         if(es!=oldStatus){oldStatus=es;set(ExportStatus,es==1||es==2?1:es==3?2:es==4?3:0);}
@@ -111,21 +168,21 @@ class JerzyBass final : public mpc::Plugin {
         }
         if(offTick>=0&&phase+1.e-7>=offTick)releaseRiff();
         while(riffIndex<riff.count&&riff.notes[riffIndex].tick<=phase+1.e-7){
-            const auto& n=riff.notes[riffIndex++];releaseRiff();start(n.note,0,n.vel,true,int(p[RiffArt]));offTick=n.tick+n.length;
+            const auto& n=riff.notes[riffIndex++];releaseRiff();start(n.note,0,n.vel,true,n.art>=0?n.art:int(p[RiffArt]));offTick=n.tick+n.length;
         }
         phase+=tickStep;
     }
     static mpc::PluginInfo info() {
         mpc::PluginInfo i;
-        i.name="Jerzy Bass 0.3.0"; i.vendor="Jerzy Audio";
+        i.name="Jerzy Bass 0.4.0"; i.vendor="Jerzy Audio";
         i.uniqueId=MPC_FOURCC('J','B','a','1');
-        i.version=300; i.isInstrument=true; i.numInputs=0; i.numOutputs=2; return i;
+        i.version=400; i.isInstrument=true; i.numInputs=0; i.numOutputs=2; return i;
     }
     static float pole(float hz,float rate) { return 1-std::exp(-2*pi*hz/rate); }
     bool loadBank() {
         std::vector<uint8_t> data;
         bank.clear();
-        if(!mpc::readFile(mpc::contentPath("BassBank.bin"),data)||data.size()<8||data.size()>100000000||std::memcmp(data.data(),"JBB2",4))return false;
+        if(!mpc::readFile(mpc::contentPath("BassBank.bin"),data)||data.size()<8||data.size()>160000000||std::memcmp(data.data(),"JBB2",4))return false;
         size_t pos=4;
         auto get32=[&](){uint32_t x=0;for(int k=0;k<4;++k)x|=uint32_t(data[pos++])<<(8*k);return x;};
         auto n=get32(); if(n<25||n>500)return false;
@@ -164,17 +221,17 @@ class JerzyBass final : public mpc::Plugin {
         bool overlap=false;for(const auto& o:voices)if(&o!=&v&&o.note>=0&&o.ch==ch&&o.held&&o.generated==generated)overlap=true;
         v.pitch=hasPitch[ch]&&p[Slide]>0&&(!p[Legato]||overlap)?lastPitch[ch]:v.base+bend[ch]*p[Bend];
         lastPitch[ch]=v.base;hasPitch[ch]=true;
-        v.art=technique<0?int(p[Art]):technique;float vel=velocity/127.f;int layer=velocity<=50?0:velocity<=110?1:2;
-        int rr=int(seed++&1);
+        v.art=technique<0?int(p[Art]):technique;float vel=velocity/127.f;int layer=velocity<=48?0:velocity<=96?1:2;
+        int rr=int(seed++&3);
         int model=int(p[Model]);int art=v.art==0||v.art==4?(model==1?0:5):1;
         v.sample=select(art,note,art==5?layer:1,rr);
         if(!v.sample){v.note=-1;return;}
         v.noise=select(v.art==2||v.art==3?6:v.art==4?7:8,36,1,rr);
-        v.amp=.48f*std::pow(vel,1.5f);
-        v.noiseGain=p[Noise]*std::pow(vel,1.7f)*(v.art==2?.27f:v.art==3?.22f:v.art==4?.10f:.025f);
-        float hz=(650+9500*vel*vel)*(.75f+.45f*p[Position]+.45f*p[Pickup])*(model==2?.70f:model==1?1.12f:1.f);
+        v.amp=.48f*std::pow(vel,1.32f);
+        v.noiseGain=p[Noise]*std::pow(vel,1.7f)*(v.art==2?.27f:v.art==3?.22f:v.art==4?.10f:.014f);
+        float hz=(2200+10500*vel)*(.35f+.95f*p[Position]+.45f*p[Pickup])*(model==2?.70f:model==1?1.12f:1.f);
         v.bright=pole(std::min(hz,sr*.4f),sr);
-        float life=v.art==4?.060f+.09f*p[Sustain]:.34f+4.f*p[Sustain];
+        float life=v.art==4?.060f+.09f*p[Sustain]:1.1f+7.f*p[Sustain];
         v.damp=std::exp(-1/(sr*life));
         v.step=44100.f/sr*std::exp2((v.pitch-v.sample->tune)/12);
     }
@@ -234,6 +291,19 @@ public:
         auto gen=boolParam("riff_new","Generate",false);gen.automatable=false;addParam(gen);
         auto ex=boolParam("riff_export","Export MIDI",false);ex.automatable=false;addParam(ex);
         auto st=choiceParam("export_status","MIDI Export",{"Ready","Saving","Saved","Error"},0);st.automatable=false;addParam(st);
+        addParam(intParam("edit_bar","Edit Bar",1,16,1));
+        addParam(intParam("edit_step","Edit Step",1,16,1));
+        addParam(intParam("edit_pitch","MIDI Note",0,64,33));
+        addParam(intParam("edit_velocity","Velocity",1,127,90));
+        addParam(intParam("edit_gate","Gate",1,100,70,"%"));
+        addParam(intParam("edit_shift","Offset",-24,94,0,"ticks"));
+        addParam(choiceParam("edit_art","Step Art",{"Global","Finger","Pick","Slap","Pop","Mute"},0));
+        for(auto pair:std::array<std::pair<const char*,const char*>,4>{{{"clear_bar","Clear Bar"},{"reset_bar","Reset Bar"},{"copy_bar","Copy Bar"},{"paste_bar","Paste Bar"}}}){auto q=boolParam(pair.first,pair.second,false);q.automatable=false;addParam(q);}
+        addParam(boolParam("song_mode","Song Mode",false));
+        for(int i=0;i<8;++i){auto id="song_"+std::to_string(i+1),n="Part "+std::to_string(i+1);addParam(choiceParam(id.c_str(),n.c_str(),{"--","Intro","Verse","Chorus","Bridge","Outro"},std::array<int,8>{1,2,3,2,3,5,0,0}[i]));}
+        for(int i=0;i<16;++i){auto id="grid_"+std::to_string(i+1),n="Step "+std::to_string(i+1);auto q=choiceParam(id.c_str(),n.c_str(),{"Rest","Root","Third","Fifth","Seventh","Octave","Ghost","Passing"},0);q.automatable=false;addParam(q);}
+        auto playpos=intParam("play_position","Playing Step",0,16,0);playpos.automatable=false;addParam(playpos);
+        for(auto& e:edits)e.store(0);
         addProgram("Round Finger",{.75f,0,0,.52f,.2f,.65f,.65f,95,.3f,0,2,.1f,.12f,1,0,0,1,1,1,0,0,0,0});
         addProgram("Rock Pick",{.75f,1,1,.28f,.42f,.83f,.65f,80,.5f,0,2,.27f,.15f,2,1,2,1,1,1,0,0,0,0});
         addProgram("Funk Slap",{.72f,1,2,.3f,.33f,.92f,.65f,75,.7f,0,2,.05f,.12f,0,2,2,1,1,1,0,0,0,0});
@@ -241,9 +311,16 @@ public:
         addProgram("Palm Mute",{.8f,0,4,.28f,.2f,.48f,.25f,45,.4f,0,2,.12f,.25f,1,1,-1,1,1,1,0,0,0,0});
         addProgram("Fretless Glide",{.75f,2,0,.55f,.13f,.64f,.8f,140,.22f,65,2,.05f,.2f,0,0,0,1,1,1,0,0,0,0});
     }
+    void saveExtraState(std::vector<uint8_t>& out) override {
+        out.insert(out.end(),{'J','G','R','1'});for(auto& x:edits){uint32_t v=x.load(std::memory_order_relaxed);for(int k=0;k<4;++k)out.push_back(uint8_t(v>>(8*k)));}
+    }
+    void loadExtraState(const uint8_t* d,size_t size) override {
+        if(size!=4+4*jb::CELLS||std::memcmp(d,"JGR1",4))return;
+        for(int i=0;i<jb::CELLS;++i){uint32_t x=0;for(int k=0;k<4;++k)x|=uint32_t(d[4+i*4+k])<<(8*k);edits[i].store(x,std::memory_order_relaxed);}
+    }
     ~JerzyBass() override {workerStop.store(true,std::memory_order_release);if(worker.joinable())worker.join();}
     void prepare(double rate,int) override {if(!worker.joinable()){exportDir=mpc::contentFolder();try{worker=std::thread([this]{exportWorker();});}catch(...){exportState.store(4);}}sr=(float)std::clamp(rate,8000.,192000.);reset();if(!loadBank())std::fprintf(stderr,"Jerzy Bass: missing or invalid BassBank.bin\n");}
-    void reset() override {voices={};seed=1234567;bend={};lastPitch={};sustainPedal={};hasPitch={};clock=meterClock=0;meter=0;toneLP=cabLP=bassLP=highLP=dc=compEnv=0;master=get(Volume);riffReady=false;riffActive=false;riffFinished=false;riffInhibit=false;previousHost=false;oldMode=getInt(PlayMode);lastNew=getInt(NewRiff);lastExport=getInt(Export);expected=-1;phase=0;offTick=-1;}
+    void reset() override {voices={};seed=1234567;bend={};lastPitch={};sustainPedal={};hasPitch={};clock=meterClock=0;meter=0;toneLP=cabLP=bassLP=highLP=dc=compEnv=0;master=get(Volume);riffReady=false;riffActive=false;riffFinished=false;riffInhibit=false;previousHost=false;oldMode=getInt(PlayMode);lastNew=getInt(NewRiff);lastExport=getInt(Export);expected=-1;phase=0;offTick=-1;editorReady=false;lastClear=getInt(ClearBar);lastReset=getInt(ResetBar);lastCopy=getInt(CopyBar);lastPaste=getInt(PasteBar);}
     void process(mpc::ProcessContext& ctx) override {
         for(int k=0;k<Count;++k)p[k]=get(k);
         double tickStep=prepareRiff(ctx);
@@ -288,7 +365,7 @@ public:
             for(int c=0;c<ctx.numOutputs;++c)ctx.outputs[c][i]=x;
         }
         meterClock+=ctx.numFrames;
-        if(meterClock>=sr*.075f){meterClock=0;set(PeakL,meter);set(PeakR,meter);}
+        if(meterClock>=sr*.075f){meterClock=0;set(PeakL,meter);set(PeakR,meter);set(PlayPos,riffActive?1+(int(phase)/120)%16:0);}
     }
 };
 MPC_PLUGIN_ENTRY(JerzyBass)
