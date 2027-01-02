@@ -20,7 +20,7 @@ defs=data['componentDefinitions']['localComponentDefinitions']
 tabs=data['tabs']
 maps=json.loads((root/'Q-Links.json').read_text())['Screen Mode Q-Links']['map']
 assert [t['tabName'] for t in tabs]==['DRUMS','SAMPLE','MULTI','SEQ','FX','MIX']
-assert len(maps)==6 and len(params)==696
+assert len(maps)==6 and len(params)==702
 assert params[73]['choices']==['BD','SD','LT','HT','CH','OH','RS','CP','SP1','SP2','MULTI']
 assert params[76]['name']=='BD 1' and params[251]['name']=='MULTI 16'
 template=tabs[0]['componentDefinition']['componentsData'][0]
@@ -71,7 +71,7 @@ def add(kind,i,x,y,w,h,title,n,count,sel,v):
  else:
   value=kind=='value'
   obj=copy.deepcopy(definition('knobUniMenu' if params[i]['choices'] else 'knobUni'))
-  if i==533 or 674<=i<=677:obj['ignoreMousePresses']=True
+  if i in (533,700,701) or 674<=i<=677:obj['ignoreMousePresses']=True
   for c in obj['componentsData']:
    d=c['componentData'];a=d['data']
    rect=f'0 0 {w} {h}'

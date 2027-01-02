@@ -74,7 +74,9 @@ def items(p):
   for j,(i,title) in enumerate([(670,'SONG'),(671,'LOOP'),(672,'SWITCH'),(673,'LENGTH'),(674,'POS'),(677,'PASS'),(675,'NOW'),(676,'NEXT')]):
    yield ('key' if j<2 else 'value',i,880+198*(j%2),96*(j//2),196,96,title,1,1,-1,0)
   for j,(i,title) in enumerate([(1,'PATTERN'),(71,'MOTION'),(290,'PAD MODE'),(291,'SLOT'),(319,'LOAD'),(318,'SAVE'),(1,'BACK SEQ')]):
-   yield ('value' if j in (2,3) else 'key',i,5+182*j,389,179,96,title,1,1,-1,0)
+   yield ('value' if j in (2,3) else 'key',i,5+182*j,385,179,55,title,1,1,-1,0)
+  for j,(i,title) in enumerate([(696,'BANK'),(697,'TRACK'),(698,'OPEN'),(699,'STORE D'),(700,'STATUS'),(701,'BPM')]):
+   yield ('key' if j in (2,3) else 'value',i,5+212*j,441,208,56,title,1,1,-1,0)
   for j in range(16):yield ('key',678+j,1+j*80,514,78,111,str(j+1),1,1,-1,0)
   return
  for j,i in enumerate(side[p]):

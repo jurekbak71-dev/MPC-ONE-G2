@@ -46,6 +46,11 @@ jobs:
           g++ -std=c++17 -Isdk/framework -O2 "$P/../tests/drums.cpp" "$P/rgb.cpp" -pthread -o drumgen
           ./drumgen 0
           python3 -c 'import struct;open("dist/jerzy-drumlog/Acoustic.jds","wb").write(struct.pack("<f",108)+open("drums/beat0","rb").read())'
+          mkdir -p factory "$D/Content/Songs"
+          g++ -std=c++17 -O2 -Isdk/framework "$P/../tests/factory.cpp" "$P/../launcher/rgb.cpp" -pthread -o builder
+          for i in {0..29}; do ./builder "$i" "$D/Content/Songs"; done > factory/list
+          g++ -std=c++17 -O1 -Isdk/framework "$P/../tests/library.cpp" "$P/../launcher/rgb.cpp" -pthread -o library-test
+          (cd "$D" && ../../library-test)
           chmod +x "$D/start.sh"
           python3 - <<'PY'
           from PIL import Image,ImageDraw
@@ -64,8 +69,8 @@ jobs:
           (cd "$D" && SDL_VIDEODRIVER=dummy DRUMLOG_SMOKE=1 DRUMLOG_ALSA_DEVICE=null timeout 10 /bin/sh ./start.sh) || { cat "$D/drumlog.log"; exit 1; }
           cat "$D/drumlog.log" && rm "$D/drumlog.log"
           sh -n "$D/start.sh"
-          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.10.1-EXPERIMENTAL.zip jerzy-drumlog)
+          (cd dist && zip -r Jerzy-Drumlog-Launcher-v0.11.0-EXPERIMENTAL.zip jerzy-drumlog)
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Launcher-v0.10.1-HARDWARE-UNTESTED
+          name: Jerzy-Drumlog-Launcher-v0.11.0-HARDWARE-UNTESTED
           path: dist/*.zip

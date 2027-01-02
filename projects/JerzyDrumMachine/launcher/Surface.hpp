@@ -40,7 +40,10 @@ struct Surface {
   if(page<6)instrument.selectCtrlPage(page);
   if(instrument.armed==3)for(int j=0;j<count;j++)
    if(events[j].isNoteOn()&&instrument.mapping.index(events[j].note())==14)save=true;
+  int prior=instrument.getInt(700);
   instrument.process(c);count=0;
+  if(instrument.tempoLoaded){bpm=instrument.tempoLoaded;instrument.tempoLoaded=0;instrument.set(1,0);}
+  if(instrument.getInt(700)!=prior)dirty=true;
   if(instrument.finished&&playing){playing=false;instrument.set(1,0);dirty=true;}
   if(learn>=0&&!instrument.getBool(529)&&instrument.mapping.layout==2&&!instrument.mapping.save())status="MAP ERROR";
   if(save){save=false;status=e.patterns.writeFile("Patterns.jdp")?"SAVED":"DISK ERROR";}
@@ -100,7 +103,7 @@ struct Surface {
      on|=instrument.pulse[(c.y-80)/96*2+(c.x-880)/198]>0;
     blit(c.x,c.y,c.w,c.h,on?c.on:c.off);
     if(c.value){
-     text(c.x+6,c.y+(c.h==56?-1:12),c.w-12,c.title,0x141820);
+     text(c.x+6,c.y+(c.h<=56?-1:12),c.w-12,c.title,0x141820);
      text(c.x+6,c.y+c.h/2-4,c.w-12,label(i),0x00492c);
     }
    }else{
@@ -141,12 +144,12 @@ struct Surface {
   }
   if(y>=710&&x<200){bpm=std::clamp(bpm+(x<100?-1:1),20.f,300.f);return;}
   for(auto& c:cells)if(visible(c)&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<c.y+c.h){
-   int i=c.id;if(i==533||(i>=674&&i<=677))return;
+   int i=c.id;if(i==533||i==700||i==701||(i>=674&&i<=677))return;
    if(page==3&&x>=1017&&x<1136&&c.y==465){
     if(instrument.armed>=0)instrument.put(607+instrument.armed,0);
     page=6;return;
    }
-   if(page==6&&c.y==469&&x>=1097){page=3;return;}
+   if(page==6&&c.y==465&&x>=1097){page=3;return;}
    if(c.total>1)instrument.set(i,c.n);
    else if(c.value&&i>=641){drag=i;origin=y;base=instrument.getNormalised(i);}
    else if(c.value)instrument.stepControl(i,1);

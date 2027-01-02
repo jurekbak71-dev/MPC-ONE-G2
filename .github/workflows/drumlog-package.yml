@@ -35,7 +35,7 @@ jobs:
           g++ -std=c++17 -O2 -Isdk/framework "$P/tests/song.cpp" -o song-test
           ./song-test
           sdk/.sdk-tools/host_sim "$P"/plugin/build/native/*.so test --playing --notes 36,44,45,46,60
-          D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.10.1"
+          D="$P/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.11.0"
           .venv/bin/python "$P/content.py" "$D/Content"
           g++ -std=c++17 -Isdk/framework -O2 "$P/tests/rock.cpp" "$P/launcher/rgb.cpp" -pthread -o rock
           ln -s sdk/.sdk-tools/host_sim host
@@ -46,6 +46,13 @@ jobs:
           g++ -std=c++17 -Isdk/framework -O2 "$P/tests/drums.cpp" "$P/launcher/rgb.cpp" -pthread -o drumgen
           for i in 0 1 2 3; do ./drumgen "$i"; done
           python3 "$P/drumspack.py" "$D" "$P"/plugin/build/native/*.so
+          mkdir -p factory "$D/Content/Songs"
+          g++ -std=c++17 -O2 -Isdk/framework "$P/tests/factory.cpp" "$P/launcher/rgb.cpp" -pthread -o builder
+          for i in {0..29}; do ./builder "$i" "$D/Content/Songs"; done > factory/list
+          g++ -std=c++17 -O1 -Isdk/framework "$P/tests/library.cpp" "$P/launcher/rgb.cpp" -pthread -o library-test
+          TEST_EXE="$PWD/library-test"
+          (cd "$D" && "$TEST_EXE")
+          python3 "$P/bankpack.py" "$D" "$P"/plugin/build/native/*.so
           cp "$P/plugin/assets/"*.png "$D/Plugin Skins/"
           .venv/bin/python "$P/plugin/finish_skin.py" "$D/Plugin Skins" "$P/plugin/build/params.json"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -Isdk/framework sdk/tools/host-sim/host_sim.cpp -ldl -o host64
@@ -61,10 +68,10 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, pathlib
-          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.10.1')
+          root=pathlib.Path('projects/JerzyDrumMachine/plugin/build/Jerzy Audio - VST - Jerzy Drumlog Plugin v0.11.0')
           for arch in ('arm32','arm64'):
               params=json.loads(pathlib.Path(arch+'.json').read_text())
-              assert len(params['params'])==696
+              assert len(params['params'])==702
           m=json.loads((root/'plugin.json').read_text())
           for key in ('file32','file64'):
               p=root/m[key]
@@ -74,16 +81,16 @@ jobs:
           for name in ('SP1','SP2','USER'):
               assert (root/'Content'/(name+'.wav')).read_bytes()[:4]==b'RIFF'
           import zipfile
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.10.1.zip','w',zipfile.ZIP_DEFLATED) as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.11.0.zip','w',zipfile.ZIP_DEFLATED) as z:
               for f in root.rglob('*'):
                   if f.is_file():
                       z.write(f,'VST2 Plugins/'+str(f.relative_to(root.parent)))
               z.write('sdk/LICENSE','LICENSE-inMusic.txt')
-          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.10.1.zip') as z:
+          with zipfile.ZipFile('Jerzy-Drumlog-Plugin-v0.11.0.zip') as z:
               assert z.testzip() is None
               assert 'VST2 Plugins/'+root.name+'/plugin.json' in z.namelist()
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Drumlog-Plugin-v0.10.1-HARDWARE-UNTESTED
-          path: Jerzy-Drumlog-Plugin-v0.10.1.zip
+          name: Jerzy-Drumlog-Plugin-v0.11.0-HARDWARE-UNTESTED
+          path: Jerzy-Drumlog-Plugin-v0.11.0.zip

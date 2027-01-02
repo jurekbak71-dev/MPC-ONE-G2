@@ -10,9 +10,9 @@ m=json.load(open(target/'plugin.json' if len(sys.argv)>1 else 'plugin/plugin.jso
 for i,n in enumerate(['Iron Road 112','Black Engine 142','Broken Clock 105','Desert Storm 92']):
  raw=pl.Path('Rock%d.jds'%(i+1)).read_bytes()[4:]
  name=target/'Presets'/(p.file_stem(i+1,'Drumlog','Rock',n,3)+'.xpl')
- name.write_text(p.xpl_text(m,uid,p.fingerprint(m,d),n,p.fxb_wrap(raw,uid,1001,1)))
+ name.write_text(p.xpl_text(m,uid,p.fingerprint(m,d),n,p.fxb_wrap(raw,uid,1100,1)))
  v=p.fxb_unwrap(p.read_xpl(str(name))['state'])[3];assert raw==v
  vals=subprocess.check_output(['./host',lib,'state'],input=b'READ '+base64.b64encode(v)+b'\n').decode().split()
- assert len(vals)==697 and float(vals[671])==1 and float(vals[674])==8
+ assert len(vals)==703 and float(vals[671])==1 and float(vals[674])==8
  pl.Path('song%d'%i).write_bytes(v)
 rep=p.Report();p.check_folder(str(target),m,rep,d);assert not rep.errors

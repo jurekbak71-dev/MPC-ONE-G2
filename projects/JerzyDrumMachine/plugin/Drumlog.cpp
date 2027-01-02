@@ -4,6 +4,7 @@
 #include "../core/PadOutput.hpp"
 #endif
 #include "mpc_plugin.h"
+#include "../core/SongDisk.hpp"
 #include "../core/LaneGroups.hpp"
 #include "../core/FactoryPattern.hpp"
 class Drumlog final: public mpc::Plugin {
@@ -37,9 +38,10 @@ public:
 #include "Live.hpp"
 #include "Performance.hpp"
 #include "Song.hpp"
+#include "Library.hpp"
  static mpc::PluginInfo info(){
-  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.10.1";i.vendor="Jerzy Audio";
-  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=1001;i.isInstrument=true;
+  mpc::PluginInfo i;i.name="Jerzy Drumlog Plugin v0.11.0";i.vendor="Jerzy Audio";
+  i.uniqueId=MPC_FOURCC('J','D','L','1');i.version=1100;i.isInstrument=true;
   i.numInputs=0;i.numOutputs=2;return i;
  }
 public:
@@ -134,7 +136,7 @@ public:
    addParam(mpc::boolParam(("solo"+id).c_str(),(label+" Solo").c_str(),false));
   }
   initEdit();initLive();initPerformance();initGroove();initSong();
-  addParam(mpc::boolParam("acousticKit","Acoustic",false));
+  addParam(mpc::boolParam("acousticKit","Acoustic",false));initLibrary();
  }
  bool formatValue(int index,float value,std::string& out)override{
   if(index>=Dynamic&&index<Dynamic+9){
@@ -180,6 +182,7 @@ public:
  }
  void reset() override {
   engine.stop();playing=false;clearSong();rgb.held=0;
+  confirmTrack=-1;cancelled=true;put(FetchTrack,0);put(StoreTrack,0);
   if(restore.exchange(false)){
    resumeState=true;
    if(restoringBank){
@@ -203,6 +206,7 @@ public:
   }
  }
  void process(mpc::ProcessContext& c) override {
+  libraryBlock(c);
   for(int t=0;t<11;t++)for(int k=0;k<16;k++)
    engine.sequencer.track[t].pattern[k].on=getBool(firstStep+t*16+k);
   if(engine.acoustic.enabled!=getBool(695)){
