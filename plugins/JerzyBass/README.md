@@ -1,4 +1,4 @@
-# Jerzy Bass 0.2.0
+# Jerzy Bass 0.3.0
 Multisampled bass instrument for MPC. The modal oscillator engine of 0.1.0 is replaced by a 58-record sample bank.
 - 25 Yamaha RBX finger/pick notes (FreePats YR); 27 Karoryfer Swagbass finger notes across 3 actual velocity layers and 2 round-robin repetitions on two roots; 6 real recorded string/muted percussion sounds. Both collections CC0, exact sources and credits in Content/Sample-Licenses.txt.
 - 8 voices, cubic interpolation, pitch correction measured from samples, velocity-dependent amplitude and spectrum, sample articulation and natural envelope; no oscillator or synthetic noise in normal playback.
@@ -10,3 +10,13 @@ Multisampled bass instrument for MPC. The modal oscillator engine of 0.1.0 is re
 - tests/audition.cpp and tests/performance.cpp validate audio and MIDI; tests/riffs.cpp renders original rock, funk, finger and velocity demonstrations.
 - Actual hardware and subjective realism not verified. Pitched slap/pop and more velocity/round-robin samples for all articulations remain future work.
 - Install only a successful target artifact: place its exact manufacturer/name folder as direct child of the drive root's VST2 Plugins folder; enable External Plugin Support on MPC OS 3.11.
+
+## 0.3.0 — Bass Riff Generator
+F1 BASS stays unchanged (original parameter IDs and indices, presets only affect instrument sound). F2 RIFF:
+- 8 chord slots (choose -- for unused, major/minor/7/m7/maj7/dim/sus4 in 12 roots); one chord per 4/4 bar, used slots repeat over 1–16 bars.
+- Intro / Verse / Chorus / Bridge / Outro control density, phrasing and accents; Rock, Funk, Blues, Pop, Metal, Reggae, Jazz rhythm templates with generative chord tones, passing notes, octave, swing, humanisation, dynamics, density and variation.
+- 16 Q-Links on RIFF page: chord slots 1–8, section, style, bars, density, complexity, swing, humanize, register. Other knobs via touch: dynamics, passing, variation, riff articulation and fallback BPM.
+- GENERATE toggles a trigger, advances the persistent Variation seed; changing settings immediately regenerates. 128 deterministic variations. No chord text keyboard: select chord names with the knobs. One chord per bar, 4/4.
+- STOP / PREVIEW / SYNC. Preview runs locally using host tempo when valid, otherwise Local BPM. Sync requires host playing and valid PPQ; transport stop/seek handled. LOOP toggles one-shot vs repeat. Synth voices retain normal instrument playback. 
+- EXPORT MIDI queues the exact current riff on a background worker; standard format-0 MIDI, 480 PPQ, tempo and 4/4 metadata, balanced note on/off events and end-of-track at pattern length. File created in installed plugin Content/ as Jerzy-Bass-Riff-<timestamp>.mid. Status Ready/Saving/Saved/Error. Export requires writable plugin location and audio callback running (preview or host). Import MIDI via MPC Browser/Load; physical MPC import and file permissions not yet tested. MPC SDK explicitly states host ignores plugin MIDI output. No automatic insertion into sequence, no track/clip routing claim. Articulation parameter stays per-instrument; MIDI file stores pitches, durations, velocity, not individual proprietary articulation metadata.
+- Original DSP and sound bank unchanged. Generator runs in audio thread without allocation; disk writes only on worker. Tests in tests/riff_generator.cpp.

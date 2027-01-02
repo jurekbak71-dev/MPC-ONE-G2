@@ -35,14 +35,20 @@ jobs:
           cd plugins/JerzyBass
           export MPC_PLUGIN_FOLDER="$PWD"
           mkdir -p build
-          g++ -std=c++17 -O2 -shared -fPIC -I"$SDK/framework" src/JerzyBass.cpp -Wl,--version-script="$SDK/tools/exports.map" -o build/bass.so
+          g++ -std=c++17 -O2 -pthread -shared -fPIC -I"$SDK/framework" src/JerzyBass.cpp -Wl,--version-script="$SDK/tools/exports.map" -o build/bass.so
           g++ -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host
           build/host build/bass.so describe > parameters.json
           build/host build/bass.so test --playing --notes 28,33,40,45 | tee build/native.log
-          g++ -std=c++17 -O2 -I"$SDK/framework" tests/audition.cpp -o build/audition
+          g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/audition.cpp -o build/audition
           build/audition | tee build/dsp.log
-          g++ -std=c++17 -O2 -I"$SDK/framework" tests/performance.cpp -o build/performance
+          g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/performance.cpp -o build/performance
           build/performance | tee build/performance.log
+          g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/riff_generator.cpp -o build/riff_generator
+          mkdir -p build/riff-test/Content
+          cp Content/BassBank.bin build/riff-test/Content/
+          MPC_PLUGIN_FOLDER="$PWD/build/riff-test" build/riff_generator | tee build/riff.log
+          # Never package exports accidentally triggered by host's random parameter sweep.
+          rm -f Content/Jerzy-Bass-Riff-*.mid
           python3 make_skin.py "$SDK"
       - name: ARM32 and ARM64 official SDK build
         run: |
@@ -55,7 +61,7 @@ jobs:
           set -euo pipefail
           SDK="$(realpath ../mpc-sdk)"
           cd plugins/JerzyBass
-          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.2.0'
+          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.3.0'
           export MPC_PLUGIN_FOLDER="$(realpath "$DIR")"
           test -s "$MPC_PLUGIN_FOLDER/Content/BassBank.bin"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host64
@@ -64,10 +70,19 @@ jobs:
           qemu-arm -L /usr/arm-linux-gnueabihf build/host32 "$DIR/VST/jerzy-bass-arm32.so" describe > build/arm32-description.json
           qemu-aarch64 -L /usr/aarch64-linux-gnu build/host64 "$DIR/VST/jerzy-bass-arm64.so" test --notes 28,40 | tee build/arm64.log
           qemu-arm -L /usr/arm-linux-gnueabihf build/host32 "$DIR/VST/jerzy-bass-arm32.so" test --notes 28,40 | tee build/arm32.log
+          aarch64-linux-gnu-g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/riff_generator.cpp -o build/riff64
+          mkdir -p build/riff-arm64/Content
+          cp Content/BassBank.bin build/riff-arm64/Content/
+          MPC_PLUGIN_FOLDER="$PWD/build/riff-arm64" qemu-aarch64 -L /usr/aarch64-linux-gnu build/riff64 | tee build/riff64.log
+          arm-linux-gnueabihf-g++ -std=c++17 -O2 -pthread -mfpu=neon -I"$SDK/framework" tests/riff_generator.cpp -o build/riff32
+          mkdir -p build/riff-arm32/Content
+          cp Content/BassBank.bin build/riff-arm32/Content/
+          MPC_PLUGIN_FOLDER="$PWD/build/riff-arm32" qemu-arm -L /usr/arm-linux-gnueabihf build/riff32 | tee build/riff32.log
+          rm -f "$DIR"/Content/Jerzy-Bass-Riff-*.mid
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Bass-0.2.0-MPC
-          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.2.0/'
+          name: Jerzy-Bass-0.3.0-MPC
+          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.3.0/'
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -77,3 +92,4 @@ jobs:
             plugins/JerzyBass/build/*.log
             plugins/JerzyBass/build/*description.json
             plugins/JerzyBass/GUI-preview.png
+            plugins/JerzyBass/GUI-riff-preview.png

@@ -108,11 +108,46 @@ children.extend([text('touch_name','TOUCH MORPH','10 553 245 45',24,20),entry('t
  text('R','R','675 422 31 27',23),image('meter_r','meter.png','711 422 280 27',22)])
 replace=[obj(('key',f'Parameter {p["index"]}'),('value',p['choices'])) for p in params if p['choices']]
 tab=obj(('version',1),('tabName','BASS'),('fnKeyIndex',0),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],children,'ff171e25')),('qlinkBoundsData',[f'{9+162*c} 7 153 469' for c in range(4)]))
-tui=obj(('pageData',obj(('version',1),('componentDefinitions',obj(('version',2),('importFiles',[]),('localComponentDefinitions',[obj(('key',n),('value',v)) for n,v in defs]))),('replacementStrings',replace),('info',obj(('version',1),('type','CompleteDescription'))),('tabs',[tab]))))
+# Riff page: 8 chord slots + 8 Q-Link controls, separate controls for audition/export.
+riff_ids=list(range(23,39))
+riff_bg=bg.copy(); rd=ImageDraw.Draw(riff_bg)
+rd.rounded_rectangle((662,4,1018,480),radius=11,fill=(25,32,38),outline=(174,114,65),width=2)
+for i in range(5):
+    x=672+172*(i%2);y=7+118*(i//2)
+    rd.rounded_rectangle((x,y,x+153,y+115),radius=8,outline=(77,86,94),width=1)
+rd.rounded_rectangle((4,486,1018,624),radius=11,fill=(31,38,44),outline=(174,114,65),width=2)
+riff_bg.save(skins/'riff_panel.png')
+riff_children=[image('riff_panel','riff_panel.png','0 0 1280 628')]
+riff_knobs=[]
+for i,pidx in enumerate(riff_ids):
+    x=9+162*(i%4);y=7+118*(i//4)
+    riff_knobs.append((pidx,x,y))
+for i,pidx in enumerate(range(39,44)):
+    riff_knobs.append((pidx,672+172*(i%2),7+118*(i//2)))
+for pidx,x,y in riff_knobs:
+    riff_children.append(entry(params[pidx]['id'],'dial',obj(('version',1),('handleName','Data')),f'{x} {y} 153 115','Yes','Show','Always',[('Data',f'Parameter {pidx}')]))
+riff_buttons=[
+ ('riff_stop','STOP',44,0,3,9,493,156,55),
+ ('riff_preview','PREVIEW',44,1,3,171,493,156,55),
+ ('riff_sync','SYNC',44,2,3,333,493,156,55),
+ ('riff_export','EXPORT MIDI',47,1,1,495,493,203,55),
+ ('riff_loop','LOOP',45,1,1,672,371,156,55),
+ ('riff_new','GENERATE',46,1,1,844,371,156,55)]
+for name,label,pidx,bid,n,x,y,w,h in riff_buttons:
+    for active in (False,True):button(name,label,w,h,active)
+    riff_children.append(entry(name,'Button',g.button_data(name+'_on.png',name+'_off.png',bid,n),f'{x} {y} {w} {h}','No','Show','Always',[('Data',f'Parameter {pidx}')]))
+riff_children.extend([text('chord_hint','1 CHORD / BAR','844 264 155 32',18),
+ text('chord_hint2','SKIP --','844 300 155 32',18),
+ text('export_status_name','MIDI EXPORT','710 492 292 27',21),
+ text('export_status','', '710 521 292 27',21,48,'Value'),
+ text('riff_hint','PREVIEW: LOCAL  /  SYNC: MPC TRANSPORT','10 557 990 45',24)])
+riff_tab=obj(('version',1),('tabName','RIFF'),('fnKeyIndex',1),('fnKeySubIndex',0),('componentDefinition',g.component_definition([],riff_children,'ff171e25')),('qlinkBoundsData',[f'{9+162*c} 7 153 469' for c in range(4)]))
+tui=obj(('pageData',obj(('version',1),('componentDefinitions',obj(('version',2),('importFiles',[]),('localComponentDefinitions',[obj(('key',n),('value',v)) for n,v in defs]))),('replacementStrings',replace),('info',obj(('version',1),('type','CompleteDescription'))),('tabs',[tab,riff_tab]))))
 qmap={g.slot_qlink(i//4,i%4):i for i in range(16)}
-ql=obj(('version',4),('info',obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',obj(('version',4),('map',[obj(('Tab',1),('SubTab',1),('Bank Direction','Column'),('Q-Links',obj(*[(f'Q-Link {q}',qmap[q]) for q in range(1,17)])))]))),('Program Mode Q-Links',obj(*[(f'Q-Link {i+1}',i) for i in range(16)])))
+rmap={g.slot_qlink(i//4,i%4):pidx for i,pidx in enumerate(riff_ids)}
+ql=obj(('version',4),('info',obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',obj(('version',4),('map',[obj(('Tab',1),('SubTab',1),('Bank Direction','Column'),('Q-Links',obj(*[(f'Q-Link {q}',qmap[q]) for q in range(1,17)]))),obj(('Tab',2),('SubTab',1),('Bank Direction','Column'),('Q-Links',obj(*[(f'Q-Link {q}',rmap[q]) for q in range(1,17)])))]))),('Program Mode Q-Links',obj(*[(f'Q-Link {i+1}',i) for i in range(16)])))
 (skins/'TUI.json').write_text(g.dump_json(tui)+'\n');(skins/'Q-Links.json').write_text(g.dump_json(ql)+'\n')
-print('Single page, 16 knobs, 8 radio pads, 4 switches, 1 morph, 2 meters; all controls within safe width 1025.')
+print('Two pages, separate 16-Q-Link mappings; BASS preserved, RIFF controls within safe width 1025.')
 # Static visual proof; not hardware screenshot
 preview=bg.convert('RGBA'); d=ImageDraw.Draw(preview)
 dial=Image.open(skins/'dial.png')
@@ -133,3 +168,18 @@ for j,y in enumerate([385,422]):
     center(d,(691,y+13),'LR'[j],23,'white')
     preview.alpha_composite(Image.open(skins/'meter.png').crop((0,0,280,27)),(711,y))
 preview.save(root/'GUI-preview.png')
+
+# Static visual proof of RIFF page, using actual skin images and parameter defaults.
+preview=riff_bg.convert('RGBA');d=ImageDraw.Draw(preview)
+for pidx,x,y in riff_knobs:
+    p=params[pidx];center(d,(x+76,y+13),p['name'],22,'white')
+    v=(p['default']-p['min'])/max(.0001,p['max']-p['min']);k=round(v*(frames-1))
+    preview.alpha_composite(dial.crop((0,k*72,72,k*72+72)),(x+40,y+25))
+    st=p['choices'][round(p['default'])] if p['choices'] else f'{p["default"]:.2f}'.rstrip('0').rstrip('.')
+    center(d,(x+76,y+106),st,22,(189,233,255))
+for name,label,pidx,bid,n,x,y,w,h in riff_buttons:
+    preview.alpha_composite(Image.open(skins/(name+('_on.png' if params[pidx]['default']==bid else '_off.png'))),(x,y))
+center(d,(921,280),'1 CHORD / BAR',18,'white');center(d,(921,316),'SKIP --',18,'white')
+center(d,(856,505),'MIDI EXPORT',21,'white');center(d,(856,534),'Ready',21,(189,233,255))
+center(d,(505,580),'PREVIEW: LOCAL  /  SYNC: MPC TRANSPORT',24,'white')
+preview.save(root/'GUI-riff-preview.png')
