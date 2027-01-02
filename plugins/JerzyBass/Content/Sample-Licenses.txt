@@ -1,4 +1,4 @@
-Jerzy Bass 0.4.0 sample bank (converted and trimmed individual instrument recordings)
+Jerzy Bass 0.5.0 sample bank (converted and trimmed individual instrument recordings)
 FreePats Electric Bass YR — Yamaha RBX, Andrea Biasior, version 2019-09-30.
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html
@@ -9,3 +9,8 @@ https://shop.karoryfer.com/pages/free-swagbass
 https://github.com/sfzinstruments/karoryfer.swagbass/tree/9d10fcae71af1975988ddecd5af1c95d372c7355
 156 finger recordings (13 roots, three dynamic layers, four round-robin recordings per layer) and 6 string/percussion noises.
 All samples converted to mono 44.1kHz signed PCM16, onset trimmed, end tapered, peak normalized; pitch correction metadata measured from fundamental.
+
+Karoryfer Black And Blue Basses — CC0 1.0, 78 Baby Blue picked notes and 28 Dark Black ghost notes.
+https://shop.karoryfer.com/pages/free-black-and-blue-basses
+https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/tree/6e7d674cdb41be7a54dbccb15472401ad01099b9
+26 additional Swagbass recorded string releases. Exact source file Git hashes: extra_samples.json.

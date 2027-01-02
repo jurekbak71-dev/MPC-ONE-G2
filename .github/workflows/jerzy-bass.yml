@@ -28,7 +28,8 @@ jobs:
           git -C ../swag remote add origin https://github.com/sfzinstruments/karoryfer.swagbass.git
           git -C ../swag fetch --depth 1 origin 9d10fcae71af1975988ddecd5af1c95d372c7355
           git -C ../swag checkout FETCH_HEAD
-          python3 plugins/JerzyBass/make_bank.py --yr ../yr --swag ../swag
+          python3 plugins/JerzyBass/fetch_blue.py ../blue
+          python3 plugins/JerzyBass/make_bank.py --yr ../yr --swag ../swag --blue ../blue
       - name: Native ABI and DSP tests
         run: |
           set -euo pipefail
@@ -50,6 +51,8 @@ jobs:
           MPC_PLUGIN_FOLDER="$PWD/build/riff-test" build/riff_generator | tee build/riff.log
           g++ -std=c++17 -O2 -pthread -I"$SDK/framework" tests/grid_song.cpp -o build/grid_song
           MPC_PLUGIN_FOLDER="$PWD/build/riff-test" build/grid_song | tee build/grid.log
+          g++ -std=c++17 -O2 tests/modal_string.cpp -o build/modal_string
+          build/modal_string | tee build/modal.log
           # Never package exports accidentally triggered by host's random parameter sweep.
           rm -f Content/Jerzy-Bass-Riff-*.mid
           python3 make_skin.py "$SDK"
@@ -61,8 +64,8 @@ jobs:
           find plugins/JerzyBass/build -name '*.so' -exec file {} \;
       - uses: actions/upload-artifact@v4
         with:
-          name: Jerzy-Bass-0.4.0-MPC
-          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.4.0/'
+          name: Jerzy-Bass-0.5.0-MPC
+          path: 'plugins/JerzyBass/build/Jerzy Audio - VST - Jerzy Bass 0.5.0/'
           if-no-files-found: error
       - name: Install emulator independently
         run: command -v qemu-aarch64 && command -v qemu-arm || sudo apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=2 install -y --no-install-recommends qemu-user
@@ -71,7 +74,7 @@ jobs:
           set -euo pipefail
           SDK="$(realpath ../mpc-sdk)"
           cd plugins/JerzyBass
-          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.4.0'
+          DIR='build/Jerzy Audio - VST - Jerzy Bass 0.5.0'
           export MPC_PLUGIN_FOLDER="$(realpath "$DIR")"
           test -s "$MPC_PLUGIN_FOLDER/Content/BassBank.bin"
           aarch64-linux-gnu-g++ -std=c++17 -O2 -I"$SDK/framework" "$SDK/tools/host-sim/host_sim.cpp" -ldl -o build/host64

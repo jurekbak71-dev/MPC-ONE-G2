@@ -1,4 +1,11 @@
-# Jerzy Bass 0.4.0
+# Jerzy Bass 0.5.0
+
+## 0.5.0 — Hybrid Virtual Bassist
+- Six damped harmonic resonance modes excited by the actual sampled string signal, with position and pickup weighting, damping, pitch tracking and a bounded parallel mix. This is a reduced modal model, not a fully simulated physical bass.
+- Four-string fret/position allocation, same-string retrigger damping, per-note round robin, soft overlap legato (sustain offset and fade), recorded key-release noises. No true recorded hammer-on/pull-off or pitched slap/pop yet.
+- 319 individual recordings: previous 187 plus 78 Baby Blue picked notes (13 roots, two dynamics, three RR), 28 Dark Black ghost recordings and 26 Swagbass releases. All pinned and Git blob verified. Sample velocity gain is DSP; bank peak normalization is retained. The separate pickup/color model still does not select true multiple string/fret recordings.
+- Parallel DI/amp/cab path, clean low-frequency split, time-constant compressor; all 86 parameter IDs and existing riff/song editor preserved. Slap/pop still hybrid approximations.
+- `tests/modal_string.cpp` checks mode tuning and damping; `tests/hybrid_demo.cpp` renders matched riff comparisons.
 
 ## 0.4.0 — tile grid, arrangement and expanded sample bank
 - F2 RIFF: 16 columns of eight selectable musical roles; manual pitch, velocity, gate, microtiming and articulation per step; clear/reset/copy/paste bar. Five independently editable section patterns, 1–16 bars each; persistent edits in state. Generated notes preserved unless overridden. Manual pitches remain absolute when the chord changes.
